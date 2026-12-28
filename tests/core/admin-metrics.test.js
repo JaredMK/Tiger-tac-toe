@@ -193,6 +193,29 @@ test('comebacks: of the times a side was two moves down in a square that was the
   assert.deepEqual([q.c4.comeback, q.c4.comebackOf], [null, 0]);
 });
 
+test('comebacks of past online matches: a match\'s log gives back what the engine noted, joined only where it agrees with the row', () => {
+  const E = require('../engine.js'), ML = require('../../functions/matchLogRules.js'), S0 = require('../../functions/statsRules.js');
+  const matches = {}, downs = {}, want = [];
+  for (let g = 0; g < 40; g++) {
+    const rng = E.makeRng('downs' + g), st = E.newMatch(rng, { games: ['ttt', 'pig', 'hilo', 'hangman', 'coins', 'war'], vs: 'cpu' }), ev = [];
+    for (let n = 0; n < 400 && !st.winner; n++) {
+      const i = st.lock != null ? st.lock : [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(k => !st.squares[k].owner && E.canMove(st.squares[k].mini, st.turn)).sort(() => rng() - 0.5)[0];
+      const r = E.playMove(st, i, E.randomLegalMove(st.squares[i].mini, st.turn, rng), rng);
+      assert.ok(r.ok);
+      ev.push(ML.entryEvent(Object.assign({ seq: n + 1 }, r.flash), day(1) + n * 1000)); E.endFlash(st);
+    }
+    const sum = S0.checkEnd(E.matchStats(st), E.TYPES), raw = Object.assign({ t0: day(1), m: 'friend', who: [{ s: 'X', u: 'p1' }] }, S0.factEnd(sum, 60000, day(1) + 60000)), sq = JSON.parse(raw.sq);
+    for (const e of sq) if (e.end === 'won') for (const s of ['X', 'O']) if (e['d' + s]) want.push(e.w === s);
+    raw.sq = JSON.stringify(sq.map(e => { const x = Object.assign({}, e); delete x.dX; delete x.dO; return x; }));   // (as a row before it was noted)
+    (matches.d = matches.d || {})['g' + g] = raw; downs['mg' + g] = X.downsFromLog(ev.reverse());
+  }
+  const sum = d => X.gameQuality(X.scope(X.build({ matches, downs: d }, NOW), { range: '7' })).reduce((s, r) => [s[0] + Math.round((r.comeback || 0) * r.comebackOf), s[1] + r.comebackOf], [0, 0]);
+  assert.ok(want.length > 40);
+  assert.deepEqual(sum(downs), [want.filter(Boolean).length, want.length], 'the same as the engine noted');
+  assert.deepEqual(sum(null), [0, 0]);
+  assert.deepEqual(sum(Object.fromEntries(Object.entries(downs).map(([k, v]) => [k, v.slice(1)]))), [0, 0], 'a log with a play missing is left out whole');
+});
+
 test('game exclusions count unique setup choosers only when that game was offered, retaining unknown historical hosts', () => {
   const S0 = require('../../functions/statsRules.js'), T = ['ttt', 'c4'], matches = { [S0.periodKeys(day(1)).d]: {} };
   const add = (id, who, su, mode = 'cpu', own = false) => {

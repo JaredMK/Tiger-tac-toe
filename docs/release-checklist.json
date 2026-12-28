@@ -4964,6 +4964,7 @@
           "steps": [
             "Admin, Game stats, Game quality. Two new columns: Comeback % and Comeback % (computer test). Tap the ? beside each for what it means.",
             "Comeback % comes from real matches and starts empty: only matches played after this went live record it.",
+            "Tap Add past online matches to Comeback %. It reads the last 30 days of online matches and fills the column in.",
             "The computer test has a number for nearly every game now. It is in Compare the games too, with the games that are not released."
           ],
           "who": "claude",

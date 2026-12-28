@@ -428,6 +428,24 @@ test('Save writes what changed: the Mode as a TUNE value, a tuning card to its o
 const seedWorld = () => { const w = W.world(); A.seed(Object.assign({}, w, { devmeta: w.meta, token: 'abcdefghijklmnopqrstuvwx' })); return w; };
 const kpiOf = (html, id) => { const m = html.match(new RegExp(`data-metric="${id}"[\\s\\S]*?<a class="big"[^>]*>([^<]*)<`)); return m ? m[1] : null; };
 
+// 28 December 2026: Comeback % for the online matches played before a match's row noted it, from their logs.
+test('Game stats: past online matches join Comeback % at a tap, reading the match logs once and writing nothing', async () => {
+  A.ctl = ctl0(); seedWorld();
+  const db = mockDb(), t = Date.now(), ev = (n, s, kind, w) => Object.assign({ t: t + n, k: 'move', s, q: 0, g: 'ttt', seq: n }, kind ? { kind, w } : {});
+  db.store.matchLogs = { mg1: { a: ev(1, 'X'), b: ev(2, 'X'), c: ev(3, 'X', 'claim', 'X') } };
+  A.fb = db.fb;
+  const tap = async () => { handlers.get('click')({ target: { closest: sel => (sel === 'button' ? { tagName: 'BUTTON', dataset: { pastdowns: '' } } : null) } }); await new Promise(ok => setTimeout(ok, 5)); };
+  try {
+    assert.match(draw('#gamestats'), /data-pastdowns[^>]*>Add past online matches to Comeback %</);
+    await tap();
+    assert.match(app.innerHTML, /Added what 1 online match log from the last 30 days could tell/);
+    assert.equal(Object.keys(db.writes).length, 0, 'nothing written');
+    db.fb.dbM.get = async () => { throw new Error('off'); };
+    await tap();
+    assert.match(app.innerHTML, /Could not read the past matches\. Try again\./);
+  } finally { A.fb = null; }
+});
+
 test('a game\'s numbers are on its own page, by settings version, and in the comparison table: the same figures; its version card', () => {
   A.ctl = Object.assign(ctl0(), { releases: { ttt: true, pig: true }, versions: { ttt: 2 }, versionLog: { ttt: { v2: { at: Date.parse('2026-11-16'), by: 'admin@x', ch: {} } } } });
   seedWorld(); A.setFilter('version', 'current'); A.setFilter('mine', false);

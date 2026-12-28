@@ -222,6 +222,7 @@ export function build(data, now = Date.now()) {
       m.mp = r.mp || null; m.ab = Number.isInteger(r.ab) ? r.ab : null; m.tmo = r.tmo || null;
       m.q = r.q && typeof r.q === 'object' && m.status !== 'finished' ? r.q : null;   // (its quit facts, December 2026: src/core/quit.js; a finished match has none)
       m.logKey = id.startsWith('l_') ? 'l' + id.slice(2) : 'm' + id;
+      if (data.downs && data.downs[m.logKey]) joinDowns(m, data.downs[m.logKey]);
       const ix = logIndex[m.logKey];
       m.log = ix ? { n: ix.n || 0, reported: ix.reported || 0, note: ix.note || '', vers: ix.vers || '' } : null;
       for (const pid of new Set(humans.map(w => w.pid).filter(Boolean))) if (people.has(pid)) people.get(pid).matches.push(m);
@@ -247,6 +248,37 @@ export function build(data, now = Date.now()) {
   for (const byId of Object.values(data.finds || {})) for (const [id, r] of Object.entries(byId || {})) if (r && Number.isFinite(r.t)) finds.push({ id, day: nyDay(r.t), t: r.t, k: r.k, ms: r.ms || 0, u: r.u || '', pid: r.u && people.has('u:' + r.u) ? 'u:' + r.u : null, own: !!r.own || !!(r.u && people.get('u:' + r.u) && people.get('u:' + r.u).owner) });
   const reports = Object.entries(data.reports || {}).map(([id, r]) => Object.assign({ id }, r, { dev: r.h ? devs.get(r.h) : null })).map(r => Object.assign(r, { pid: r.uid && people.has('u:' + r.uid) ? 'u:' + r.uid : r.dev ? r.dev.pid : null, own: !!(r.dev && r.dev.owner) })).sort((a, b) => b.at - a.at);
   return { now, today: nyDay(now), devs, people, matches, finds, reports, meta };
+}
+
+// ---------- two moves down, from the logs of the online matches played before the rows noted it (28 December 2026) ----------
+// One match's log (matchLogs/{key}: functions/matchLogRules.js entryEvent, every move the server took, in order) → its finished
+// plays in the order they ended, as the engine would have noted them: { t, i, w, X, O, dX, dO }. A turn is a side's first move in
+// a square, its extra goes (kind 'again') part of it, as core/board.js counts.
+export function downsFromLog(events) {
+  const open = {}, out = [];
+  let last = null;                                              // the move before, when its side may go again
+  for (const e of (events || []).slice().sort((a, b) => a.t - b.t || (a.seq || 0) - (b.seq || 0))) {
+    if ((e.k !== 'move' && e.k !== 'timeout' && e.k !== 'bot') || !e.g || !Number.isInteger(e.q) || (e.s !== 'X' && e.s !== 'O')) { if (e.k === 'timeout') last = null; continue; }
+    const p = open[e.q] && open[e.q].t === e.g ? open[e.q] : (open[e.q] = { t: e.g, i: e.q, X: 0, O: 0 });
+    if (!(last && last.q === e.q && last.s === e.s)) p[e.s]++;
+    last = e.kind === 'again' ? e : null;
+    if (['claim', 'match', 'draw'].includes(e.kind)) { p.w = e.kind === 'draw' ? null : e.w || e.s; out.push(p); delete open[e.q]; }
+    else if (e.kind !== 'again') for (const [s, o] of [['X', 'O'], ['O', 'X']]) if (p[o] - p[s] >= 2) p['d' + s] = 1;
+  }
+  return out;
+}
+// They join a match's own finished plays (the row lists them by pick, an older one with no square), only where every one finds
+// its own: the game, the winner, both sides' turns, and the square where the row has it.
+function joinDowns(m, plays) {
+  const done = m.sq.filter(e => e.end === 'won' || e.end === 'draw'), left = Array.isArray(plays) ? plays.slice() : [];
+  if (m.sc || left.length !== done.length) return;
+  const pairs = [];
+  for (const e of done) {
+    const n = left.findIndex(p => p.t === e.t && (p.w || null) === (e.w || null) && p.X === e.X && p.O === e.O && (!Number.isInteger(e.i) || e.i === p.i));
+    if (n < 0) return;
+    pairs.push([e, left.splice(n, 1)[0]]);
+  }
+  for (const [e, p] of pairs) for (const k of ['dX', 'dO']) if (p[k]) e[k] = 1;
 }
 
 // ---------- a scope: the model under the filters. Every metric is asked of a scope. ----------

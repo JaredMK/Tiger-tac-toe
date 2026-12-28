@@ -24,6 +24,7 @@ const cfgGet = (sec, k) => { const v = ((ctl.config || {})[sec] || {})[k]; retur
 // of the model under the filters (scope). The filters are the same on every page and kept in this browser.
 let raw = null, model = null, accts = null, templates = null;
 let devmeta = {}, ownerToken = null, devEdit = null, devMsg = '';
+let past = {};                                                              // the past online matches' two moves down, read from their logs: { downs, note, busy }
 let mlEvents = {};                                                          // the match logs read so far (matchLogs/{key})
 const FILTER_KEY = 'ttc.admin.filters';
 let filters = (() => { try { return JSON.parse(localStorage.getItem(FILTER_KEY) || '{}') || {}; } catch (e) { return {}; } })();
@@ -38,7 +39,7 @@ function setFilter(k, v) {
 }
 const tstate = (id, def) => { if (!tstates.has(id)) tstates.set(id, P.T.newState(def)); return tstates.get(id); };
 let playerReports = {};                                    // playerReports/{id}: a player reported by another (functions/index.js reportPlayer), the latest 500
-const ctxOf = () => ({ S: scopeOf(), names: GAMES, released: isReleased, versions: ctl.versions || {}, ts: tstate, drills, logs: mlEvents, devEdit, devMsg, PS, accounts: accts, playerReports, alertLog: ctl.alertLog || [], alertStats: ctl.alertStats || {} });
+const ctxOf = () => ({ S: scopeOf(), names: GAMES, released: isReleased, versions: ctl.versions || {}, ts: tstate, drills, logs: mlEvents, past, devEdit, devMsg, PS, accounts: accts, playerReports, alertLog: ctl.alertLog || [], alertStats: ctl.alertStats || {} });
 const META_KEY = /^[0-9a-f]{6,20}$/;
 const metaKey = v => { const k = String(v == null ? '' : v).trim().toLowerCase().replace(/[^0-9a-f]/g, ''); return META_KEY.test(k) ? k : null; };
 
@@ -790,6 +791,20 @@ function abExport() {
   a.href = URL.createObjectURL(blob); a.download = `abandon-${STAGING ? 'staging' : 'production'}-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+// Game quality's Comeback %, for the online matches played before a match's row noted it: every match log kept (30 days), worked
+// out here (src/admin/metrics.js downsFromLog); nothing is written.
+async function pastDowns() {
+  if (past.busy) return;
+  past = Object.assign({}, past, { busy: true }); render();
+  try {
+    const all = (await fb.dbM.get(fb.dbM.ref(fb.db, 'matchLogs'))).val() || {}, downs = {};
+    for (const [key, ev] of Object.entries(all)) { const plays = P.X.downsFromLog(Object.values(ev || {})); if (plays.length) downs[key] = plays; }
+    const n = Object.keys(downs).length;
+    past = { downs, note: `Added what ${n} online match log${n === 1 ? '' : 's'} from the last 30 days could tell. The filters above still apply.` };
+    raw.downs = downs; rebuild();
+  } catch (e) { past = { downs: past.downs, note: 'Could not read the past matches. Try again.' }; }
+  render();
 }
 async function mlExport(key) {
   await mlLoad(key);
@@ -2150,7 +2165,7 @@ async function load() {
   render();
 }
 function setRaw(d) {
-  raw = Object.assign({ matches: {}, finds: {}, devices: {}, logs: {}, users: {}, local: {}, seen: {}, reports: {}, logIndex: {} }, d, { meta: devmeta, bots: ctl.bots || {} });
+  raw = Object.assign({ matches: {}, finds: {}, devices: {}, logs: {}, users: {}, local: {}, seen: {}, reports: {}, logIndex: {} }, d, { meta: devmeta, bots: ctl.bots || {}, downs: past.downs });
   accts = { users: raw.users, local: raw.local, seen: raw.seen };
   rebuild();
 }
@@ -2248,6 +2263,7 @@ app.addEventListener('click', e => {
   if (b.dataset.allowdel) { allowEdit(b, b.dataset.allowdel, false); return; }
   if (b.dataset.stmode) { setStagingMode(b, b.dataset.stmode); return; }
   if (b.dataset.act === 'allowadd') { const i = document.getElementById('allowAdd'); allowEdit(b, i && i.value, true); return; }
+  if (b.dataset.pastdowns !== undefined) { pastDowns(); return; }
   if (b.dataset.mlexport) { mlExport(b.dataset.mlexport); return; }
   if (b.dataset.retclear) { saveRetire(b, true); return; }
   if (b.dataset.abexport) { abExport(); return; }
