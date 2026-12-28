@@ -80,7 +80,7 @@ function optsHtml(puz, crossed, pick, fresh, dis, right) {
     else if (mine) { cls += (pick.correct ? ' right' : ' wrong out fresh') + (live ? ' late' : ''); mark = qMark(pick.correct ? 'ok' : 'no', live); }
     else if (right === k) { cls += ' right'; mark = qMark('ok'); }
     const st = live ? ` style="--t:${QUIZ.beat}ms"` : '';
-    return `<button class="${cls}"${st} data-act="move" ${mv(k)}${dis(k) ? ' disabled' : ''} aria-label="${letters[k]}: ${esc(patSay(it))}${crossed.has(k) || (mine && !pick.correct) ? ' (crossed out)' : ''}"><b${live && pick.correct ? qPick() : ''}>${letters[k]}${mark}</b>${patSvg(it, live && pick.correct ? cfAnchor('ppick') : '')}</button>`;
+    return `<button class="${cls}"${st} data-act="move" ${mv(k)}${dis(k) ? ' disabled' : ''} aria-label="${letters[k]}: ${esc(patSay(it))}${crossed.has(k) || (mine && !pick.correct) ? ' (crossed out)' : ''}"><b class="qlt"${live && pick.correct ? qPick() : ''}>${letters[k]}${mark}</b>${patSvg(it, live && pick.correct ? cfAnchor('ppick') : '')}</button>`;
   }).join('');
 }
 // Race mode (core/race.js, `rv: 2`): each player their own puzzles. This phone's board large (its own puzzle, options,

@@ -98,6 +98,7 @@ export function anchorFx() {
   for (const a of app.getAnimations({ subtree: true })) {
     if (!css(a) || a.id === ZOOM_ID) continue;                       // (the board's zoom into and out of a square keeps its own time: zoomKeep)
     const el = a.effect && a.effect.target, host = el && el.closest ? el.closest('[data-fx]') : null;
+    if (el && el.closest && el.closest('main.zstay')) continue;      // (the board standing in for the zoom into its square: as it was, never set by the square's events)
     const at = host ? Number(host.dataset.fx) : fx.enter ? fx.enter.at : null;
     if (at == null) continue;
     const kind = host ? host.dataset.fxk : '', timing = a.effect && a.effect.getTiming ? a.effect.getTiming() : {};
@@ -211,12 +212,15 @@ export function animate() {
   hopToken();
   viewOf('rl').rlMarker?.();
 }
+let counts = 0;
+const counting = new WeakMap();                                   // a number counting up -> its latest count (a redraw that kept the element starts the count again: the one before stops)
 function countTo(el, from, to, ms, delay, clock) {
   const ease = () => { const k = Math.min(1, Math.max(0, (clock() - delay) / ms)); return [k, Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2)))]; };
+  const me = ++counts; counting.set(el, me);
   if (REDUCED || from === to || ease()[0] >= 1) { el.textContent = to; return; }
   el.textContent = ease()[1];
   const step = () => {
-    if (!el.isConnected) return;                                   // re-rendered meanwhile: the new one carries on
+    if (!el.isConnected || counting.get(el) !== me) return;        // re-rendered meanwhile: the new one carries on
     const [k, v] = ease();
     el.textContent = v;
     if (k < 1) requestAnimationFrame(step);
@@ -300,6 +304,7 @@ export function zoomLeft() {
 }
 // Either way, how much of the zoom under way is left (the computer acts once its square is open: turns.js).
 export const zoomBusy = () => (zoom ? Math.max(0, zoom.end - performance.now()) : 0);
+export const LIVE_MAIN = ':scope > main.scr:not(.zstay)';        // the screen on show (never the board standing in for the zoom into its square: render.js boardStays)
 const rectOf = e => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
 const sqSquare = g => { const s = Math.min(g.width, g.height); return { left: g.left + (g.width - s) / 2, top: g.top + (g.height - s) / 2, width: s, height: s }; };   // the game's area: its middle square, where the tile lands
 const good = r => r && r.width > 1 && r.height > 1 && Number.isFinite(r.left + r.top);
@@ -335,7 +340,7 @@ function zoomEnd(z, landed) {
   clearTimeout(z.timer);
   for (const e of [z.ghost, z.tile]) if (e && e.parentNode) e.remove();
   for (const e of [z.liveMain, z.liveSq]) if (e && e.getAnimations) for (const a of e.getAnimations()) if (a.id === ZOOM_ID) a.cancel();   // (cut short: the new screen as it is meant to be)
-  const m = app.querySelector(':scope > main.scr');
+  const m = app.querySelector(LIVE_MAIN);
   if (landed && z.dir === 'in' && m && m.querySelector('canvas')) render();   // (a canvas drawn while the screen was scaled: drawn once more at its exact size)
 }
 export function zoomCancel() { if (zoom) zoomEnd(zoom); }
@@ -345,7 +350,7 @@ export function zoomPrep(prev, view) {
   try {
     const p = zoomPair(prev, view), D = p && !state.sc && !duoOn() ? zoomMs() : 0;   // (two panels: the board stays where it is, nothing zooms)
     if (!p || !D) return null;
-    const old = app.querySelector(':scope > main.scr');
+    const old = app.querySelector(LIVE_MAIN);
     if (!old) return null;
     const cs = getComputedStyle(old);
     const o = { dir: p.dir, i: p.i, D, old, oldRect: rectOf(old), pad: cs.padding, rxh: getComputedStyle(app).getPropertyValue('--rxh'), snap: animSnap(old) };
@@ -397,7 +402,7 @@ function tileOf(sqEl, R, start) {
 export function zoomRun(o) {
   if (!o) { zoomKeep(); return; }
   try {
-    const main = app.querySelector(':scope > main.scr'), tl = document.timeline && document.timeline.currentTime;
+    const main = app.querySelector(LIVE_MAIN), tl = document.timeline && document.timeline.currentTime;
     const t0 = typeof tl === 'number' ? tl : performance.now();
     if (!main) { o.old.remove(); return; }
     const z = { dir: o.dir, i: o.i, D: o.D, t0, end: t0 + o.D };
@@ -409,7 +414,8 @@ export function zoomRun(o) {
       z.mainKf = [{ transformOrigin: '0 0', transform: from, opacity: 0 }, { transformOrigin: '0 0', opacity: 1, offset: 0.55 }, { transformOrigin: '0 0', transform: 'none', opacity: 1 }];
       const tile = tileOf(o.oldSq, R, false);                        // (before the square leaves its board)
       o.oldSq.style.visibility = 'hidden';                          // the tile has lifted off it
-      z.ghost = ghostOf(o, false);
+      z.stays = !!o.stays;
+      z.ghost = o.stays ? o.old : ghostOf(o, false);                 // (the board left where it is, render.js boardStays: itself the stand-in, nothing moved or worked out again; gone with the zoom's end like any stand-in)
       const go = `${(R.left + R.width / 2 - o.oldRect.left).toFixed(1)}px ${(R.top + R.height / 2 - o.oldRect.top).toFixed(1)}px`;
       z.ghost.animate([{ transformOrigin: go, transform: 'none', opacity: 1 }, { transformOrigin: go, transform: 'scale(.94)', opacity: 0 }], { duration: o.D, easing: ZOOM.ease, fill: 'both' }).startTime = t0;
       z.tile = tile;
@@ -433,7 +439,7 @@ export function zoomRun(o) {
     }
     z.timer = setTimeout(() => zoomEnd(z, true), o.D + 400);               // (whatever happens: a page out of sight holds animations back)
     zoomKeep();
-  } catch (e) { zoomCancel(); if (o.old && o.old.parentNode && !o.old.closest('#app')) o.old.remove(); }
+  } catch (e) { zoomCancel(); if (o.old && o.old.parentNode && (o.stays || !o.old.closest('#app'))) o.old.remove(); }
 }
 /* ----- Comic Chaos's screen changes (December 2026): a panel slide between the menus' screens, a burst wipe into a
  * match and into its results. From the screen change itself (render.js, once: a redraw of the same screen never plays
@@ -472,8 +478,8 @@ export function swapPrep(prev, view) {
     const r = app.getBoundingClientRect(), cs = getComputedStyle(app);
     const o = Object.assign({}, k, { D, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, bg: cs.background, pad: cs.padding, duo: app.classList.contains('duo') });
     if (!good(o.rect)) return null;
-    if (k.kind === 'slide') { o.old = app.querySelector(':scope > main.scr'); if (!o.old) return null; o.oldRect = rectOf(o.old); o.snap = animSnap(o.old); }
-    else { o.olds = [...app.children].filter(e => !e.classList.contains('explain')); o.snap = animSnap(app); }
+    if (k.kind === 'slide') { o.old = app.querySelector(LIVE_MAIN); if (!o.old) return null; o.oldRect = rectOf(o.old); o.snap = animSnap(o.old); }
+    else { o.olds = [...app.children].filter(e => !e.classList.contains('explain') && !e.classList.contains('zstay')); o.snap = animSnap(app); }   // (never the board standing in for a zoom still going: render.js boardStays)
     return o;
   } catch (e) { return null; }
 }
@@ -540,7 +546,7 @@ function swapKeep() {
   const w = swap;
   if (!w || !w.kf) return;
   if (performance.now() > w.end + 50) return;
-  const main = app.querySelector(':scope > main.scr');
+  const main = app.querySelector(LIVE_MAIN);
   if (!main || !main.animate) return;
   w.live = main;
   if (main.getAnimations && main.getAnimations().some(a => a.id === SWAP_ID)) return;
@@ -565,7 +571,7 @@ function zoomKeep() {
   const z = zoom;
   if (!z || !z.mainKf) return;
   if (performance.now() > z.end + 50) return;
-  const main = app.querySelector(':scope > main.scr');
+  const main = app.querySelector(LIVE_MAIN);
   if (!main || (z.dir === 'in' ? !main.classList.contains('mini') : !main.classList.contains('board-scr'))) { zoomEnd(z); return; }
   z.liveMain = main; zoomOn(main, z.mainKf);
   if (z.sqKf) { z.liveSq = main.querySelectorAll('.board > .sq')[z.i]; zoomOn(z.liveSq, z.sqKf); }

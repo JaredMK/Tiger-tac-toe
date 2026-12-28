@@ -23,9 +23,9 @@ export function clipHtml(t) {
   if (!hasClip(t)) return '';
   const { size: [w, h], text } = clipOf(t), k = part(t);
   return `<div class="clip" data-clip="${t}"><button class="clipv" data-act="clip-tap" aria-label="Play or pause the walkthrough" style="--cr:${w} / ${h};background-image:url(${clipPic(t)})"><i class="clipgo" aria-hidden="true"></i></button>
-    <div class="cliprow" data-act="clip-row"><button class="cliparr" data-act="clip-step" data-by="-1" aria-label="Step before"${k ? '' : ' disabled'}><i>${CHEV}</i></button>
+    <div class="cliprow" data-act="clip-row"><button class="cliparr" data-act="clip-step" data-by="-1" aria-label="Step before"${k ? '' : ' disabled'}><i class="clipai">${CHEV}</i></button>
     <ol class="clipcaps">${text.map((s, i) => `<li${i === k ? ' class="on"' : ''}><b aria-hidden="true">${i + 1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
-    <button class="cliparr nx" data-act="clip-step" data-by="1" aria-label="Next step"${k < text.length - 1 ? '' : ' disabled'}><i>${CHEV}</i></button></div></div>`;
+    <button class="cliparr nx" data-act="clip-step" data-by="1" aria-label="Next step"${k < text.length - 1 ? '' : ' disabled'}><i class="clipai">${CHEV}</i></button></div></div>`;
 }
 const slot = t => app.querySelector(`.explain .clip[data-clip="${t}"]`);
 function caption() {
@@ -51,7 +51,8 @@ async function load(c) {
 function lose(c) {
   failed.add(c.t);
   if (now !== c) return;
-  slot(c.t)?.remove();
+  const s = slot(c.t);
+  if (s) { s.closest('.excard')?.classList.remove('hasclip'); s.remove(); }   // (the card without its film: its Play and Win words show again, comic.css .excard.hasclip)
   clipStop();
 }
 // The film put into the card on show (after it is drawn, and drawn again); a card with none, or closed: stopped.

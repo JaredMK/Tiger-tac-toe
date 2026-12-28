@@ -103,12 +103,13 @@ const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 export function renderExplain() {
   const x = explainT && explainOf(explainT);
   if (!x) return '';
-  return `<div class="explain" data-act="explain-close" role="dialog" aria-modal="true" aria-label="How to play ${x.name}"${fxAttr(fxAt('explain', explainT))}><div class="excard">
+  const clip = clipFor(explainT), list = !x.text && !x.lines ? exList(explainT) : '';   // (with a film the card is .hasclip, with a list .haslist: comic.css; classes, never :has(): tests/ui/css-has.test.mjs)
+  return `<div class="explain" data-act="explain-close" role="dialog" aria-modal="true" aria-label="How to play ${x.name}"${fxAttr(fxAt('explain', explainT))}><div class="excard${clip ? ' hasclip' : ''}${list ? ' haslist' : ''}">
     <button class="exx" data-act="explain-close" aria-label="Close"><i>${CROSS}</i></button>
     <p class="excat">${GAMES[explainT] && CAT_LABEL[GAMES[explainT].meta.category] || '&nbsp;'}</p>
     <h2>${gameIcon(explainT, explainT === 'timer' ? CLOCK_ICON : explainT === 'superchaos' || explainT === 'mode' ? SC_ICON : null)}<span>${x.name}</span></h2>
-    ${clipFor(explainT)}${x.text ? `<p class="exline wide"><span>${x.text}</span></p>` : x.lines ? x.lines.map(([k, v]) => `<p class="exline wide"><b>${k}</b><span>${v}</span></p>`).join('') : `<p class="exline play"><b>Play</b><span>${x.play}</span></p>
-    <p class="exline win"><b>Win</b><span>${x.win}</span></p>${exList(explainT)}`}
+    ${clip}${x.text ? `<p class="exline wide"><span>${x.text}</span></p>` : x.lines ? x.lines.map(([k, v]) => `<p class="exline wide"><b>${k}</b><span>${v}</span></p>`).join('') : `<p class="exline play"><b>Play</b><span>${x.play}</span></p>
+    <p class="exline win"><b>Win</b><span>${x.win}</span></p>${list}`}
     ${practiceOffered(explainT) ? `<button class="btn practice" data-act="practice" data-t="${explainT}">Practice</button>` : ''}
     <small>Tap anywhere to close</small></div></div>`;
 }

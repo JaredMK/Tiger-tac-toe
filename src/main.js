@@ -61,14 +61,6 @@ import { playFlash } from './ui/turns.js';
 import { previewUnlock } from './ui/unlocked.js';
 
 debugInit();
-// CSS alone hides the wobble. Stop the SVG filter's own SMIL clock as well.
-const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-const filter = document.getElementById('tboil')?.ownerSVGElement;
-if (motion && filter?.pauseAnimations) {
-  const sync = () => motion.matches ? filter.pauseAnimations() : filter.unpauseAnimations();
-  sync();
-  motion.addEventListener?.('change', sync);
-}
 // Import only the views a board, replay or visible preview needs. The game-only CSS loads alongside them.
 let triviaLoad;
 function prepareData(type) {

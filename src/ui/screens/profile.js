@@ -163,7 +163,7 @@ let gearAsk = null;
 export function gearLocked(id) { gearAsk = id && lockFor(id, myLook(), prof) ? id : null; return !!gearAsk; }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '', side = '') => `<main class="scr setup acct-scr prof-scr cc calm">
-    <div class="bar">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${side}</div>
+    <div class="bar${title.includes('prof-title') ? ' pbar' : ''}">${backHtml}<div class="ttl"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${side}</div>
     <div class="setup-box" data-keep-scroll="${keep}">${body}</div>${after}</main>`;
 const toHub = p => `<button class="back" data-act="profile" data-uid="${esc(p.uid || '')}" aria-label="Back to your profile">${CHEV}Profile</button>`;
 // The vs Computer record: mine, or the public profile's (December 2026).

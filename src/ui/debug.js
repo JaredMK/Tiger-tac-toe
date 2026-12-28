@@ -43,7 +43,7 @@ import { EXPLAIN, explainT } from './explainer.js';
 import { fingDraft, fingDraw, fingFinish, fingFrame, fingPre, fingRep, setFingDraw, setFingFrame } from './finger.js';
 import { BURSTS, animMs, burstPick, fxAt } from './fx.js';
 import { physDraft, physPull, poolLook, physRaf, physRepOn, physStill } from './physics.js';
-import { render, setRender } from './render.js';
+import { render, setMorph, setRender } from './render.js';
 import { rep, repActive, repSkip, repTake } from './replay.js';
 import { runDraft, runPre, runShow } from './runner.js';
 import { hist, prof, record, signed } from './screens/profile.js';
@@ -64,6 +64,7 @@ const names = {
   commit: () => commit,
   online: () => online,
   render: () => render,
+  setMorph: () => setMorph,                                        // (a redraw in place, or the whole page made anew: ui/render.js; the browser checks compare the two)
   SND: () => SND,
   presentingSeq: () => presentingSeq,
   moveWait: () => moveWait,

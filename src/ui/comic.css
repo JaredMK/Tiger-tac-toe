@@ -126,11 +126,12 @@ main.scr.mini:not(.screplay) > .gwrap { background: var(--bg); box-shadow: 0 0 0
 @media (prefers-reduced-motion: reduce) { .own-ov.stamp::before, .own-ov.stamp::after, .board .sq.spot::before { animation: none; } .own-ov.stamp::after { display: none; } .zlines { display: none; } }
 
 /* ===== the menus: main.scr.cc, .loud (the main menu, the results) or .calm (the working screens) ===== */
-#app:has(> main.scr.cc.loud) { background: linear-gradient(162deg, var(--x) 0 46%, var(--o) 46%); }
-#app:has(> main.scr.cc.loud)::before { background: radial-gradient(rgba(22, 18, 16, .22) 24%, transparent 26%) 0 0 / 11px 11px; opacity: 1;
+/* (#app.pg-loud, .pg-calm, .pg-loss: the kind of screen on show, set as it is drawn, ui/render.js pageKind; never #app:has(> main…)) */
+#app.pg-loud { background: linear-gradient(162deg, var(--x) 0 46%, var(--o) 46%); }
+#app.pg-loud::before { background: radial-gradient(rgba(22, 18, 16, .22) 24%, transparent 26%) 0 0 / 11px 11px; opacity: 1;
   -webkit-mask-image: linear-gradient(162deg, #000 0, transparent 36%, transparent 64%, #000 100%); mask-image: linear-gradient(162deg, #000 0, transparent 36%, transparent 64%, #000 100%); }
-#app:has(> main.scr.cc.calm) { background: var(--bg) radial-gradient(var(--cc-dot) 22%, transparent 24%) 0 0 / 10px 10px; }
-#app:has(> main.scr.cc.calm)::before { opacity: 0; }
+#app.pg-calm { background: var(--bg) radial-gradient(var(--cc-dot) 22%, transparent 24%) 0 0 / 10px 10px; }
+#app.pg-calm::before { opacity: 0; }
 main.scr.cc { overflow: clip; }
 .cc .ccrays { position: absolute; left: 50%; top: 26%; width: 960px; height: 960px; margin: -480px 0 0 -480px; border-radius: 50%; z-index: -1; pointer-events: none;
   background: repeating-conic-gradient(rgba(255, 255, 255, .24) 0 9deg, transparent 9deg 18deg); animation: ccspin 60s linear infinite;
@@ -235,7 +236,7 @@ main.scr.cc { overflow: clip; }
 @media (prefers-reduced-motion: reduce) { .cc .ccrays, .cpuset .pickrow .cap { animation: none; } }
 
 /* ----- the results (win, loss, draw; Practice's and Test play's ends): loud, and never still ----- */
-#app:has(> main.win-scr.cc.loss) { background: linear-gradient(162deg, var(--sea-2) 0 46%, var(--stone) 46%); }
+#app.pg-loss { background: linear-gradient(162deg, var(--sea-2) 0 46%, var(--stone) 46%); }
 .win-scr.cc { padding-top: var(--pad); }
 .cc .cel { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .cc .cel .bit { position: absolute; top: -24px; width: 13px; height: 17px; border: 2.5px solid var(--ink); animation: ccfall 4s linear infinite; }
@@ -349,9 +350,6 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cpuset .m-start > b { font-size: clamp(36px, calc(7 * var(--u)), 52px); }
 .cpuset .m-start:disabled { background: var(--stone); }
 .cpuset .setup-foot .warn { min-height: 18px; font: 700 16px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
-.cpuset:has(.adv.open) .setup-box { flex: 1 1 auto; }
-.cpuset:has(.adv.open) .setup-foot { flex: none; }
-.cpuset:has(.adv.open) .m-start { height: 60px; } .cpuset:has(.adv.open) .m-start > b { font-size: 32px; }
 
 /* ----- How to Play (calm): the three rules as drawn comic panels (information: a plain ink frame, no shadow, never
    skewed), then every mini-game as a tile (tappable: a panel, its rules), then the credits on a flat card ----- */
@@ -586,11 +584,12 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* the card's walkthrough (ui/clips.js): the film in an ink frame, giving way in height so the card fits a short phone, over
    its numbered captions, one at a time in a box as tall as the longest */
 .clip { container-type: inline-size; align-self: stretch; flex: 0 1 auto; min-height: 236px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.excard:has(.clip) > :not(.clip) { flex: none; } .excard:has(.clip) > .exline:is(.play, .win) { display: none; } .excard:has(.exlist) .clip { min-height: 320px; }
+/* (.hasclip, .haslist: set as the card is drawn, ui/explainer.js, and taken off with a film that did not come, ui/clips.js) */
+.excard.hasclip > :not(.clip) { flex: none; } .excard.hasclip > .exline:is(.play, .win) { display: none; } .excard.haslist .clip { min-height: 320px; }
 @media (max-height: 700px) {
-  .excard:has(.clip) { padding: 12px 14px 8px; gap: 8px; }
-  .excard:has(.clip) h2 { padding-top: 0; } .excard:has(.clip) h2 > span { font-size: 26px; } .excard:has(.clip) h2 .gic { width: 34px; height: 34px; } .excard:has(.clip) h2 .gic > svg { width: 20px; height: 20px; }
-  .excard:has(.clip) .btn.practice { height: 46px; }
+  .excard.hasclip { padding: 12px 14px 8px; gap: 8px; }
+  .excard.hasclip h2 { padding-top: 0; } .excard.hasclip h2 > span { font-size: 26px; } .excard.hasclip h2 .gic { width: 34px; height: 34px; } .excard.hasclip h2 .gic > svg { width: 20px; height: 20px; }
+  .excard.hasclip .btn.practice { height: 46px; }
 }
 .clipv { flex: 0 1 min(400px, calc(100cqw / (var(--cr)))); min-height: 0; aspect-ratio: var(--cr); max-width: 100%; position: relative; padding: 0; border: 3px solid var(--ink); background: var(--paper) center / 100% 100% no-repeat; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 .clipv video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -601,8 +600,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cliparr { width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 .cliparr i { width: 32px; height: 32px; display: grid; place-items: center; background: var(--o); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew)); }
 .cliparr svg { width: 22px; height: 22px; stroke-width: 3.4; transform: skew(7deg); } .cliparr.nx svg { transform: skew(7deg) scaleX(-1); }
-.cliparr:active:not(:disabled) i { transform: skew(var(--cc-skew)) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.cliparr:disabled { opacity: .3; cursor: default; } .cliparr:disabled i { background: var(--stone); box-shadow: none; }
+.cliparr:active:not(:disabled) > .clipai { transform: skew(var(--cc-skew)) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.cliparr:disabled { opacity: .3; cursor: default; } .cliparr:disabled > .clipai { background: var(--stone); box-shadow: none; }
 .clipcaps { margin: 0; padding: 0; list-style: none; display: grid; }
 .clipcaps li { grid-area: 1 / 1; visibility: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); min-height: 28px; }
 .clipcaps li.on { visibility: visible; }
@@ -629,7 +628,6 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* every target 44 px or more: the small "?" and the credits' links take a larger hit area, nothing moves */
 .cc button.qbtn.sm { width: 44px; height: 44px; margin: -2px; }
 .cc .rulecard.credits a { display: inline-block; padding: 13px 4px; margin: -13px -4px; }
-@media (max-height: 760px) { .cpuset:has(.adv.open) .vscard { display: none; } }
 .cc .chk span { font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding-top: 2px; }
 .cc .chk { gap: 7px; padding-left: 10px; padding-right: 8px; }
 .cc .chk span { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1; font-size: 16px; overflow-wrap: break-word; }
@@ -716,7 +714,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .ctal > .tnm .cpui { display: none; }
 @media (max-width: 400px) { .g-wheels .wbar { width: clamp(18px, 6.5vw, 40px); } }
 @media (min-width: 700px) { .g-wheels .wbar, .g-plk .wbar { width: 44px; } }
-.ctal .pips:has(i:nth-child(7)) { gap: 3px; } .ctal .pips:has(i:nth-child(7)) i { width: 14px; height: 14px; }   /* (seven pips or more, Poker Hands' total: a little tighter, so the name beside them is whole) */
+.ctal .pips:has(i:nth-child(7)) { gap: 3px; } .ctal .pips > i:nth-last-child(n+7), .ctal .pips > i:nth-last-child(n+7) ~ i { width: 14px; height: 14px; }   /* (seven pips or more, Poker Hands' total: a little tighter, so the name beside them is whole) */
 
 /* The Mini-games sheet (December 2026): the setup's one summary row opens it; full screen, inside the safe areas, its bar
    (the name, the count, Done) fixed at the top and the templates and the checklist scrolling under it */
@@ -738,14 +736,17 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* Your turn (fx.js myTurnNow, December 2026: the owner's pick, options 1 and 3 of the mock-ups, then a pulse in place of the
    held tint): the # lines flash in this player's color as the turn comes round, return to ink, and pulse again every 4 s
    (MYTURN_MS) until they open a square; their character in the top bar pops once, with the first pulse. Never over the
-   board, never a tap. One endless loop from the turn's event (data-fx), so a redraw keeps its phase. */
-.board.mine-X { --mt: var(--x); } .board.mine-O { --mt: #f0b400; }
+   board, never a tap. One endless loop from the turn's event (data-fx), so a redraw keeps its phase. The pulse is a second
+   drawing of the lines, thick and glowing (.hpulse, board.js), faded in and out over the first: opacity alone, which a phone
+   animates without drawing anything again. (Until December 2026 the lines themselves grew and their glow was animated: the
+   whole board's lines, shadows and blur were drawn afresh at every frame of it, on the processor.) */
+.board.mine-X > .hash, .board.mine-X > .hpulse { --mt: var(--x); } .board.mine-O > .hash, .board.mine-O > .hpulse { --mt: #f0b400; }   /* (on the lines alone: set on the board, every miniature under it was restyled as the turn changed) */
 .board.mine > .hash { color: var(--mt); filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); }
-.board.myturn .hash[data-fx] { animation: myHashGlow 4s linear infinite; }
-.board.myturn .hash[data-fx] path { animation: myHash 4s linear infinite; }
-.board.myturn.my-X .hash[data-fx] { --mt: var(--x); } .board.myturn.my-O .hash[data-fx] { --mt: #f0b400; }
-@keyframes myHash { 0% { stroke-width: 7; } 4% { stroke-width: 13; } 22%, 100% { stroke-width: 7; } }
-@keyframes myHashGlow { 0%, 22%, 100% { filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); } 4% { filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)) drop-shadow(0 0 7px var(--mt, var(--x))); } }
+.board > .hpulse { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; opacity: 0; color: var(--ink); filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)) drop-shadow(0 0 7px var(--mt, var(--x))); }
+.board.mine > .hpulse { color: var(--mt); }
+.board.myturn.my-X .hpulse { --mt: var(--x); } .board.myturn.my-O .hpulse { --mt: #f0b400; }
+.board.myturn .hpulse[data-fx] { animation: myHashPulse 4s linear infinite; }
+@keyframes myHashPulse { 0%, 22%, 100% { opacity: 0; } 4% { opacity: 1; } }
 .hdr .tside.mypop .pc[data-fx] { animation: myPop .75s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 90%; }
 @keyframes myPop { 0% { transform: none; } 30% { transform: translateY(-10px) scale(1.6) rotate(-8deg); } 60% { transform: translateY(0) scale(1.2); } 100% { transform: none; } }
 /* Which side am I (December 2026, Jared's picks 1 and 3 of the mock-ups): this phone's half of the top bar's VS panel
@@ -759,7 +760,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .hdr.me-X .tside.X .nm:not(.nmlink) { color: #fff; }
 main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--mt), 0 0 0 9.5px var(--ink), 6px 6px 0 9.5px var(--ink); }
 .gwrap.mine-X { --mt: var(--x); } .gwrap.mine-O { --mt: #f0b400; }
-@media (prefers-reduced-motion: reduce) { .board.myturn .hash[data-fx], .board.myturn .hash[data-fx] path, .hdr .tside.mypop .pc[data-fx] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .board.myturn .hpulse[data-fx], .hdr .tside.mypop .pc[data-fx] { animation: none; } }
 
 /* The setup screens' entrance (December 2026): every piece slides in on the one stagger (--k, the panels' own: 80 ms a step
    from 140 ms), from alternating sides. Play Computer's Mini-games row (k 7) and note, and every piece of the host lobby,
@@ -1300,7 +1301,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .foot .wband .wnext .wncnt { position: absolute; top: -12px; right: -10px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
   border-radius: 11px; background: var(--red, #e5432a); color: #fff; border: 2px solid var(--ink); font: 700 13px/1 'Comic Neue', sans-serif; font-style: normal; letter-spacing: 0; transform: skewX(7deg); pointer-events: none; }   /* (Next game's count of daily games on my turn, December 2026) */
 .flash.pause .btn.dresign { margin-top: 6px; }
-#app:has(.chban) .cc .setup-box { padding-bottom: 120px; }        /* (the banner over a list: the list's end scrolls clear of it) */
+#app.chbanon .cc .setup-box { padding-bottom: 120px; }        /* (the banner over a list: the list's end scrolls clear of it) */
 .sochoose .row.col .btn:not(:has(small)) { min-height: 48px; justify-content: center; }
 /* Play a Friend's Live | Daily switch (December 2026): what every Challenge on the screen sends. */
 .cc .sokind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-right: 6px; }
@@ -1747,10 +1748,12 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .getapp:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: none; }
 .getapp:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
 .menu-foot .getapp { flex-basis: auto; margin: 0 6px 4px; }
-.menu-foot:has(.getapp) { row-gap: 2px; }
-.menu-foot:has(.getapp) .getapp { order: -1; flex: 0 0 auto; }
-.menu-foot:has(.getapp)::before { content: ''; order: 0; flex-basis: 100%; height: 0; }
-.menu-foot:has(.getapp) > :not(.getapp) { order: 1; }
+/* (.hasapp, set where the link is drawn, ui/screens/menu.js: never :has() here. `.menu-foot:has(.getapp) > :not(.getapp)` made every
+   element put on any screen, and every changed text, restyle the whole page in Chromium: tests/ui/css-has.test.mjs) */
+.menu-foot.hasapp { row-gap: 2px; }
+.menu-foot.hasapp .getapp { order: -1; flex: 0 0 auto; }
+.menu-foot.hasapp::before { content: ''; order: 0; flex-basis: 100%; height: 0; }
+.menu-foot.hasapp > :not(.getapp) { order: 1; }
 .getapp.results { align-self: center; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .getapp { animation: none; } }
 
@@ -1792,7 +1795,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .hdr .tside .nm .nmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hdr .tside.O .nm { justify-content: flex-end; }
 .hdr .tside .nm .prostar { position: static; flex: none; margin: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; font: 700 11px/15px sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
-.prof-scr .bar:has(.prof-title) .ttl { container-type: inline-size; }
+.prof-scr .bar.pbar .ttl { container-type: inline-size; }   /* (.pbar: the bar that holds a player's name, ui/screens/profile.js page) */
 /* (the name as big as its room takes, whole on one line but for the widest; PRO beside it, or under it where there is no room) */
 .prof-scr .prof-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: clamp(18px, calc((100cqw - 26px) / (var(--n, 8) * .53)), 32px); }
 .prof-scr .prof-title > span { min-width: 0; }
@@ -1857,8 +1860,8 @@ main.scr.cc.prof-scr > .bar:has(.profpals) .ttl small { display: block; overflow
 .chemo button:disabled { opacity: .4; }
 .chnote { flex: none; position: relative; height: 0; margin: 0 0 -8px; font-weight: 700; }   /* (laid over the messages' foot, so no room is kept empty for it) */
 .chnote span { position: absolute; left: 0; right: 0; bottom: 4px; padding: 4px 2px; background: #fff; }
-.chpanel:has(.chform[hidden]) .chnote { height: auto; margin: 0; }
-.chpanel:has(.chform[hidden]) .chnote span { position: static; }
+.chpanel.noform .chnote { height: auto; margin: 0; }   /* (.noform: nothing can be typed, ui/chat.js; a class, never :has(): tests/ui/css-has.test.mjs) */
+.chpanel.noform .chnote span { position: static; }
 .chform { flex: none; display: flex; gap: 8px; }
 .chform[hidden], .chlink[hidden] { display: none; }
 .chin { flex: 1 1 auto; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: 3px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; user-select: text; -webkit-user-select: text; }
@@ -1867,7 +1870,7 @@ main.scr.cc.prof-scr > .bar:has(.profpals) .ttl small { display: block; overflow
 .rbub.txt.rx-O { left: auto; right: 0; }
 .rbub.txt::after, .rbub.txt.rx-O::after { left: 14px; right: auto; top: -10px; border: 7px solid transparent; border-bottom: 8px solid var(--ink); border-top: 0; }   /* (under the header, its tail up at the sender: the names, the turn and the clocks stay readable) */
 .rbub.txt.rx-O::after { left: auto; right: 14px; }
-body:has(.chroot.on) .rotate { display: none !important; }   /* (a phone whose keyboard shrinks the page reads as landscape while someone types) */
+body.chaton .rotate { display: none !important; }   /* (a phone whose keyboard shrinks the page reads as landscape while someone types) */
 .rbub.txt.on { animation-duration: 8s; }
 .rxdock .rxn { position: absolute; top: -9px; right: -6px; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 700 15px/19px 'Comic Neue', 'Patrick Hand', sans-serif; text-align: center; pointer-events: none; }
 

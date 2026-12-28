@@ -49,7 +49,7 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   };
   const row = (q, i) => {
     const r = palRecipe(q.m), col = paintMix(r), late = s && i === all.length - 1;
-    return `<button data-act="pal-from" data-i="${i}" ${late ? lateAt('palg', T.say, 'nw') : `class="palg${q === top ? ' top' : ''}"`}${mine ? '' : ' disabled'} aria-label="${NT(q.by)}: ${q.pct}% match, ${paints(r)}"><b style="background:${rgb(col)};color:${onto(col)}">${q.pct}%</b><i class="pald">${seqOf(r).map(k => `<i style="background:${rgb(PM_PAINT[k].c)}"></i>`).join('')}</i></button>`;
+    return `<button data-act="pal-from" data-i="${i}" ${late ? lateAt('palg', T.say, 'nw') : `class="palg${q === top ? ' top' : ''}"`}${mine ? '' : ' disabled'} aria-label="${NT(q.by)}: ${q.pct}% match, ${paints(r)}"><b class="palp" style="background:${rgb(col)};color:${onto(col)}">${q.pct}%</b><i class="pald">${seqOf(r).map(k => `<i style="background:${rgb(PM_PAINT[k].c)}"></i>`).join('')}</i></button>`;
   };
   const list = p => `<div class="pall ${p}"><div>${all.map((q, i) => (q.by === p ? row(q, i) : '')).join('')}</div></div>`;
   const art = paintTable({ seq, l, s, target: mini.t, mixed, squirts: c.squirts, preview: false, by: null, tap: mine ? 'pal-out' : null });

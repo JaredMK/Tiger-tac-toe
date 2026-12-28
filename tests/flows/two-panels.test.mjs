@@ -45,7 +45,7 @@ const skip = !chromium && !process.env.CI && 'Playwright is not installed';
 // The boxes of the two halves, as they stand.
 const boxes = p => p.evaluate(() => {
   const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-  return { board: r('#app .board'), mini: r('#app .gwrap'), rest: r('#app .duorest'), w: innerWidth, h: innerHeight, scroll: document.scrollingElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, screen: window.state.screen };
+  return { board: r('#app > main:not(.zstay) .board'), mini: r('#app .gwrap'), rest: r('#app .duorest'), w: innerWidth, h: innerHeight, scroll: document.scrollingElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1, screen: window.state.screen };
 });
 // You are X, to move; the squares the test's own games.
 const lay = (p, types) => p.evaluate(types => {
