@@ -204,12 +204,14 @@ export const SCRIPTS = {
     },
   },
   paintmix: {
-    set: m => { m.score = { X: 8, O: 6 }; m.raw = { X: 8, O: 6 }; m.n = { X: 2, O: 3 }; },
+    set: m => { m.tune = { ...m.tune, moves: 2 }; m.score = { X: 8, O: 6 }; m.raw = { X: 8, O: 6 }; m.n = { X: 2, O: 3 }; },
     async play(h) {
       const r = paintTarget(h.mini(), 'X').m, all = Object.keys(r).filter(k => r[k]);
-      h.cue(); await h.wait(1100);
-      h.cue(); for (const k of all) for (let i = 0; i < r[k]; i++) await h.tap(`main .gwrap .pmpot[data-v="${k}"]`, i ? 80 : 420);
-      await h.wait(200); await h.tap('main .gwrap .pmgo', 500); h.cue(); await h.wait(3300);
+      const pots = async m => { for (const k of all) for (let i = 0; i < (m[k] || 0); i++) await h.tap(`main .gwrap .pmpot[data-v="${k}"]`, i ? 80 : 420); };
+      const miss = all.reduce((a, k) => (r[k] > r[a] ? k : a), all[0]), first = { ...r, [miss]: r[miss] - 1 };   // (a squirt short on the first attempt)
+      h.cue(); await h.wait(900); await pots(first); await h.wait(200);
+      h.cue(); await h.tap('main .gwrap .pmgo', 500); await h.mine(); await h.wait(700);
+      h.cue(); await h.wait(1100); await h.tap(`main .gwrap .pmpot[data-v="${miss}"]`, 600); await h.wait(700); await h.tap('main .gwrap .pmgo', 500); h.cue(); await h.wait(3300);
     },
   },
   tanks: {

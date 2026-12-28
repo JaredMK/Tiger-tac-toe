@@ -866,8 +866,9 @@ Play: Match your color. Tap the pots to squirt paint into the bowl, up to {squir
 Win: First to {target} points.{evenText}
 Lineup card: Squirt red, yellow, blue, black and white into the bowl to match your color. The closer your mix, the more you score.
 Walkthrough 1: Tap the paints to match the color on the card.
-Walkthrough 2: Tap Mix. A closer match scores more.
-Walkthrough 3: Reach the target first to win.
+Walkthrough 2: Tap Mix to see how close you got. A closer match scores more.
+Walkthrough 3: Second attempt: change your paints, then tap Mix & finalize.
+Walkthrough 4: Reach the target first to win.
 
 ## Paintball [paintball]
 Category: More luck

@@ -94,7 +94,9 @@ export const qBtn = (t, cls) => cls === 'sm' ? `<button class="qbtn sm" data-act
 const CAT_LABEL = { luck: 'More luck', skill: 'More skill', brain: 'More brain' };   // a game's kind (meta.js category), at the top of its "?"
 // The game's walkthrough (ui/clips.js), where its film shows the game this card explains: never a Race square's or, for Sea
 // Battle, the classic sea's (its film is the shared grid).
-const clipFor = t => (GAMES[t] && !scNow() && (t === 'bs' ? altExplainer(t) : !raceNow(t)) ? clipHtml(t) : '');
+// (meta.js clipIf(settings): a film that only fits some of its game's settings, e.g. Paint Mix's two attempts)
+const clipFits = t => { const f = GAMES[t].meta.clipIf, m = f && state.screen === 'mini' && state.squares?.[state.zoom]?.mini; return !f || !!f(m && m.type === t ? tune(m) : tuneLive(t)); };
+const clipFor = t => (GAMES[t] && !scNow() && clipFits(t) && (t === 'bs' ? altExplainer(t) : !raceNow(t)) ? clipHtml(t) : '');
 // A card with a walkthrough shows no Play and Win lines: the film says it. They stay in the card, hidden (comic.css), and
 // show by themselves where there is no film or it could not be loaded (clips.js takes it out).
 const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>';

@@ -670,7 +670,8 @@
           "steps": "On staging's admin page, Paint Mix, Rules, set Mixes per turn to 2 and Test play it. Judge whether the choice between changing your mix and finishing feels good, and whether 12 points is right.",
           "covers": [
             "paintmix-change-or-finish",
-            "paintmix-try-again-finalize"
+            "paintmix-try-again-finalize",
+            "paintmix-mix-and-finalize"
           ]
         },
         {
@@ -4518,6 +4519,18 @@
             "Two buttons: Try again and Finalize. Finalize keeps the mix. Try again brings the bowl back with your paints; Keep N% there keeps the mix you made, Mix! mixes the changed bowl.",
             "A 100% match gives no choice: the points land right away.",
             "The computer's turn shows the same result with nothing to tap. With Mixes per turn at 1 a mix scores at once, shown the same way."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "paintmix-mix-and-finalize",
+          "title": "Paint Mix: two attempts with one row of buttons (replaces Try again / Finalize)",
+          "steps": [
+            "With Mixes per turn at 2, Test play Paint Mix: before you mix, it says You get 2 attempts.",
+            "Mix once: the percent and points stay on screen, your paints are back in the bowl, and the buttons are Undo, Clear and Mix & finalize.",
+            "Tap Mix & finalize without changing anything: the first mix scores as it is. Or change the paints first: the new mix scores.",
+            "A 100% match scores right away.",
+            "Learn to play shows the new film with two attempts. With Mixes per turn at 1 it shows words instead of the film."
           ],
           "who": "you"
         }

@@ -83,7 +83,7 @@ export const CLIP_TEXT = {
   pageturn: ['Tap Open. You need to find the page shown.', 'Hold a side of the book to flip that way, then tap Stop.', 'Closer scores more. Reach the target first to win.'],
   paintball: ['Tap a cover to hide behind, then one to shoot at.', 'A miss knocks that cover down.', 'Land enough hits first to win.'],
   palette: ['Tap the paints to match the color on the card, then tap Mix.', 'You share the color and see each other’s guesses and % match.', 'Tap a guess to start from it, then change a paint.', 'First to a 100% match wins.'],
-  paintmix: ['Tap the paints to match the color on the card.', 'Tap Mix. A closer match scores more.', 'Reach the target first to win.'],
+  paintmix: ['Tap the paints to match the color on the card.', 'Tap Mix to see how close you got. A closer match scores more.', 'Second attempt: change your paints, then tap Mix & finalize.', 'Reach the target first to win.'],
   patiojob: ['Slide to how many tiles would cover the patio.', 'See how far off you were.', 'Closer scores more. Reach the target first to win.'],
   patterns: ['Tap the picture that finishes the pattern.', 'Get enough right first to win.'],
   pegs: ['Tap one of your pegs, then a hole ahead of it.', 'Jump over a peg to go further.', 'Get all your pegs across first to win.'],

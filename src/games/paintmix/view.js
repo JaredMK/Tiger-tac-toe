@@ -2,9 +2,9 @@
 // The table (an SVG, 200 by 124): the mover's target on a paint chip at the left (their mark on its strip), the mixing
 // bowl at the right with a measure mark on its rim for every squirt it holds. Under it the five pots (a tap is a squirt:
 // a dollop of that paint in the bowl, lying unmixed; with the `preview` setting the bowl shows the blended color too),
-// then Undo, Clear and Mix. Only the recipe is sent, never the filling. With several mixes per turn a mix that can be
-// changed is shown as a result (the percent, its points, its chip lit) over two buttons, Try again and Finalize: Try
-// again is this phone's alone (the draft's `edit`: back to the bowl with its paints, Undo / Keep N% / Mix!). A mix plays from the move (rules.js PMT,
+// then Undo, Clear and Mix. Only the recipe is sent, never the filling. With several mixes per turn
+// ("You get 2 attempts") a mix that can still be changed keeps its result on show (the percent, its points, its chip lit)
+// while the bowl comes back with its paints, and Mix becomes Mix & finalize on the last one. A mix plays from the move (rules.js PMT,
 // paintTimes): its squirts drop in one after the other, the paints swirl into the one color, the bowl slides over to the
 // chip and dabs the mix onto it, edge to edge with the target; the match counts up, then the points land (the band's
 // chip lit, the tally counting on). Red and yellow are paints here, so nothing but the tallies' own gauges wears a
@@ -45,7 +45,6 @@ export const actions = {
   'pm-add': el => { const h = here(); if (!h) return; ownPress(); const k = el.dataset.v; if (!PM_KEYS.includes(k) || h.d.seq.length >= paintCfg(h.m).squirts) return; h.d.seq.push(k); SND.play('pmSquirt', { rate: 0.9 + h.d.seq.length * 0.05 }); haptic('tap'); render(); plop(); },
   'pm-out': el => { const h = here(), i = Number(el.dataset.i); if (!h || !(i >= 0 && i < h.d.seq.length)) return; ownPress(); h.d.seq.splice(i, 1); SND.play('cardSlide'); haptic('tap'); render(); },
   'pm-undo': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq.pop(); SND.play('cardSlide'); haptic('tap'); render(); },
-  'pm-edit': () => { const h = here(); if (!h || !paintOpen(h.m, state.turn) || h.d.edit) return; ownPress(); h.d.edit = true; SND.play('cardSlide'); haptic('tap'); render(); },   // Try again: back to the bowl, its paints still in it (nothing sent)
   'pm-clr': () => { const h = here(); if (!h || !h.d.seq.length) return; ownPress(); h.d.seq = []; SND.play('cardSlide'); render(); },
 };
 // The table: the target's chip and the bowl. seq: the paints in the bowl in order; l: the mix being shown (null: still
@@ -82,10 +81,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   const l = s || ((view || d) && mini.last ? mini.last : null), by = l ? l.by : turn;
   const waits = !l && paintWaits(mini, turn);                      // the mover has reached the target and was never answered: the square is theirs to take
   const mine = !view && !locked && !s && !d, dr = mine && !waits ? draftOf(state.zoom, turn, mini) : null;
-  const open = !l && paintOpen(mini, turn) ? mini.last : null;     // the mover's mix, to be tried again or finalized (Mixes per turn)
-  const edit = !!(open && dr && dr.edit);                          // this phone's player chose Try again: the bowl is theirs to change
+  const open = !l && paintOpen(mini, turn) ? mini.last : null;     // the mover's mix, still to be changed or finalized (Mixes per turn)
+  const edit = !!open && mine;                                     // this phone's player has it: the bowl is theirs to change
   const r = l || (open && !edit ? open : null);                    // the result on show: the move playing or just played, or the open mix
-  const seq = r ? seqOf(r.m) : dr ? dr.seq : [], n = seq.length, T = s ? paintTimes(s) : null;
+  const seq = r ? seqOf(r.m) : dr ? dr.seq : edit ? startSeq(mini, turn) : [], n = seq.length, T = s ? paintTimes(s) : null;
   const target = r ? r.t : paintTarget(mini, turn).c, mixed = r ? r.c : paintMix(counts(seq));
   const raw = p => (mini.raw && mini.raw[p] != null ? Math.max(mini.raw[p], mini.score[p]) : mini.score[p]);   // (the true total, past the target too: an answer has to beat it; the bar stops at the target)
   const tal = p => ptsTally(p, o, c.target, raw(p), s && s.by === p ? s.from : null, T ? T.say : 0);
@@ -94,29 +93,37 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
   // still be changed, "+2" once it counts, "0 pts" for none) and, under it, the scoring chip it earns lit
   const W = p => `<b>${N(p)}</b>`, ansWords = { passed: 'takes it!', held: 'not enough', tie: 'tied!' };
   let line = '<p class="pmline"></p>';
-  if (r) {
+  const shown = r || open;                                         // (the last attempt's result stays on show while the bowl is changed for the next)
+  if (shown) {
+    const r = shown;
     const pct = sw ? `<b class="cnt" data-from="0" data-delay="${Math.round(T.side)}" data-ms="${PMT.count}">${r.pct}</b>` : `<b>${r.pct}</b>`;
     const kept = r.pts && !r.open, pill = `<b class="pmpts ${kept ? 'ok' : r.pts ? 'pend' : 'no'}">${kept ? `+${r.pts}` : `${r.pts} pt${r.pts === 1 ? '' : 's'}`}</b>`;
     line = `<p ${sw ? lateAt('pmline res', T.side) : 'class="pmline res"'} role="status"><span class="pmpct">${pct}%</span><span ${sw ? lateAt('pmtail', T.say) : 'class="pmtail"'}>${pill}${r.ans ? `<i class="pmans">${ansWords[r.ans]}</i>` : ''}</span></p>`;
   } else if (waits) line = `<p class="pmline note">${W(turn)} was not answered</p>`;
-  else if (!view && !edit && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one ${movesPerTurn(mini) > 1 ? 'turn' : 'mix'} to answer</p>`;
-  const best = c.perfect > c.bands[0][1], hitBand = !r || !r.pts ? -1 : r.perf && best ? 0 : r.band + (best ? 1 : 0);   // (the chips: a perfect match first, where it scores more)
-  const chip = i => (!r ? 'class="pmk"' : i === hitBand ? (s ? lateAt('pmk hit', T.say, 'late') : 'class="pmk hit"') : s ? lateAt('pmk off', T.say, 'offlate') : 'class="pmk off"');   // (a result on show: its chip lit and bigger, the others set back; none lit: no points)
+  else if (!view && mini.final) line = `<p class="pmline note">${W(mini.final.by)} is there: one ${movesPerTurn(mini) > 1 ? 'turn' : 'mix'} to answer</p>`;
+  else if (mine && movesPerTurn(mini) > 1) line = `<p class="pmline">You get ${movesPerTurn(mini)} attempts</p>`;
+  const best = c.perfect > c.bands[0][1], hitBand = !shown || !shown.pts ? -1 : shown.perf && best ? 0 : shown.band + (best ? 1 : 0);   // (the chips: a perfect match first, where it scores more)
+  const chip = i => (!shown ? 'class="pmk"' : i === hitBand ? (s ? lateAt('pmk hit', T.say, 'late') : 'class="pmk hit"') : s ? lateAt('pmk off', T.say, 'offlate') : 'class="pmk off"');   // (a result on show: its chip lit and bigger, the others set back; none lit: no points)
   const key = [...(best ? [[100, c.perfect]] : []), ...c.bands].map((bd, i) => (bd[1] > 0 ? `<span ${chip(i)}><b>${bd[0]}%${bd[0] < 100 ? '+' : ''}</b><i>${bd[1]}</i></span>` : '')).join('');
   const m = counts(mine ? seq : []), same = edit && PM_KEYS.every(x => (open.m[x] || 0) === m[x]), fill = mine && !waits && !r, can = fill && n < c.squirts;
   const pots = `<div class="pmpots">${PM_KEYS.map(k => pot(k, fill ? m[k] : 0, can)).join('')}</div>`;
-  const hid = view ? ' style="visibility:hidden" aria-hidden="true"' : '', undo = `<button class="big" data-act="pm-undo"${fill && n ? '' : ' disabled'}>Undo</button>`;
-  const mix = `<button class="big pmgo" data-act="move" ${mv(fill && n && !same ? m : null)}${fill && n && !same ? '' : ' disabled'}>${tok(turn)}Mix!</button>`;
-  // the buttons: a mix that can be changed: Try again | Finalize (greyed while it plays and on the other side's turn);
-  // changing it: Undo | Keep N% (the mix already made, as it is) | Mix!; else Undo | Clear | Mix! (or Take it)
-  const btns = r && r.open ? `<div class="cbtns two pmbtns"${hid}><button class="big pmtry" data-act="pm-edit"${mine ? '' : ' disabled'}>Try again</button><button class="big pmkeep" data-act="move" ${mv(mine ? 'done' : null)}${mine ? '' : ' disabled'}>Finalize</button></div>`
-    : edit ? `<div class="cbtns three pmbtns"${hid}>${undo}<button class="big pmkeep" data-act="move" ${mv('done')}>Keep ${open.pct}%</button>${mix}</div>`
-      : `<div class="cbtns three pmbtns"${hid}>${undo}<button class="big" data-act="pm-clr"${fill && n ? '' : ' disabled'}>Clear</button>${waits ? `<button class="big pmgo" data-act="move" ${mv('claim')}${mine ? '' : ' disabled'}>${tok(turn)}Take it</button>` : mix}</div>`;
+  // the buttons: Undo | Clear | Mix!, the last one saying what it does while a mix can still be changed (Mixes per turn): on
+  // the last attempt Mix & finalize (the bowl left as it was mixed: that mix is finalized as it is); before it, Finalize
+  // for the bowl as it was mixed and Mix! once it is changed
+  const again = paintOpen(mini, by), last = again && paintLeft(mini, by) === 1, keep = same || (again && !edit);
+  const label = last ? 'Mix &amp; finalize' : again && keep ? 'Finalize' : `${tok(turn)}Mix!`, on = fill && n;
+  const go = waits ? `<button class="big pmgo" data-act="move" ${mv('claim')}${mine ? '' : ' disabled'}>${tok(turn)}Take it</button>`
+    : `<button class="big pmgo${last ? ' fz' : ''}" data-act="move" ${mv(on ? (same ? 'done' : m) : null)}${on ? '' : ' disabled'}>${label}</button>`;
+  const btns = `<div class="cbtns three pmbtns${movesPerTurn(mini) > 1 ? ' wide' : ''}"${view ? ' style="visibility:hidden" aria-hidden="true"' : ''}><button class="big" data-act="pm-undo"${on ? '' : ' disabled'}>Undo</button><button class="big" data-act="pm-clr"${on ? '' : ' disabled'}>Clear</button>${go}</div>`;
   const vars = T ? `--tm:${T.mixAt}ms;--tw:${PMT.swirl}ms;--tc:${T.col}ms;--tl:${PMT.slide}ms;--ts:${T.side}ms` : '';
   return `<div class="g-pm" style="${vars}"><div class="ctals two">${tal('X')}${tal('O')}</div><div class="pmbox">${art}</div>${line}<div class="pmlegend" role="group" aria-label="Scoring: how near a match scores">${key}</div>${pots}${btns}</div>`;
 }
-// The line under the game's name while a turn of several mixes goes on (ui/mini.js heldSub; the line under the table says what the open mix is worth).
-export function heldSub(mini, turn, f, a) { return f ? '' : isYou(turn) ? `<b class="${turn}">Your</b> turn` : `<b class="${turn}">${N(turn)}</b>'s turn`; }
+// The line under the game's name while a turn of several mixes goes on (ui/mini.js heldSub): the attempts left.
+export function heldSub(mini, turn, f, a) {
+  if (f) return '';
+  const k = paintLeft(mini, turn), who = isYou(turn) ? `<b class="${turn}">Your</b>` : `<b class="${turn}">${N(turn)}</b>'s`;
+  return k === 1 ? `${who} last attempt` : `${who} turn · ${k} attempts left`;
+}
 // The miniature: the bowl with the last mix in it (three dollops before any), over each player's points as a bar.
 const DOTS = [[11, 29], [18, 17.5], [30, 11], [43, 11], [54.5, 17]];   // the five paints along the palette's edge, in PM_KEYS' order
 export function miniature(mini, final) {

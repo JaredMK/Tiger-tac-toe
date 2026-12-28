@@ -8469,7 +8469,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .g-hilo .hist.hwarn { align-content: center; font-weight: 700; color: var(--ink); }
 
 /* [paintmix] Paint Mix: tallies, the table (an SVG: the target's chip, the bowl), the result line, the bands' key, the five
-   pots, Undo / Clear / Mix (a mix that can be changed: Try again / Finalize). Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's
+   pots, Undo / Clear / Mix (on a turn's last attempt: Mix & finalize). Times from the rules' PMT (set on .g-pm by the view while a mix plays): --tm the swirl's
    start, --tw its length, --tc the color (the slide's start), --tl the slide, --ts the bowl alongside. Red and yellow are
    paints here: no state wears a player's color (ink outlines, the players' tokens). */
 .g-pm { width: min(var(--gw), 440px); height: min(var(--gh), 580px); display: flex; flex-direction: column; gap: 8px; }
@@ -8523,7 +8523,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .pmtin { fill: #d9d4c7; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .pmlab { stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; } .pmtop { stroke: var(--ink); stroke-width: 2.2; } .pmdrip { stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; } .pmsh { fill: none; }
 .pmn { position: absolute; right: -5px; top: -7px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 2px 4px 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font: 400 15px/16px var(--font-display); font-style: normal; text-align: center; visibility: hidden; } .pmn.on { visibility: visible; }
 .g-pm .cbtns .big { height: 50px; font-size: 19px; } .g-pm .cbtns .big:disabled { opacity: .45; }
-.pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .pmkeep { background: var(--ink); color: #fff; white-space: nowrap; } .g-pm .cbtns.three .pmkeep { font-size: 17px; padding-left: 2px; padding-right: 2px; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
+.pmgo { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--ink); color: #fff; white-space: nowrap; } .g-pm .cbtns.wide { grid-template-columns: 1fr 1fr 1.75fr; } .pmgo.fz { padding-left: 4px; padding-right: 4px; } .pmgo .ntok { --tk: 24px; box-shadow: 0 0 0 2px #fff; }
 .tpmw.col .tpic { width: 52cqw; } svg.tpm { width: 100%; display: block; } .tpmp { fill: color-mix(in srgb, var(--wood) 45%, #fbf8ef); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .tpmt { stroke: var(--ink); stroke-width: 2.5; } .tpmd { stroke: var(--ink); stroke-width: 1.6; }
 /* [palette] Palette Duel: each player's guesses in a list under their tally (`.palls` > `.pall`: it scrolls inside itself and
    stands at its newest row: a column-reverse box holds its scroll at the foot), then Paint Mix's table, pots and buttons

@@ -1,7 +1,7 @@
 // Paint Mix's screen after a mix (games/paintmix/view.js), rendered in Node with the browser's names stubbed: the result is the
-// percent and the scoring chip it earns, never a sentence; with several mixes per turn a mix that isn't perfect offers exactly
-// Try again and Finalize; Try again is this phone's draft alone (the bowl back, Keep N% to finalize the mix made); a perfect
-// match offers no choice; nothing is live on the other side's turn.
+// percent and the scoring chip it earns, never a sentence; with several mixes per turn the attempts are said, and after a mix
+// that isn't perfect the bowl is back with its paints under Undo, Clear and Mix & finalize (as it is: that mix finalized; changed:
+// the last mix); a perfect match offers nothing more; nothing is live on the other side's turn.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -39,42 +39,46 @@ const live = (h, sel) => (h.match(new RegExp('<button[^>]*' + sel + '[^>]*>', 'g
 const pctOf = (h, n) => new RegExp(`<span class="pmpct">(<b[^>]*>)?${n}(</b>)?%</span>`).test(h);
 const WORDS = /worth nothing|no points|Change it|or finish/i;
 
-test('paint mix view: a mix out of every band shows the percent and 0 pts, no chip lit, then Try again and Finalize', () => {
-  const m = match('a', 2), { r, l } = play(recipe(m, 'X', 'none')); assert.ok(l.open && r.again, 'the mix stays open');
+const go = h => (h.match(/<button[^>]*class="big pmgo[^>]*>.*?<\/button>/s) || [''])[0];
+const names = h => [...btns(h).matchAll(/<button[^>]*>(.*?)<\/button>/gs)].map(x => x[1].replace(/<[^>]*>/g, ''));
+
+test('paint mix view: two attempts are said before the first mix; one attempt: nothing said', () => {
+  match('g', 2); assert.ok(/You get 2 attempts/.test(renderMini(state.squares[4])));
+  match('g', 1); assert.ok(!/attempt/.test(renderMini(state.squares[4])));
+});
+test('paint mix view: after a mix its result stays, the bowl is back, and the row is Undo, Clear, Mix & finalize', () => {
+  const m = match('a', 2), x = recipe(m, 'X', 'none'), { r, l } = play(x); assert.ok(l.open && r.again, 'the mix stays open');
   const h = settle(true, 'X');
   assert.ok(pctOf(h, l.pct), 'the percent'); assert.ok(/class="pmpts no">0 pts</.test(h), '0 pts');
-  assert.ok(!/class="pmk hit/.test(h), 'no chip lit'); assert.ok(!WORDS.test(h), 'no sentences');
-  const b = btns(h); assert.equal((b.match(/<button/g) || []).length, 2, 'two buttons'); assert.ok(/Try again/.test(b) && /Finalize/.test(b));
-  assert.equal(live(b, 'data-act="pm-edit"'), 1); assert.equal(live(b, 'data-act="move"'), 1); assert.ok(b.includes(`data-m='"done"'`), 'Finalize sends done');
-  assert.equal(live(h, 'data-act="pm-add"'), 0, 'the pots wait for Try again');
+  assert.ok(!/class="pmk hit/.test(h), 'no chip lit'); assert.ok(!WORDS.test(h) && !/Try again|Keep /.test(h), 'no sentences, no extra step');
+  assert.deepEqual(names(h), ['Undo', 'Clear', 'Mix &amp; finalize']); assert.ok(/last attempt/.test(h), 'the attempts left');
+  assert.ok(go(h).includes(`data-m='"done"'`) && !/ disabled/.test(go(h)), 'the bowl as it is: that mix is finalized');
+  assert.ok(live(h, 'data-act="pm-add"') > 0, 'the pots are live'); assert.equal((h.match(/data-act="pm-out"/g) || []).length, R.paintSum(x), 'its paints still in the bowl');
+  V.actions['pm-undo'](); const c = renderMini(state.squares[4]);
+  assert.ok(!go(c).includes('done') && !/ disabled/.test(go(c)) && /Mix &amp; finalize/.test(go(c)), 'changed: the new mix'); assert.ok(pctOf(c, l.pct), 'the first result still on show');
+  V.actions['pm-clr'](); assert.ok(/ disabled/.test(go(renderMini(state.squares[4]))), 'an empty bowl is no mix');
 });
-test('paint mix view: a mix in a band lights its chip and says its points; Finalize scores them the same way', () => {
+test('paint mix view: a mix in a band lights its chip and says its points; finalized, they score the same way', () => {
   const m = match('b', 2), { l } = play(recipe(m, 'X', 'band')), h = settle(true, 'X');
   assert.ok(new RegExp(`class="pmpts pend">${l.pts} pts?<`).test(h), 'the points it would get'); assert.equal((h.match(/class="pmk hit/g) || []).length, 1, 'one chip lit');
   const d = play('done'); assert.ok(d.l.done && !d.r.again);
   assert.ok(pctOf(d.h, l.pct) && new RegExp(`class="pmpts ok">\\+${l.pts}<`).test(d.h), 'the same line, scored');
-  assert.equal(live(btns(d.h), 'data-act'), 0, 'no choice once it is final'); assert.ok(!/Try again|Finalize/.test(btns(d.h)));
-  assert.equal(m.score.X, l.pts);
+  assert.equal(live(btns(d.h), 'data-act'), 0, 'nothing to tap once it is final'); assert.equal(m.score.X, l.pts);
 });
-test('paint mix view: Try again is a draft: the bowl comes back with its paints, Keep N% finalizes the mix made, Mix! needs a change', () => {
-  const m = match('c', 2), x = recipe(m, 'X', 'band'), { l } = play(x); settle(true, 'X');
-  const before = JSON.stringify(m); V.actions['pm-edit']();
-  assert.equal(JSON.stringify(m), before, 'nothing sent, nothing changed');
-  const h = renderMini(state.squares[4]), b = btns(h);
-  assert.ok(!/class="pmpct"/.test(h), 'the result is put away'); assert.ok(!/class="pmk (hit|off)/.test(h), 'the key is whole again');
-  assert.ok(b.includes(`Keep ${l.pct}%`) && b.includes(`data-m='"done"'`), 'Keep N%'); assert.equal((b.match(/<button/g) || []).length, 3);
-  assert.equal((b.match(/<button[^>]*class="big pmgo"[^>]*>/) || [''])[0].includes(' disabled'), true, 'the same mix again is no new mix');
-  assert.equal(live(h, 'data-act="pm-add"') > 0, true, 'the pots are live'); assert.equal((h.match(/data-act="pm-out"/g) || []).length, R.paintSum(x), 'its paints still in the bowl');
+test('paint mix view: with three attempts the one in the middle is Finalize as it is, Mix! once changed', () => {
+  const m = match('c', 3); play(recipe(m, 'X', 'band')); const h = settle(true, 'X');
+  assert.ok(/2 attempts left/.test(h)); assert.equal(names(h)[2], 'Finalize'); assert.ok(go(h).includes('done'));
+  V.actions['pm-undo'](); assert.match(names(renderMini(state.squares[4]))[2], /^Mix!$/);
 });
-test('paint mix view: a perfect match offers no choice: the points land', () => {
+test('paint mix view: a perfect match offers nothing more: the points land', () => {
   for (const moves of [1, 3]) {
     const m = match('d' + moves, moves), { r, h, l } = play(recipe(m, 'X', 'perfect'));
     assert.ok(!l.open && !r.again, 'never open'); assert.ok(pctOf(h, 100) && new RegExp(`class="pmpts ok">\\+${l.pts}<`).test(h));
-    assert.ok(!/Try again|Finalize|Keep /.test(h), 'no choice'); assert.equal(live(btns(h), 'data-act'), 0);
+    assert.ok(!/inalize/.test(h), 'no choice'); assert.equal(live(btns(h), 'data-act'), 0);
   }
 });
 test('paint mix view: one mix per turn scores at once; the other side\'s open mix shows no live button', () => {
-  const m = match('e', 1), a = play(recipe(m, 'X', 'band')); assert.ok(!a.l.open && !/Try again|Finalize/.test(a.h) && !WORDS.test(a.h));
+  const m = match('e', 1), a = play(recipe(m, 'X', 'band')); assert.ok(!a.l.open && !/inalize/.test(a.h) && !WORDS.test(a.h));
   const n = match('f', 2); state.turn = 'O'; const o = play(recipe(n, 'O', 'band')); assert.ok(o.l.open);
-  const h = settle(true, 'O'); assert.ok(/Try again/.test(h) && /Finalize/.test(h), 'their choice is on show'); assert.equal(live(h, 'data-act'), live(h, 'data-act="(explain|board|menu)[^"]*"'), 'and nothing of the game is live');
+  const h = settle(true, 'O'); assert.ok(pctOf(h, o.l.pct)); assert.equal(live(h, 'data-act'), live(h, 'data-act="(explain|board|menu)[^"]*"'), 'nothing of the game is live');
 });
