@@ -48,7 +48,7 @@ export const CLIP_TEXT = {
   gems: ['Tap a gem, then the one next to it, to swap them.', 'Line up three or more and they burst. Each is a point.', 'Reach the target first to win.'],
   geopin: ['Tap the map where you think the photo was taken. Tap Guess.', 'See where it was. Every guess gets a new photo.', 'Get close enough first to win.'],
   golf: ['Pull back from the ball, then let go to putt.', 'One shot per turn. Next turn you putt from there.', 'Sink your ball first to win.'],
-  gumball: ['Tap the color you think comes out next.', 'Guess right for a point.', 'Get enough right first to win.'],
+  gumball: ['Tap the color you think comes out next.', 'More of a color, more points.', 'Reach the points goal first to win.'],
   hangman: ['Tap a letter. You both fill in the same word.', 'Reveal the last letter to win.'],
   headcount: ['Tap Start and count what it asks for.', 'Type how many you saw.', 'Get enough right first to win.'],
   heads: ['Tap Heads or Tails.', 'Call it right for a point.', 'Reach the target first to win.'],

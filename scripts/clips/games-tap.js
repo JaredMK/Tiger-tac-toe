@@ -93,7 +93,7 @@ export const SCRIPTS = {
     async play(h) {
       h.cue(); await h.wait(1000); const top = () => { const n = {}; for (const b of h.mini().balls) n[b] = (n[b] || 0) + 1; return +Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
       await h.move(top(), m => m.last.hit); h.cue(); await h.mine();
-      await later(h, m => { m.got.X = 1; m.got.O = 1; }); await h.move(top(), wins); await h.won();
+      await later(h, m => { m.got.X = 5; m.got.O = 4; }); await h.move(top(), wins); await h.won();
     },
   },
   piggy: {

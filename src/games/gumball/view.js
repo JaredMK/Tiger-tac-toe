@@ -2,21 +2,24 @@
 // One drawing (an SVG, 220 by 196): the machine on the left (a glass globe with every gumball left in it, each at its
 // own spot, gumSpots; a cap, a red body with the coin slot, the crank and the chute, a foot with a tray) and the kid on
 // the right, their shirt in the color of whoever is guessing. Under it the reserved result line and the color chips:
-// a chip a color of the mix, its gumball (each color has its own shape on it, so no color is told by hue alone) and
-// how many are left; a tap on a chip is the guess.
+// a chip a color of the mix, its gumball (each color has its own shape on it, so no color is told by hue alone), how
+// many are left and, on the strip at its foot, the points a right guess of it scores now (rules.js gumWorth); a tap on
+// a chip is the guess. The tallies are points: a gauge and a number to the goal.
 // A guess plays from the move's flash alone (rules.js GUMT, mirrored by the stylesheet's [gumball] block through the
 // --coin, --crank ... variables on the game): the quarter drops into the slot, the crank turns once while the pile
 // shakes, the drawn gumball sinks out of the globe and those above it settle a place down, it rolls out of the chute
 // into the tray; right: the kid hops with both arms up, chews, blows a bubble in the gumball's color that pops;
-// wrong: a shrug. The chip's count and the guesser's pip change as the gumball lands in the tray.
-// The miniature: the machine with the gumballs left in its globe, beside each player's right guesses as pips.
-import { GUMT, GUM_COLORS, gumCfg, gumLeft } from './rules.js';
+// wrong: a shrug. The chips' counts and points and the guesser's score change as the gumball lands in the tray.
+// The miniature: the machine with the gumballs left in its globe, beside each player's points as a bar.
+import { GUMT, GUM_COLORS, gumCfg, gumLeft, gumWorth } from './rules.js';
 import { NT, mv } from '../../ui/app.js';
-import { arcTally, lateAt, pips } from '../../ui/progress.js';
-import { pipRows, thumbArt } from '../../ui/thumbs.js';
+import { lateAt } from '../../ui/progress.js';
+import { thumbArt } from '../../ui/thumbs.js';
+import { barRows, ptsTally } from '../../ui/tok.js';
 
 export const ownLine = true;
 const f1 = v => Number(v.toFixed(1));
+const ptsText = n => `${n} point${n === 1 ? '' : 's'}`, scored = l => (l.pts == null ? 1 : l.pts);   // (a guess from before points: 1)
 const NAME = c => GUM_COLORS[c][0].toUpperCase() + GUM_COLORS[c].slice(1);
 // The globe: its middle and the radius a gumball's edge may reach, in the drawing's units.
 export const GLOBE = { cx: 78, cy: 58, r: 52, in: 49 };
@@ -94,27 +97,29 @@ function scene(mini, s, by) {
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const s = a && a.gum ? a.gum : null, o = { view, locked, turn }, c = gumCfg(mini), by = s ? s.by : turn;
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, left = gumLeft(mini);
-  const tally = p => arcTally(p, o, pips(p, mini.got[p], c.goal, !!(s && s.by === p && s.hit), GUMT.tray));
-  const words = !l ? '' : l.hit ? `${NAME(l.out)}! Right!` : `${NAME(l.out)}. Not ${GUM_COLORS[l.guess]}`;
+  const tally = p => ptsTally(p, o, c.goal, mini.got[p], s && s.by === p && s.hit ? s.from : null, GUMT.tray);
+  const worth = gumWorth(mini), worth0 = s && !s.refill ? gumWorth({ ...mini, balls: [...mini.balls, s.out] }) : worth;   // (what each was worth as the guess was made)
+  const words = !l ? '' : l.hit ? `${NAME(l.out)}! ${ptsText(scored(l))}!` : `${NAME(l.out)}. Not ${GUM_COLORS[l.guess]}`;
   const line = s ? `<p ${lateAt('gumline ' + (l.hit ? 'ok' : 'no'), GUMT.tray)} role="status">${words}</p>` : `<p class="gumline${l ? (l.hit ? ' ok' : ' no') : ''}">${words}</p>`;
   const chip = col => {
     const n = left[col], was = s && !s.refill && s.out === col ? n + 1 : n, picked = l && !l.refill && l.guess === col;
     const num = was !== n ? `<b class="cnt" data-from="${was}" data-delay="${GUMT.out}" data-ms="200">${n}</b>` : `<b>${n}</b>`;
-    return `<button class="gumchip gc${col}${picked ? ' pick' : ''}${n ? '' : ' none'}" data-act="move" ${mv(col)}${locked || view || !n ? ' disabled' : ''} aria-label="${NAME(col)}: ${n} left"><svg viewBox="-12 -12 24 24" aria-hidden="true">${gumBall(col, 10)}</svg><span class="gumn">${num}</span></button>`;
+    const w = worth[col], w0 = worth0[col], pts = w !== w0 ? `<b class="cnt" data-from="${w0}" data-delay="${GUMT.out}" data-ms="200">${w}</b>` : `<b>${w}</b>`;
+    return `<button class="gumchip gc${col}${picked ? ' pick' : ''}${n ? '' : ' none'}" data-act="move" ${mv(col)}${locked || view || !n ? ' disabled' : ''} aria-label="${NAME(col)}: ${n} left, worth ${ptsText(w)}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${gumBall(col, 10)}</svg><span class="gumn">${num}</span><span class="gumw">${pts} ${w === 1 ? 'pt' : 'pts'}</span></button>`;
   };
   const chips = `<div ${s && s.refill ? lateAt('gumchips pc-' + by, GUMT.tray) : `class="gumchips pc-${by}"`}${s && s.refill ? ` style="--n:${mini.pal.length};--t:${GUMT.tray}ms"` : ` style="--n:${mini.pal.length}"`}>${mini.pal.map(chip).join('')}</div>`;
   const vars = `--coin:${GUMT.coin}ms;--crank:${GUMT.crank}ms;--turn:${GUMT.out - GUMT.crank}ms;--out:${GUMT.out}ms;--rolls:${GUMT.tray - GUMT.out}ms;--tray:${GUMT.tray}ms;--cheer:${GUMT.cheer}ms;--chew:${GUMT.chew}ms;--blow:${GUMT.blow}ms;--pop:${GUMT.pop}ms;--shrug:${GUMT.shrug}ms;--fill:${GUMT.fill}ms`;
   return `<div class="g-gum pc-${by}" style="${vars}"><div class="ctals">${tally('X')}${tally('O')}</div><div class="gumscene">${scene(mini, s, by)}</div>${line}${chips}</div>`;
 }
 // The miniature: the machine (its globe with the gumballs left as dots in their colors, the red body) beside each
-// player's right guesses as pips.
+// player's points as a bar.
 export function miniature(mini, final) {
   const c = gumCfg(mini), sp = gumSpots(Math.max(c.n, mini.balls.length)), k = 0.42;
   const dots = mini.balls.map((col, i) => `<circle class="gc${col} gumbc" cx="${f1(30 + sp.at[i][0] * k)}" cy="${f1(25 + sp.at[i][1] * k)}" r="${f1(sp.r * k)}"/>`).join('');
   const art = `<svg class="tgum" viewBox="0 0 60 70" aria-hidden="true"><circle class="gumglass" cx="30" cy="25" r="22"/>${dots}<circle class="gumrim" cx="30" cy="25" r="22"/><path class="gumred" d="M22 6q8 -5 16 0v2h-16z"/><path class="gumred" d="M16 49h28l3 15h-34z"/><rect class="gumdark" x="12" y="45" width="36" height="6" rx="3"/><rect class="gumchute" x="24" y="54" width="12" height="6" rx="1.500"/><rect class="gumdark" x="8" y="63" width="44" height="5" rx="2.500"/></svg>`;
-  return thumbArt(art, pipRows(mini.got, c.goal), 'tgumw', `Gumball Guess: ${mini.balls.length} gumballs left; X ${mini.got.X}, O ${mini.got.O} of ${c.goal} right guesses`);
+  return thumbArt(art, barRows(mini.got, c.goal), 'tgumw', `Gumball Guess: ${mini.balls.length} gumballs left; X ${mini.got.X}, O ${mini.got.O} of ${c.goal} points`);
 }
-export function moveText(f, who) { const s = f.gum; if (!s) return `${who} guessed`; return s.hit ? `${who} guessed ${GUM_COLORS[s.guess]}: right` : `${who} guessed ${GUM_COLORS[s.guess]}: it was ${GUM_COLORS[s.out]}`; }
+export function moveText(f, who) { const s = f.gum; if (!s) return `${who} guessed`; return s.hit ? `${who} guessed ${GUM_COLORS[s.guess]}: right, ${ptsText(scored(s))}` : `${who} guessed ${GUM_COLORS[s.guess]}: it was ${GUM_COLORS[s.out]}`; }
 // The quarter's clink into the slot, the crank's ratchet, the gumball rolling down the chute and its knock in the
 // tray; right: a cheer, the chewing, the bubble swelling and its pop; wrong: a low shrug of a note.
 export function sounds(f, add, won, mini, last) {

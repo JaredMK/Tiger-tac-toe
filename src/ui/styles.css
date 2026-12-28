@@ -7374,18 +7374,20 @@ button.hycard:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .gumsvg.play * { animation: none !important; } .gumsvg.play .gumtake { display: none; } }
 .gumline { margin: 0; height: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 21px/30px var(--font-display); letter-spacing: .02em; color: var(--ink); }
 .gumline.no { color: var(--muted); }
-/* the color chips: a gumball and how many are left; the guess on show ringed in the guesser's color */
-.gumchips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; height: 68px; }
-.gumchip { min-width: 0; height: 62px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 5px; background: #fff; color: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.g-gum .ctal { flex-wrap: nowrap; } .g-gum .ctal .tnm { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .g-gum .wtal { flex: 1 1 0; min-width: 0; gap: 8px; } .g-gum .wbar { flex: 1 1 0; min-width: 0; width: auto; } .g-gum .npts { font-size: 21px; } .g-gum .npts b, .g-gum .wtal .npts small { min-width: 0; }
+/* the color chips: a gumball, how many are left and, on the strip at the foot, what a right guess of it scores; the guess on show ringed in the guesser's color */
+.gumchips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; height: 92px; }
+.gumchip { min-width: 0; height: 86px; padding: 0; overflow: hidden; display: grid; grid-template: 1fr 28px / 1fr 1fr; align-items: center; column-gap: 5px; background: #fff; color: var(--ink); border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .gumchip:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-.gumchip svg { width: 34px; height: 34px; flex: none; display: block; } .gumchip .gumbc { stroke-width: 2; }
+.gumchip svg { justify-self: end; width: 34px; height: 34px; flex: none; display: block; } .gumchip .gumbc { stroke-width: 2; }
 .gumchip .gumn { min-width: 1.2em; text-align: left; font: 400 24px/1 var(--font-display); }
-.gumchips[style*="--n:5"] { gap: 6px; } .gumchips[style*="--n:5"] .gumchip { gap: 3px; padding: 0 1px; } .gumchips[style*="--n:5"] .gumchip svg { width: 25px; height: 25px; } .gumchips[style*="--n:5"] .gumchip .gumn { font-size: 20px; min-width: 1.1em; }
-.gumchip:disabled { opacity: 1; } .gumchip.none { background: var(--paper); } .gumchip.none svg, .gumchip.none .gumn { opacity: .3; }
+.gumchips[style*="--n:5"] { gap: 6px; } .gumchips[style*="--n:5"] .gumchip { column-gap: 3px; } .gumchips[style*="--n:5"] .gumw { font-size: 14px; } .gumchips[style*="--n:5"] .gumchip svg { width: 25px; height: 25px; } .gumchips[style*="--n:5"] .gumchip .gumn { font-size: 20px; min-width: 1.1em; }
+.gumchip .gumw { grid-column: 1 / -1; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--paper); border-top: 2.5px solid var(--ink); font: 400 17px/1 var(--font-display); white-space: nowrap; } .gumchip .gumw b { font-weight: 400; }
+.gumchip:disabled { opacity: 1; } .gumchip.none { background: var(--paper); } .gumchip.none svg, .gumchip.none .gumn, .gumchip.none .gumw > * { opacity: .3; }
 .gumchip.pick { box-shadow: 0 5px 0 var(--ink), 0 0 0 4px var(--gup); }
-/* the miniature: the machine, each player's right guesses as pips beside it */
+/* the miniature: the machine, each player's points as a bar beside it */
 .tart.tgumw { --pb: 40cqw; gap: 3cqw; } .tgumw .tpic { width: 40cqw; } .tgum { width: 100%; display: block; } .tgum .gumbc { stroke-width: 1; } .tgum .gumrim, .tgum .gumred, .tgum .gumdark, .tgum .gumchute { stroke-width: 2; }
-.tart.tgumw .tpip .tr { --pw: min(9cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .76)); gap: min(2.6cqw, calc(var(--pb, 40cqw) / var(--n, 3) * .24)); } .tart.tgumw .tpip i { border-width: min(1.3cqw, calc(var(--pw) * .2)); }
+.tart.tgumw { width: 94cqw; } .tart.tgumw .tpip { width: auto; flex: 1; min-width: 0; } .tart.tgumw .tpip i.nb { min-width: 0; }
 /* [/gumball] */
 /* [mtiles] Merge Tiles (src/games/mtiles/view.js; its moments are rules.js MT, on the board as --sl the slide, --pp a
    merged tile's pop, --sp a new tile's, --wp a fresh board's wipe; a tile's own moment is --t). The tallies, the ink

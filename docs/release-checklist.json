@@ -4973,6 +4973,22 @@
             "on": "2026-12-28",
             "how": "Automatic tests for the note a match keeps, its row and the number on the page. The computer test played up to 400 squares of each game with production's settings. Not seen yet with real matches."
           }
+        },
+        {
+          "id": "gumball-points-by-color",
+          "title": "Gumball Guess: points by how many of a color are left",
+          "steps": [
+            "Open Gumball Guess (Testing only). Each color button shows how many are left and, under that, its points.",
+            "The color with the most left is worth the most (3 points with 3 colors), the next one less, the fewest 1. Colors with the same count are worth the same.",
+            "Guess right: the line says the points, like Green! 3 points!, and your score goes up by that many. First to 7 points wins.",
+            "As gumballs come out and the order changes, the points on the buttons change too."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Automatic tests for the points, ties, the winning score and games already under way. Played in a phone-sized browser at three sizes. Not played on a real phone or online between two people."
+          }
         }
       ]
     }

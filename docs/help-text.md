@@ -520,12 +520,12 @@ Walkthrough 3: Get across first to win.
 
 ## Gumball Guess [gumball]
 Category: More luck
-Play: One machine, {balls} gumballs. The chips show how many of each color are left. Tap the color you think comes out next. The gumball is gone either way.{goAgain}
-Win: Guess right {goal} times.
-Lineup card: Guess the color of the next gumball out of the machine. Count what's left: two right guesses win.
+Play: One machine, {balls} gumballs. Tap the color you think comes out next. Get it right to score the points on its button. The color with the most left is worth the most, the next one less, and the fewest 1. The gumball is gone either way.{goAgain}
+Win: First to {points} points.
+Lineup card: Guess the color of the next gumball out of the machine. The more there are of a color, the more points it's worth.
 Walkthrough 1: Tap the color you think comes out next.
-Walkthrough 2: Guess right for a point.
-Walkthrough 3: Get enough right first to win.
+Walkthrough 2: More of a color, more points.
+Walkthrough 3: Reach the points goal first to win.
 
 ## Hangman [hangman]
 Category: More luck
