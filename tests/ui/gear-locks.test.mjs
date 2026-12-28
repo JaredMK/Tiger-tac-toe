@@ -79,3 +79,40 @@ test('Your look: a locked piece shows a padlock, a tap says what unlocks it and 
   NG.gearReset();
   assert.equal(NG.gearMine.keep, null);
 });
+
+test('a challenge just done says so once, with what it took; old ones, kept ones and worn ones never do', async () => {
+  const U = await import('../../src/ui/unlocked.js');
+  const at = n => ({ user: rec(n), local: null, oppsAll: [] });       // (n wins, n losses)
+  const { acct } = A, was = { user: acct.user, profile: acct.profile, premium: acct.premium };
+  U._unlockReset();
+  acct.user = { uid: 'u1' }; acct.profile = { username: 'Sam' }; acct.premium = { on: true, via: 'early' };
+  R.setPremiumLive(true);
+  try {
+    assert.equal(R.premiumVisible() && A.isPremium(), true, 'a member who sees Premium');
+    assert.equal(U.noteUnlocks('u1', at(25)), false, 'the first look only takes note');
+    assert.equal(U.renderUnlocked('win', false), '');
+    assert.equal(U.noteUnlocks('u1', at(26)), false, 'nothing new');
+    assert.equal(U.noteUnlocks('u1', at(50)), true);
+    const h = U.renderUnlocked('win', false);
+    for (const t of ['Top hat', 'Win 50 matches', 'Glasses', 'Finish 100 matches', 'New outfits', 'Wear them']) assert.ok(h.includes(t), t);
+    assert.ok(!h.includes('Scarf'), 'earned before: never announced');
+    assert.equal(U.renderUnlocked('win', true), '', 'never over another card');
+    assert.equal(U.renderUnlocked('board', false), '', 'never in a match');
+    assert.ok(U.renderUnlocked('menu', false), 'left for the menu first: there');
+    U.unlockDone(false);
+    assert.equal(U.renderUnlocked('win', false), '', 'once');
+    assert.equal(U.noteUnlocks('u1', at(50)), false);
+    U._unlockReset();
+    assert.equal(U.noteUnlocks('u1', at(50)), false, 'nor after a reload');
+    NG.setGearKeep({ sneakers: true });
+    assert.equal(U.noteUnlocks('u1', at(75)), true);
+    const one = U.renderUnlocked('win', false);
+    assert.ok(one.includes('High-tops') && one.includes('Wear it') && one.includes('New outfit<'), one);
+    U.unlockDone(false);
+    acct.premium = null;
+    assert.equal(U.noteUnlocks('u1', at(100)), false, 'no Premium: taken note of alone');
+    acct.premium = { on: true, via: 'early' };
+    assert.equal(U.noteUnlocks('u1', at(100)), false);
+    assert.equal(U.noteUnlocks('u2', at(400)), false, 'another account starts its own');
+  } finally { Object.assign(acct, { user: was.user, profile: was.profile, premium: was.premium }); NG.setGearKeep(null); U._unlockReset(); }
+});

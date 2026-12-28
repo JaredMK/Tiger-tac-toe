@@ -109,7 +109,7 @@ const replaySynth = m => {
   return out;
 };
 export const replay = { input: replayInput, synth: replaySynth };
-// Each player's last scored hand (never the draw in progress) beside the total and its share of the target.
+// Each player's last scored hand (never the draw in progress; card backs until one has scored) beside the total and its share of the target.
 export function miniature(mini, final) {
   const goal = tune(mini).target, S = 7 / 24;
   const hand = p => Array.from({ length: 5 }, (_, k) => {

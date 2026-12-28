@@ -288,7 +288,8 @@ export function miniature(m, final) {
   if (!(m.v >= 2)) return legacyMiniature(m, final);
   const cells = p => {
     const left = new Set(faceLeft(m, p));
-    return `<div class="tfcqrow ${p}"><b class="${p}">${p}</b><span class="tfcqfaces">${faceBoard(m, p).slice(0, 4).map((face, i) => `<i class="${left.has(i) ? '' : 'down'}">${left.has(i) ? questionFaceSvg(face) : ''}</i>`).join('')}</span><small>${left.size}</small></div>`;
+    const board = faceBoard(m, p), up = board.map((face, i) => i).filter(i => left.has(i)).slice(0, 4);   // (the faces still standing first: four gray tiles beside "1" said nothing)
+    return `<div class="tfcqrow ${p}"><b class="${p}">${p}</b><span class="tfcqfaces">${Array.from({ length: 4 }, (_, k) => (k < up.length ? `<i>${questionFaceSvg(board[up[k]])}</i>` : '<i class="down"></i>')).join('')}</span><small>${left.size}</small></div>`;
   };
   return `<div class="tfc tfcq" aria-label="Mystery Face: X ${faceLeft(m, 'X').length}, O ${faceLeft(m, 'O').length} standing">${cells('X')}${cells('O')}</div>`;
 }

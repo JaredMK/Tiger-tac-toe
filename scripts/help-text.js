@@ -12,7 +12,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 const DOC = 'docs/help-text.md';
 const RATING = 'src/ui/screens/rating-chart.js';
-const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', FOUND = 'src/ui/foundask.js', PERKSJS = 'src/ui/perks.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
+const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', FOUND = 'src/ui/foundask.js', PERKSJS = 'src/ui/perks.js', UNLOCKED = 'src/ui/unlocked.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
 
 /* ----- reading and writing JS string literals ----- */
 const isQuote = c => c === "'" || c === '"' || c === '`';
@@ -251,6 +251,11 @@ function loadModel(read, oldTypes) {
     fld('Not now', region(FOUND, /data-act="found-not">([^<]*)</, 'tpl')),
     fld('Login screen', region(ACCOUNT, /: offer \? `([^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
     fld('Perks page', region(PERKSJS, /offer \? `(Free with [^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
+  ]);
+  sec('other', 'unlocked', 'New outfit unlocked', [   // (the card after a match: ui/unlocked.js)
+    fld('Wear one', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{many \? '[^']*' : '([^']*)'/, 'sq')),
+    fld('Wear several', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{many \? '([^']*)'/, 'sq')),
+    fld('Not now', region(UNLOCKED, /data-act="unlock-ok">([^<]*)</, 'tpl')),
   ]);
   sec('other', 'credits', 'Credits', [
     fld('Trivia', after(EXPLAINER, /visibleTypes\(\)\.includes\('trivia'\) \? (?=')/)),

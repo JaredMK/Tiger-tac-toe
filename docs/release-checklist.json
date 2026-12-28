@@ -252,9 +252,18 @@
         {
           "id": "your-outfit-challenges",
           "title": "Outfit challenges",
-          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on.",
+          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on. If you finish a challenge, see whether you like the card that pops up after the match.",
           "covers": [
-            "outfit-challenges-all"
+            "outfit-challenges-all",
+            "outfit-unlocked-card"
+          ]
+        },
+        {
+          "id": "your-board-previews",
+          "title": "Board previews",
+          "steps": "On the board, look at the previews of Higher/Lower and Hangman (in rotation), and as admin Number Shuffle, Mystery Face, Minus One, Balloon Launch, Block Drop, Tall Order and Poker Hands. Judge whether each reads as its game at a glance.",
+          "covers": [
+            "board-previews-pass"
           ]
         }
       ]
@@ -374,7 +383,8 @@
             "chase-around-rebalance",
             "chase-around-one-deck",
             "chase-around-card-labels",
-            "chase-around-sides-bounce"
+            "chase-around-sides-bounce",
+            "chase-around-smoother-run"
           ]
         },
         {
@@ -1633,6 +1643,17 @@
           }
         },
         {
+          "id": "chase-around-smoother-run",
+          "title": "Chase Around: the run and the deal are smoother",
+          "steps": "Play a square of Chase Around. The two cards deal quickly after Draw. When you play a card your runner glides around the track in one smooth run that speeds up and slows down, with small steps, not a stop and start hop per space. Check it feels smooth on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "Unit and view tests and the re-filmed walkthrough. Timing only, rules unchanged. Not judged by a person on a phone."
+          }
+        },
+        {
           "id": "tall-order-new-game",
           "title": "New game: Tall Order (the sliding block tower)",
           "steps": [
@@ -1697,6 +1718,17 @@
             "on": "2026-12-26",
             "how": "Screenshots of the board at 360x640, 390x844 and 430x932 with marks played, the miniature fit and text checks, and the game's own tests. Not checked on a real iPhone."
           }
+        },
+        {
+          "id": "board-previews-pass",
+          "title": "Clearer board previews for 11 games",
+          "steps": [
+            "Start matches until these land on the board (admin sees them all): Higher/Lower shows a ? on the stretch still open; Hangman shows a faint scarecrow from the start.",
+            "Number Shuffle (race) shows each player's mystery number as ? tiles over a range bar; Mystery Face shows the faces still standing, never only gray tiles.",
+            "Minus One's hands, Balloon Launch's pump and balloon, Block Drop's stacks and Home Run Heroes' ballpark are bigger; Tall Order starts with a block on the crane; Poker Hands starts with card backs.",
+            "Shark Snack's picture no longer touches its title on a small phone."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -4558,6 +4590,16 @@
             "Tap a locked piece: it says the challenge and how far along you are, and doesn't go on.",
             "Take off a piece you were wearing when this arrived, then put it back on: it still goes on.",
             "Admin page, Premium, Outfit challenges: all 49 challenges in one list."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-unlocked-card",
+          "title": "\"New outfit unlocked!\" after the match that finishes a challenge",
+          "steps": [
+            "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
+            "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
+            "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
           ],
           "who": "you"
         }

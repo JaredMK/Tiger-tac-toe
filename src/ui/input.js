@@ -36,6 +36,7 @@ import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js'
 import { castVote, voteNow } from '../net/votes.js';
 import { setVotesOpen, votesOpen, voteTipDone } from './votes.js';
 import { founderDone, setPerksOpen } from './perks.js';
+import { unlockDone } from './unlocked.js';
 import { premiumAsk, premiumAskClose, goPremium, premiumAction } from './premium.js';
 import { askAct } from './acctask.js';
 import { foundDone } from './foundask.js';
@@ -259,6 +260,7 @@ export function init() {
     if (act === 'intro-close') { closeIntro(); return; }
     if (act === 'news-ok') { SND.play('tap'); newsDone(); return; }
     if (act === 'founder-ok' || act === 'founder-perks') { SND.play('tap'); founderDone(act === 'founder-perks'); render(); return; }   // the founding members' thank-you (ui/perks.js): seen, and on to the perks page or not
+    if (act === 'unlock-wear' || act === 'unlock-ok') { SND.play(act === 'unlock-wear' ? 'ccPick' : 'tap'); unlockDone(act === 'unlock-wear'); render(); return; }   // "New outfit unlocked!" (ui/unlocked.js)
     if (act === 'perks') { SND.play('tap'); premiumAskClose(); setPerksOpen(true); render(); return; }   // everything Premium gets you, in place of the Premium card
     if (act === 'perks-close') { setPerksOpen(false); render(); return; }
     if (act === 'found-not') { SND.play('tap'); foundDone(false); render(); return; }   // a guest's founding member offer (ui/foundask.js): not now, or on to the sign-up

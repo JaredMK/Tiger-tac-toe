@@ -7,6 +7,7 @@ import { topOpponents } from '../core/stats.js';
 import { KEY } from '../ui/config.js';
 import { render } from '../ui/render.js';
 import { prof } from '../ui/screens/profile.js';
+import { noteUnlocks } from '../ui/unlocked.js';
 import { acct, connectQuiet, loggedIn } from './accounts.js';
 import { fb } from './connect.js';
 import { gameCenterOn, gcReport, gcSignIn } from './gamecenter.js';
@@ -53,6 +54,7 @@ export async function refreshStats(force) {
     if (!acct.user || acct.user.uid !== uid || !d.user) return false;
     dirty = false;
     writeStats(uid, d); gcReport(d);
+    if (noteUnlocks(uid, d)) render();                          // (a challenge just done: "New outfit unlocked!")
     applyToOpen(uid, d);
     return true;
   } catch (e) { return false; } finally { busy = false; }

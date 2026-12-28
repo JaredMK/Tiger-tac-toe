@@ -117,6 +117,8 @@ test('Hangman: the miniature is the word with the scarecrow as far as it is draw
   const html = hangman.miniature(m, false);
   assert.match(html, /class="thb"><svg class="hsc"[^>]*aria-label="2 wrong letters">/);
   assert.equal((html.match(/<g class="hp/g) || []).length, 2);
+  assert.equal((html.match(/<g class="hgp"/g) || []).length, 11, 'the parts still to come, faint behind the drawn ones');
+  assert.match(hangman.miniature(match('hangman', { word: 'THUNDER', letters: [] }), false), /<g class="hgh"/, 'a fresh square shows the whole scarecrow faint');
   assert.doesNotMatch(html, /hp (new|fly)/, 'never animated on the board');
   assert.doesNotMatch(html.replace(/aria-label="[^"]*"/g, ''), /[HUNDER]<\/i>/, 'no letter nobody has found');
   assert.match(html, /class="on">T<\/i>/);

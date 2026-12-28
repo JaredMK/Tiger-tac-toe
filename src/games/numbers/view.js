@@ -113,12 +113,16 @@ function sharedMini(mini) {
 // A race square: a range for each player.
 export function miniature(mini, final) {
   if (mini.v !== 2) return '<div class="tnsw"></div>';
-  const bar = (p, x) => {
-    const r = nsRange(mini, p), tot = r.all.length, y0 = 8 + 48 * (r.lo / tot), y1 = 8 + 48 * ((r.hi + 1) / tot);
-    return `<rect class="tnsb" x="${x}" y="8" width="14" height="48" rx="3"/><rect class="tnsf ${p}" x="${x}" y="${y0.toFixed(1)}" width="14" height="${Math.max(2, y1 - y0).toFixed(1)}" rx="2"/>`;
-  };
   if (mini.mode === 'shared') return sharedMini(mini);
-  return `<div class="tnsw" aria-label="Number Shuffle: ${mini.g.length} guesses"><svg viewBox="0 0 60 60" aria-hidden="true">${bar('X', 12) + bar('O', 34)}</svg></div>`;
+  // each player's own mystery number: its tiles (a digit turned up once every order still possible has it there) over the stretch it can still be in
+  const row = p => {
+    const r = nsRange(mini, p), tot = Math.max(1, r.all.length), lo = r.all[r.lo], hi = r.all[r.hi], hit = mini.g.some(e => e.by === p && e.r === 'eq');
+    let known = 0; while (known < mini.d.length && lo && hi && lo[known] === hi[known]) known++;
+    const tiles = mini.d.map((_, k) => (k < known ? `<b class="on">${lo[k]}</b>` : '<b>?</b>')).join('');
+    const w = Math.max(5, 100 * (r.hi + 1 - r.lo) / tot), x = Math.min(100 - w, 100 * r.lo / tot);
+    return `<div class="tnsr ${p}${hit ? ' hit' : ''}"><b class="${p}">${p}</b><div class="tnsrc"><div class="tnstl" style="--n:${mini.d.length}">${tiles}</div><svg class="tnsrb" viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><rect class="tnsb" x="1" y="1" width="98" height="5" rx="2.5"/><rect class="tnsf ${p}" x="${x.toFixed(1)}" y="1" width="${w.toFixed(1)}" height="5" rx="2"/></svg></div></div>`;
+  };
+  return `<div class="tnsw tnsrace" aria-label="Number Shuffle: ${['X', 'O'].map(p => `${p} ${fmt(nsRange(mini, p).left)} possible orders left`).join(', ')}">${row('X')}${row('O')}</div>`;
 }
 export function moveText(f, who) { const s = f.ns; return !s ? `${who} guessed` : s.r === 'eq' ? `${who} found the number` : `${who} guessed ${s.o.join('')}: ${ANS[s.r][0].toLowerCase()}`; }
 // A tick as each digit slides in, then the answer: a rising or falling blip, or the chime of the hit.
