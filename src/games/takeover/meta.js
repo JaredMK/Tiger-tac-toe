@@ -18,5 +18,5 @@ export const TUNE = [
 export const lineupBlurb = 'Take an empty square and every square around it, even your opponent\'s. Own the most when it\'s full.';
 export const luckSkill = 5;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: the solved game, a slip now and then).
-export const AI_LEVELS = { miss: { easy: 8, normal: 8, hard: 22 } };
+// The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: the solved game, no mistakes: December 2026).
+export const AI_LEVELS = { miss: { easy: 8, normal: 8 } };

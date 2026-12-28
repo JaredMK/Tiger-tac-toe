@@ -7,17 +7,37 @@
 //   node scripts/ai-versus.js duel [types|all] [n]      one square of a game, n squares a game (sides and the first move swapped): the local play alone
 //   node scripts/ai-versus.js match [n] [A] [B]         whole matches on the scope's games; A and B: new:hard, ref:hard, new:normal, new:easy, random, simple
 //   options: --budget=ms (0: fixed work, the default)  --games=a,b  --threads=n  --seed=s
+//            --set=file.json   the saved settings both engines play under: { tune: { type: {...} }, cards: { pig, bulls,
+//                              wheels, plinko }, ai } (config/tune, config/pig... and config/ai as the public database gives them)
+//   A side may carry weights of its own after an @ (the levels' and the search's settings, aiw.js):
+//     new:hard@hardJudge=0            this checkout's Hard choosing by its playouts, the trained judgment off
+//     new:normal@normalJudge=1        Normal's tactics with the trained judgment
+//   AI_JUDGE=weights.json in the environment: this checkout plays with those numbers for its trained judgment (the
+//   trainer's --json, a network still being tried) instead of src/core/judge-data.js.
 const path = require('node:path'), os = require('node:os'), fs = require('node:fs'), cp = require('node:child_process');
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const ROOT = path.join(__dirname, '..'), REF = path.join(ROOT, '.ai-ref');
 
 const BANK = { questions: ['easy', 'medium'].flatMap(d => ['Science', 'History', 'Sports'].flatMap(c => Array.from({ length: 20 }, (_, i) => ({ id: `${d[0]}${c[0]}${i}`, diff: d, cat: c, q: `${c} ${d} question ${i}?`, a: `Right ${d}${c}${i}`, wrong: ['Wa' + i, 'Wb' + i, 'Wc' + i] })))) };
 const engines = {};
+let SET = null;                                                   // --set: the saved settings (a worker reads the file at its first job)
+function useSet(file) { if (file && !SET) SET = JSON.parse(fs.readFileSync(file, 'utf8')); }
 function engine(which) {
   if (engines[which]) return engines[which];
-  const E = require(path.join(which === 'ref' ? REF : which === 'mid' ? path.join(ROOT, '.ai-mid') : ROOT, 'src', 'core', 'engine.js'));
+  const dir = which === 'ref' ? REF : which === 'mid' ? path.join(ROOT, '.ai-mid') : ROOT;
+  const E = require(path.join(dir, 'src', 'core', 'engine.js'));
   E.setTriviaBank(BANK);
   E.AI_CLOCK.now = null;
+  if (E.setPhysics) { try { E.setPhysics(require(path.join(dir, 'src', 'games', 'shared', 'physics-sim.js')).makePhysics(require(path.join(ROOT, 'node_modules', 'matter-js')))); } catch (e) { /* (no Matter.js here: the physics games are not dealt) */ } }
+  if (SET) {
+    const c = SET.cards || {};
+    if (SET.tune && E.setTunes) E.setTunes(SET.tune);
+    if (c.pig && E.setPigConfig) E.setPigConfig(c.pig);
+    if (c.bulls && E.setBullsConfig) E.setBullsConfig(c.bulls);
+    if (c.wheels && E.setWheelsConfig) E.setWheelsConfig(c.wheels);
+    if (c.plinko && E.setPlinkoConfig) E.setPlinkoConfig(c.plinko);
+  }
+  if (which === 'new' && process.env.AI_JUDGE && E.setJudge) E.setJudge(JSON.parse(fs.readFileSync(process.env.AI_JUDGE, 'utf8')));
   if (which !== 'ref' && process.env.AI_W && E.setAiWeights) E.setAiWeights(Object.fromEntries(process.env.AI_W.split(',').map(kv => { const [k, v] = kv.split(':'); return [k, Number(v)]; })));   // (experiments: AI_W=normalSearch:100,normalSharp:60)
   return (engines[which] = E);
 }
@@ -27,8 +47,18 @@ function scope() {
   return E.TYPES.filter(t => !E.SC_ONLY.includes(t) && ['luck', 'brain'].includes(E.metaOf(t).category));
 }
 // A side: 'new:hard', 'ref:hard', 'random' (any legal move anywhere open), 'simple' (the square worth most on the board, any legal move there).
+const WEIGHTS = {};
+// A side's settings: the settings file's (config/ai), then the experiment's (AI_W, never the reference's), then its own (after the @).
+function weightsOf(who, own) {
+  const key = who + '@' + (own || '');
+  if (WEIGHTS[key]) return WEIGHTS[key];
+  const w = Object.assign({}, (SET && SET.ai) || {});
+  if (who !== 'ref' && process.env.AI_W) for (const kv of process.env.AI_W.split(',')) { const [k, v] = kv.split(':'); w[k] = Number(v); }
+  if (own) for (const kv of own.split(';')) { const [k, v] = kv.split('='); w[k] = Number(v); }
+  return (WEIGHTS[key] = w);
+}
 function decide(side, st, rng, budget) {
-  const [who, level] = side.split(':'), N = engine('new');
+  const [id, own] = side.split('@'), [who, level] = id.split(':'), N = engine('new');
   if (who === 'random' || who === 'simple') {
     const me = st.turn, open = st.lock != null ? [st.lock] : st.only != null ? [st.only] : st.squares.map((s, i) => (s.owner || !N.canMove(s.mini, me) ? -1 : i)).filter(i => i >= 0);
     if (!open.length) return null;
@@ -39,9 +69,11 @@ function decide(side, st, rng, budget) {
     return N.cpuMove(st, rng, null, { level: 'easy' });          // (a staged game: a round to start, a question to turn up)
   }
   const E = engine(who);
+  if (E.setAiWeights && (own || (SET && SET.ai))) E.setAiWeights(weightsOf(who, own));   // (two sides of one engine may differ: set at every decision)
   return E.cpuMove(st, rng, null, { level: level || 'hard', clock: budget ? Date.now : null, budget: budget || undefined });
 }
 function play(job) {
+  useSet(job.set);
   const N = engine('new'), rng = N.makeRng('versus:' + job.seed);
   const st = N.newMatch(rng, { games: job.games });
   if (job.only != null) st.only = job.only;
@@ -99,6 +131,7 @@ module.exports = { engine, scope, play, runMany, wilson, pairJobs, tally, REF };
 async function main() {
   const args = process.argv.slice(2), flags = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => a.slice(2).split('='))), pos = args.filter(a => !a.startsWith('--'));
   const cmd = pos[0], budget = Number(flags.budget || 0), threads = Number(flags.threads || 0) || undefined, seed = flags.seed || 's1';
+  if (flags.set) { flags.set = path.resolve(flags.set); useSet(flags.set); }
   if (cmd === 'ref') {
     const refFile = path.join(ROOT, 'docs', 'ai-ref.txt'), commit = pos[1] || fs.readFileSync(refFile, 'utf8').trim();
     fs.rmSync(REF, { recursive: true, force: true }); fs.mkdirSync(REF, { recursive: true });
@@ -113,7 +146,7 @@ async function main() {
     const A = flags.a || 'new:hard', B = flags.b || 'ref:hard';
     console.log(`duel: ${A} against ${B}, ${n} squares a game${budget ? `, ${budget} ms a decision` : ''}`);
     for (const t of types) {
-      const jobs = pairJobs(A, B, n, { seedTag: `${seed}:${t}`, job: { games: [t], only: 4, budget } });
+      const jobs = pairJobs(A, B, n, { seedTag: `${seed}:${t}`, job: { games: [t], only: 4, budget, set: flags.set } });
       const t0 = Date.now(), res = await runMany(jobs, threads), s = tally(jobs, res), ci = wilson(s.w, s.d, s.n);
       console.log(`${t.padEnd(11)} ${pct(ci.p).padStart(5)}%  [${pct(ci.lo)}, ${pct(ci.hi)}]  w ${s.w} d ${s.d} l ${s.l}  ${s.moves.toFixed(1)} moves  ${s.ms.toFixed(1)} ms/move (max ${s.max})  ${((Date.now() - t0) / 1000).toFixed(0)} s${ci.lo > 0.5 ? '  +' : ci.hi < 0.5 ? '  -' : ''}`);
     }
@@ -121,7 +154,7 @@ async function main() {
   }
   if (cmd === 'match') {
     const n = Number(pos[1] || 1000), A = pos[2] || 'new:hard', B = pos[3] || 'ref:hard', games = flags.games ? flags.games.split(',') : scope();
-    const jobs = pairJobs(A, B, n, { seedTag: `${seed}:m`, job: { games, budget } });
+    const jobs = pairJobs(A, B, n, { seedTag: `${seed}:m`, job: { games, budget, set: flags.set } });
     const t0 = Date.now();
     let done = 0;
     const res = await runMany(jobs, threads, () => { if (++done % 200 === 0) process.stderr.write(`${done}/${n}\n`); }), s = tally(jobs, res), ci = wilson(s.w, s.d, s.n);

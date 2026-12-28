@@ -88,14 +88,22 @@ export function raceShape(mini, p) {
 
 // ---- what is still possible, from public information ----
 // pm: a square's view; p: whose guesses (a race square: their own part's; Shared: the whole list, everyone's).
-export function wordleCandidates(pm, p) {
+// (The list for a set of guesses is kept: the computer asks for it several times a decision, for every square it
+// weighs, and working it out is a pass over the whole answer list for every guess. wordleCount: how many, no copy.)
+const CAND = new Map(), CAND_MAX = 64;
+export const wordleCount = (pm, p) => wordleCandidates(pm, p, true).length;
+export function wordleCandidates(pm, p, kept) {
   const gs = pm.race ? (p ? wordleGuesses(pm, p) : (pm.side ? [].concat(...Object.values(pm.side).map(s => s.guesses || [])) : [])) : pm.guesses;
-  const out = [];
+  const key = gs.map(g => g.word + g.marks.join('')).join('|'), hit = CAND.get(key);
+  if (hit) return kept ? hit : hit.slice();
+  const out = [], want = gs.map(g => g.marks.join(''));
   for (const w of WORDS5) {
     const W = w.toUpperCase();
-    if (gs.every(g => wordleMarks(g.word, W).join('') === g.marks.join(''))) out.push(W);
+    if (gs.every((g, i) => wordleMarks(g.word, W).join('') === want[i])) out.push(W);
   }
-  return out;
+  if (CAND.size >= CAND_MAX) CAND.delete(CAND.keys().next().value);
+  CAND.set(key, out);
+  return kept ? out : out.slice();
 }
 // A random legal move in a mini-game, for a player who ran out of time.
 export let VALID5_LIST = null;

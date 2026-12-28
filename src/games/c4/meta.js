@@ -19,6 +19,6 @@ export const icon = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5"
 export const lineupBlurb = 'Drop pieces into the columns. Line up four in a row, any direction, to win.';
 export const luckSkill = 5;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): Easy and Hard now and then play a column that looks fine but is not
-// their best (ai.js worse): without it Hard, searching far deeper than Normal, would win nearly every square.
-export const AI_LEVELS = { miss: { easy: 6, hard: 4 }, think: { hard: 250 } };
+// The computer's levels (core/tune.js levelTune): Easy now and then plays a column that looks fine but is not its
+// best (ai.js worse). Hard never does (December 2026: it plays its best move every time).
+export const AI_LEVELS = { miss: { easy: 6 }, think: { hard: 250 } };

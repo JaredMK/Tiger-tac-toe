@@ -1027,7 +1027,7 @@
       "ai": {
         ".write": "auth != null && auth.token.admin === true",
         "$k": {
-          ".validate": "$k.matches(/^(attack|defend|explore|prog|fresh|drop|margin|budget|(hard|normal|easy)(Search|Sharp|Mistake|Risk)|tuned|matches)$/) && newData.isNumber()"
+          ".validate": "$k.matches(/^(attack|defend|explore|prog|fresh|drop|margin|budget|(hard|normal|easy)(Search|Sharp|Mistake|Risk|Judge)|tuned|matches)$/) && newData.isNumber()"
         }
       },
       "staging": {

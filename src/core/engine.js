@@ -14,7 +14,8 @@ export { dealable, normLocal, seatLocal, NAME_MAX, pickType, pickReset, setFixed
 export { canMove, upgradeMini, anyMove, newMini, withTune, applyMove, publicMini, randomLegalMove } from './minis.js';
 export { RACE_TYPES, RACE_V, MODE_TUNE, raceDealt, isRace, raceOld, raceSide, raceShape, raceSides, raceHide, raceView, raceFlashHide } from './race.js';
 export { LEVELS, LEVEL_NAME, levelOf, AI_DEFAULTS, AI_LIMITS, AI_CFG, aiNorm, setAiWeights, aiWeights, levelCfg } from './aiw.js';
-export { mc2Pick } from './mc2.js';
+export { MC2, mc2Pick, mc2Problem, mc2Run, mc2Values } from './mc2.js';
+export { judgePick, judgeValues, judgeReady, judgeKnows, judgeReads, judgeCore, judgeCand, setJudge } from './judge.js';
 export { registerTunes, tuneFields, gameFields, tuneDefaults, tuneValue, tuneNorm, setTune, setTunes, tuneLive, tuneSnap, tune, setTuneVersions, tuneVersion, tuneVersions, miniVersion, tuneChanges, levelTune, aiMiss, aiThink, aiMissKey, aiThinkKey, AI_GROUPS, TUNE_GROUPS, AI_LEVELS_LIST } from './tune.js';
 export { gaussOf, makeRng, needRng, randInt, randomType, shuffle } from './random.js';
 export { resignLocal, RECENT_MAX, MATCH_FIELDS, secretOf, hideMini, matchRecord, fullState, settle, applyOnlineMove, moveAgain, applyOnlineTimeout, applyOnlinePick, applyOnlineReveal, applyOnlineStart, applyOnlineOpen, applyOnlineGo, newOnlineMatch, applyOnlineResign, applyChaosSubmit, applyChaosDeadline, applyChaosBegin, scReady, roomDue, applyRoomSweep, SC_ROOM, scResyncPlan, parseMatch, packMatch, matchTxn } from './records.js';

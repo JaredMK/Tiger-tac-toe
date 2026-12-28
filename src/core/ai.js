@@ -10,6 +10,7 @@ import { aiOf, metaOf, slipMode } from '../games/index.js';
 import { aiMiss } from './tune.js';
 import { aiWeights, levelCfg, levelOf } from './aiw.js';
 import { mc2Pick } from './mc2.js';
+import { judgeReads, judgeValues } from './judge.js';
 
 /* ===================== Computer player =====================
  * The computer plays fairly: every decision starts from publicMini(), which holds only what a
@@ -205,7 +206,8 @@ function localKey(state, i, me, st) {
 // The computer's move for the side to play: { square, move, score }. During a bonus move the square is fixed.
 // opts: level ('easy' | 'normal' | 'hard'; else the match's state.cpuLevel, else normal), clock (a function
 // giving ms, for the time budget), budget (ms), pre ({ square: local } tactics worked out by the caller, e.g.
-// the physics games' outside the worker), noFing (leave a finger game's attempt to the caller: fingPlay).
+// the physics games' outside the worker), noFing (leave a finger game's attempt to the caller: fingPlay), seen (a
+// function shown the candidates before the square is chosen: the training tools').
 // Hot Potato on the main board (its rules: a bomb the holder tosses back, ticking after every turn): the square where
 // `me` holds a live bomb and may toss it now, or null.
 function bombHeld(state, me, open) {
@@ -235,7 +237,7 @@ function outrightWin(state, me, open, rng) {
 }
 export function cpuMove(state, rng, style, opts) {
   rng = needRng(rng); opts = opts || {};
-  const level = levelOf(opts.level || state.cpuLevel), w = aiWeights(), L = levelCfg(level, w), search = L.search > 0;
+  const level = levelOf(opts.level || state.cpuLevel), w = aiWeights(), L = levelCfg(level, w), search = L.search > 0 || L.judge;   // (search: it looks beyond the plain score for its square, by the trained judgment or by playouts)
   const st = Object.assign({}, STYLE0, { attack: search ? w.attack : 1, defend: search ? w.defend : 1, rollRisk: L.risk, mistake: L.mistake }, style || {});
   const me = state.turn;
   const open = state.lock != null ? [state.lock] : (state.only != null || state.practice) ? [state.only != null ? state.only : PRACTICE_SQ].filter(i => !state.squares[i].owner && canMove(state.squares[i].mini, me))   // (the admin's test play: its one square; a practice match: the centre)
@@ -256,7 +258,8 @@ export function cpuMove(state, rng, style, opts) {
   // did change, and the playouts get the rest. (The plain tactics are quick and vary their play: asked every time.)
   const keys = open.map((i, k) => (how[k] === 'hard' && !opts.fresh ? localKey(state, i, me, st) : null));   // (opts.fresh: nothing kept or reused: a decision that must depend on its rng alone, Super Chaos's shadow play)
   const fresh = open.filter((i, k) => !(opts.pre || {})[i] && !(keys[k] && LOCAL.has(keys[k]))).length;
-  const share = clock ? budget * 0.6 / Math.max(1, fresh) : 0;    // each square still to search gets its share; the playouts the rest
+  const byJudge = L.judge && judgeReads(state);                    // Hard: its square by the trained judgment, where it judges this board (judge.js)
+  const share = clock ? budget * (byJudge ? 0.9 : 0.6) / Math.max(1, fresh) : 0;    // each square still to search gets its share; the playouts the rest (the trained judgment needs next to none)
   const pre = opts.pre || {}, done = () => (opts.noFing ? best : fingPlay(state, best, me, rng));
   let best = null;
   const cands = [];
@@ -290,6 +293,11 @@ export function cpuMove(state, rng, style, opts) {
     pool = must; best = null;
     for (const c of pool) if (!best || c.score > best.score) best = { square: c.square, move: c.local.move, score: c.score, value: c.value, gain: c.gain };
   }
-  if (search && pool.length > 1) best = mc2Pick(state, me, pool, rng, { playouts: L.search, explore: w.explore, fresh: w.fresh, prog: w.prog, drop: w.drop, close: 1, safe: 1 }, st, clock ? () => Math.max(0, t0 + budget - clock()) : null);
+  if (opts.seen && search && pool.length > 1) opts.seen(state, me, pool, st);   // (the training tools' window on a decision: the candidates, before the square is chosen; scripts/ai-judge-data.js)
+  if (search && pool.length > 1) {
+    const jv = byJudge ? judgeValues(state, me, pool) : null;       // the square the trained judgment rates highest
+    if (jv) { let k = 0; for (let i = 1; i < jv.length; i++) if (jv[i] > jv[k]) k = i; const c = pool[k]; best = { square: c.square, move: c.local.move, score: c.score, value: c.value, gain: c.gain, judge: { p: jv.map(v => Number(v.toFixed(3))) } }; }
+    else if (L.search > 0) best = mc2Pick(state, me, pool, rng, { playouts: L.search, explore: w.explore, fresh: w.fresh, prog: w.prog, drop: w.drop, close: 1, safe: 1 }, st, clock ? () => Math.max(0, t0 + budget - clock()) : null);
+  }
   return done();
 }

@@ -18,5 +18,5 @@ export const TUNE = [
 export const lineupBlurb = 'Claim edges of the honeycomb as random edges get blocked. Build the longest road to win.';
 export const luckSkill = 4;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): its mistakes by level.
-export const AI_LEVELS = { miss: { easy: 25, normal: 5, hard: 20 } };
+// The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: none, December 2026).
+export const AI_LEVELS = { miss: { easy: 25, normal: 5 } };

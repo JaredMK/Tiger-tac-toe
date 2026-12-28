@@ -1,7 +1,7 @@
 // Five Letters: the computer's play.
 import { randInt } from '../../core/random.js';
 import { tune } from '../../core/tune.js';
-import { wordleCandidates, wordleGuesses, wordleLeft, wordleMarks } from './rules.js';
+import { wordleCandidates, wordleCount, wordleGuesses, wordleLeft, wordleMarks } from './rules.js';
 import { BAD5, WORDS5 } from './words.js';
 
 // The words the computer may guess: the answer list less the refused ones (a refused guess costs nothing, but the
@@ -22,7 +22,7 @@ export function wordleTop(sorted, rng) {
 // Race mode (core/race.js, `rv: 2`): each player their own word, no limit: the computer reads its own guesses alone
 // (wordleCandidates(pm, me): its own part), and the other side's own rows, open to it, say how near they are (needs).
 export function needs(pm, p) {
-  const c = wordleCandidates(pm, pm.race ? p : undefined).length, n = c <= 1 ? 1 : Math.min((c + 1) / 2, 1 + Math.log(c) / Math.log(6)), left = wordleLeft(pm, p);
+  const c = wordleCount(pm, pm.race ? p : undefined), n = c <= 1 ? 1 : Math.min((c + 1) / 2, 1 + Math.log(c) / Math.log(6)), left = wordleLeft(pm, p);
   return n > left + 0.001 ? Math.max(n, left + 2) : n;   // more than its guesses left: a long shot (never in a race: no limit)
 }
 // With guesses each (the square's limit), the last one is always a candidate (a word that could be it); a miss with it

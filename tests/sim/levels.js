@@ -14,8 +14,9 @@
 // From the command line, every pairing in parallel over worker threads (os.availableParallelism() - 1 by default):
 //   node tests/sim/levels.js <type,type,...|all> [N] [--budget ms] [--jobs n] [--tune '{"aiMissEasy":20}'] [--json file]
 // prints, for each game, Hard v Normal and Normal v Easy (hi's share of decided squares, draws, never ended, time).
-// Targets (the AI levels pass): Hard beats Normal 65-75%, Normal beats Easy 65-75%; a game of pure luck is exempt and
-// says so in its notes.
+// Targets (the AI levels pass): Normal beats Easy 65-75%; Hard beats Normal 65% or more (December 2026: Hard plays its
+// best, with no mistake rate of its own in any game, so where its best play is much better than Normal's its share is
+// above the old 65-75% band); a game of pure luck is exempt and says so in its notes.
 const path = require('path');
 const { performance } = require('perf_hooks');
 

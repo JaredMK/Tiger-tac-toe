@@ -8,7 +8,7 @@ export const placeholder = false;   // never on a new state's placeholder board 
 export const explainer = { name: 'Wall Race', play: 'On your turn step your pawn one square (not diagonally; pawns can share a square), or place one of your {walls} walls on a line between squares to slow the other pawn. A wall is two squares long and can never fully block a pawn\'s way across.', win: 'First pawn to reach the far side wins.' };
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.500"/><path d="M3 12h9" stroke-width="3.400"/><circle cx="16.500" cy="16.500" r="2.300" fill="currentColor"/><circle cx="7.500" cy="7.500" r="2.300"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the board's size and the walls each player has.
-export const AI_LEVELS = { miss: { easy: 30, normal: 15, hard: 12 }, think: { normal: 150, hard: 300 } };
+export const AI_LEVELS = { miss: { easy: 30, normal: 15 }, think: { normal: 150, hard: 300 } };
 export const TUNE = [
   { k: 'size', label: 'Board size (squares a side)', def: 5, min: 4, max: 7, step: 1, group: 'Board' },
   { k: 'walls', label: 'Walls each', def: 3, min: 0, max: 6, step: 1, group: 'Rules' },

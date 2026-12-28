@@ -13,7 +13,7 @@ export function explainVars(v) {
 }
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12l2.500 14h-17z"/><path d="M9.500 12h5l1.200 8h-7.400z" fill="currentColor"/><path d="M5 6h14"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). The computer's mistakes (core/tune.js levelTune): any legal move.
-export const AI_LEVELS = { miss: { easy: 30, normal: 15, hard: 10 }, think: { normal: 200, hard: 400 } };
+export const AI_LEVELS = { miss: { easy: 30, normal: 15 }, think: { normal: 200, hard: 400 } };
 export const TUNE = [
   { k: 'sizes', label: 'Cup sizes', def: 3, min: 2, max: 4, step: 1, group: 'Rules' },
   { k: 'each', label: 'Cups of each size, per player', def: 2, min: 1, max: 3, step: 1, group: 'Rules' },

@@ -1,6 +1,8 @@
 'use strict';
-// The computer's levels (src/core/aiw.js, ai.js, mc2.js; docs/ai.md): one engine, each level its settings, Hard
-// choosing its square by playouts within its budget; the weights' limits; the levels in Play Local's setup. Plain node --test.
+// The computer's levels (src/core/aiw.js, ai.js, mc2.js; docs/ai.md): one engine, each level its settings; the weights'
+// limits; the levels in Play Local's setup; the match search (the playouts) and its tempo rules, which choose the
+// square for a level without the trained judgment: those tests switch Hard's judgment off (`searching`). The judgment
+// itself: tests/core/judge.test.js. Plain node --test.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
@@ -8,7 +10,10 @@ const E = require('../engine.js');
 const lcg = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 const ttt = cells => ({ type: 'ttt', cells: cells.slice(), last: null });
 const T = (...c) => ttt(Array.from({ length: 9 }, (_, i) => c[i] || null));
+const clone = x => JSON.parse(JSON.stringify(x));
 const games = ['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'];
+// Hard choosing by the playouts, as it does with its trained judgment off or with a game on the board it was not trained on.
+function searching(fn) { E.setAiWeights({ hardJudge: 0 }); try { return fn(); } finally { E.setAiWeights(null); } }
 function board(squares, owners, turn) {
   const st = E.newMatch(lcg(3), { games });
   squares.forEach((m, i) => { if (m) st.squares[i].mini = typeof m === 'string' ? E.newMini(m, lcg(i + 1)) : m; });
@@ -23,8 +28,10 @@ test('levels: the three, normal for anything else; the weights checked against t
   E.setAiWeights({ attack: 9, defend: 'x', explore: 0.5, hardSearch: 123, easyMistake: 45, junk: 1 });
   const w = E.aiWeights();
   assert.equal(w.attack, E.AI_DEFAULTS.attack, 'out of range: the default'); assert.equal(w.defend, E.AI_DEFAULTS.defend); assert.equal(w.explore, 0.5); assert.equal(w.hardSearch, 120, 'on its step'); assert.equal(w.junk, undefined);
-  assert.deepEqual(E.levelCfg('easy'), { search: 0, sharp: 0, mistake: 0.45, risk: 0 }, 'a level\'s own settings');
-  assert.deepEqual(E.levelCfg('hard'), { search: 120, sharp: 1, mistake: 0, risk: 0 });
+  assert.deepEqual(E.levelCfg('easy'), { search: 0, sharp: 0, mistake: 0.45, risk: 0, judge: false }, 'a level\'s own settings');
+  assert.deepEqual(E.levelCfg('hard'), { search: 120, sharp: 1, mistake: 0, risk: 0, judge: true }, 'Hard: its trained judgment, unless switched off');
+  E.setAiWeights({ hardJudge: 0, normalJudge: 1, easyJudge: 7 });
+  assert.deepEqual(['hard', 'normal', 'easy'].map(l => E.levelCfg(l).judge), [false, true, false], 'the judgment is a switch a level: 1 on, 0 off, anything else the default');
   E.setAiWeights(null);
 });
 test('levels: Play Local keeps the level with the setup and the match carries it; Normal is the default', () => {
@@ -49,34 +56,66 @@ test('levels: Normal plays exactly as before, whatever the weights; Easy makes c
   assert.ok(careless > 30 && careless < 90, `Easy: careless about 30% of the time (${careless} of 200)`);
   for (let k = 0; k < 40; k++) assert.ok(!E.cpuMove(board(['ttt', 'ttt', 'ttt'], [], 'X'), lcg(k + 1), null, { level: 'hard' }).careless, 'Hard: never careless');
 });
-test('levels: Hard takes a match-winning square and blocks one, like Normal; elsewhere it chooses by playouts, deterministic from the rng', () => {
+test('levels: Hard takes a match-winning square and blocks one, like Normal; with its judgment off it chooses by playouts, deterministic from the rng', () => {
   const win = board(['ttt', 'ttt', T('X', 'X'), 'ttt', 'ttt', T('O', 'O')], ['X', 'X', null, 'O', 'O'], 'X');
   const m = E.cpuMove(win, lcg(5), null, { level: 'hard' });
   assert.equal(m.square, 2); assert.equal(m.move, 2);
   const block = board([T('X', 'X', null, 'O', 'O'), 'ttt', 'ttt', 'ttt', 'ttt', T('O', 'O')], [null, null, null, 'O', 'O'], 'X');
   const mb = E.cpuMove(block, lcg(5), null, { level: 'hard' });
   assert.equal(mb.square, 5); assert.equal(mb.move, 2);
-  E.setTune('c4', { aiMissHard: 0 }); const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X'); E.setTune('c4', null);   // (Four in a Row's Hard without its own mistakes: they cut the playouts short)
-  E.localForget(); const h1 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
-  E.localForget(); const h2 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
-  assert.deepEqual([h1.square, h1.move, h1.mc], [h2.square, h2.move, h2.mc], 'the same rng, the same choice');
-  assert.ok(h1.mc.n > 9 * 24 && h1.mc.n <= 9 * E.AI_DEFAULTS.hardSearch, `its playouts without a clock (${h1.mc.n})`);
-  assert.ok(Math.max(...h1.mc.each) > Math.min(...h1.mc.each), 'more for the squares still in doubt');
-  assert.equal(h1.mc.p.length, 9); assert.ok(h1.mc.p.every(p => p >= 0 && p <= 1));
-  const open = st.squares.map((s, i) => (s.owner ? -1 : i)).filter(i => i >= 0);
-  assert.ok(h1.mc.p[open.indexOf(h1.square)] >= Math.max(...h1.mc.p) - 0.0051, 'a square with the best playouts');
-  const h3 = E.cpuMove(st, lcg(99), null, { level: 'hard' });   // (the squares' tactics kept from the decision before: the same position)
-  assert.ok(h3 && h3.mc.n > 0);
+  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X');
+  searching(() => {
+    E.localForget(); const h1 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
+    E.localForget(); const h2 = E.cpuMove(st, lcg(11), null, { level: 'hard' });
+    assert.deepEqual([h1.square, h1.move, h1.mc], [h2.square, h2.move, h2.mc], 'the same rng, the same choice');
+    assert.ok(h1.mc.n > 9 * 24 && h1.mc.n <= 9 * E.AI_DEFAULTS.hardSearch, `its playouts without a clock (${h1.mc.n})`);
+    assert.ok(Math.max(...h1.mc.each) > Math.min(...h1.mc.each), 'more for the squares still in doubt');
+    assert.equal(h1.mc.p.length, 9); assert.ok(h1.mc.p.every(p => p >= 0 && p <= 1));
+    const open = st.squares.map((s, i) => (s.owner ? -1 : i)).filter(i => i >= 0);
+    assert.ok(h1.mc.p[open.indexOf(h1.square)] >= Math.max(...h1.mc.p) - 0.0051, 'a square with the best playouts');
+    const h3 = E.cpuMove(st, lcg(99), null, { level: 'hard' });   // (the squares' tactics kept from the decision before: the same position)
+    assert.ok(h3 && h3.mc.n > 0);
+  });
+});
+test('the match search compares the candidates on the same luck: the difference between two of them is known from fewer playouts', () => {
+  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [null, 'X', null, null, 'O'], 'X');
+  let PB = null, ST = null;
+  searching(() => E.cpuMove(st, lcg(4), null, { level: 'hard', seen: (s, me, pool, style) => { PB = E.mc2Problem(s, me, pool); ST = style; } }));
+  E.localForget();
+  assert.ok(PB && PB.K >= 5, 'the decision as the search is given it');
+  const P = { playouts: 1, explore: E.AI_DEFAULTS.explore, fresh: E.AI_DEFAULTS.fresh, prog: E.AI_DEFAULTS.prog, drop: 0, halve: [] };
+  const spread = indep => {                                       // the variance of (candidate a - candidate b) over single rounds, averaged over the pairs
+    let total = 0, pairs = 0;
+    for (let a = 0; a + 1 < PB.K; a += 2) {
+      const rng = E.makeRng('luck' + a), two = Object.assign({}, PB, { K: 2, sq: PB.sq.slice(a, a + 2), q: PB.q.slice(a, a + 2), ql: PB.ql.slice(a, a + 2), kind: PB.kind.slice(a, a + 2), ax: PB.ax.slice(a, a + 2), ao: PB.ao.slice(a, a + 2) });
+      let sum = 0, sq = 0; const R = 600;
+      for (let r = 0; r < R; r++) { const v = E.mc2Values(two, rng, Object.assign({}, P, { indep }), ST, 1), d = v[0] - v[1]; sum += d; sq += d * d; }
+      total += sq / R - (sum / R) ** 2; pairs++;
+    }
+    return total / pairs;
+  };
+  const same = spread(0), apart = spread(1);
+  assert.ok(same < apart * 2 / 3, `the same luck: a spread of ${same.toFixed(3)} against ${apart.toFixed(3)} with luck of their own`);
+  const a = E.mc2Values(PB, E.makeRng('v'), P, ST, 300), b = E.mc2Values(PB, E.makeRng('v'), P, ST, 300);
+  assert.deepEqual(Array.from(a), Array.from(b), 'the same rng, the same values');
+  assert.ok(Array.from(a).every(v => v >= 0 && v <= 1));
 });
 test('levels: Hard keeps to its time budget with a clock, and still answers', () => {
-  E.setTune('c4', { aiMissHard: 0 }); const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X'); E.setTune('c4', null);   // (Four in a Row's Hard without its own mistakes: they cut the playouts short)
-  const m = E.cpuMove(st, lcg(2), null, { level: 'hard', clock: () => performance.now(), budget: 30 });
-  E.localForget();
-  assert.ok(m && m.mc && m.mc.n < 9 * E.AI_DEFAULTS.hardSearch, `fewer playouts in 30 ms (${m.mc.n})`);   // (none at all when the squares' own searches used the budget: then the best-scored square, as Normal)
-  assert.ok(E.playMove(st, m.square, m.move, lcg(2)).ok, 'and a legal move');
-  const real = Date.now();
-  for (let k = 0; k < 5; k++) assert.ok(E.cpuMove(st, lcg(k), null, { level: 'hard', clock: Date.now, budget: 300 }));
-  assert.ok(Date.now() - real < 5 * 450, `five decisions inside their budgets (${Date.now() - real} ms)`);
+  const st = board(['ttt', 'c4', 'hilo', 'pig', 'coins', 'hunt', 'bs', 'memory', 'snakes'], [], 'X');
+  searching(() => {
+    const m = E.cpuMove(st, lcg(2), null, { level: 'hard', clock: () => performance.now(), budget: 30 });
+    E.localForget();
+    assert.ok(m && m.mc && m.mc.n < 9 * E.AI_DEFAULTS.hardSearch, `fewer playouts in 30 ms (${m.mc.n})`);   // (none at all when the squares' own searches used the budget: then the best-scored square, as Normal)
+    assert.ok(E.playMove(clone(st), m.square, m.move, lcg(2)).ok, 'and a legal move');
+  });
+  for (const judge of [1, 0]) {
+    E.setAiWeights({ hardJudge: judge }); E.localForget();
+    try {
+      const real = Date.now();
+      for (let k = 0; k < 5; k++) assert.ok(E.cpuMove(st, lcg(k), null, { level: 'hard', clock: Date.now, budget: 300 }));
+      assert.ok(Date.now() - real < 5 * 450, `five decisions inside their budgets, the judgment ${judge ? 'on' : 'off'} (${Date.now() - real} ms)`);
+    } finally { E.setAiWeights(null); }
+  }
 });
 test('levels: a whole match of Hard against Normal plays out legally, every game dealt', () => {
   const rng = lcg(21), st = E.newMatch(rng, { games: E.TYPES.filter(t => !['golf', 'pool', 'bowling', 'pinball'].includes(t) && !E.SC_ONLY.includes(t)) });
@@ -107,14 +146,16 @@ test('catching up: a square the other side is well ahead in, with little chance 
   threat.squares.forEach((s, i) => { if (![1, 4, 7].includes(i)) s.mini = pig(0, 0); });
   assert.equal(E.cpuMove(threat, lcg(5), null, { level: 'normal' }).square, 4, 'the centre would win O the match: it fights for it');
 });
-test('closing out: Hard near the Risky Rolls target with the opponent behind plays Risky Rolls, not Craps', () => {
+test('closing out: the search near the Risky Rolls target with the opponent behind plays Risky Rolls, not Craps', () => {
   const rng = lcg(11), pig = Object.assign(E.newMini('pig', rng), { bank: { X: 20, O: 45 } });   // O (the computer) needs 6 of 51, X 31
   const craps = Object.assign(E.newMini('craps', rng), { wins: { X: 1, O: 1 } });
-  for (let seed = 1; seed <= 8; seed++) {
-    const st = board(['coins', craps, 'hilo', pig, null, 'c4', 'coins', 'hilo', 'ttt'], [null, null, 'X', null, 'O'], 'O');
-    const m = E.cpuMove(st, lcg(seed), null, { level: 'hard' });
-    assert.equal(st.squares[m.square].mini.type, 'pig', `seed ${seed}: it closes out Risky Rolls (played ${st.squares[m.square].mini.type})`);
-  }
+  searching(() => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const st = board(['coins', craps, 'hilo', pig, null, 'c4', 'coins', 'hilo', 'ttt'], [null, null, 'X', null, 'O'], 'O');
+      const m = E.cpuMove(st, lcg(seed), null, { level: 'hard' });
+      assert.equal(st.squares[m.square].mini.type, 'pig', `seed ${seed}: it closes out Risky Rolls (played ${st.squares[m.square].mini.type})`);
+    }
+  });
   const pm = E.publicMini(pig);
   assert.ok(E.needsOf(pm, 'O') < 1.2 && E.needsOf(pm, 'X') > 3.8, 'the estimate: about one turn left for O (6 points), four for X (31)');
   assert.ok(E.winChance(E.needsOf(pm, 'O'), E.needsOf(pm, 'X')) > 0.75);
@@ -141,9 +182,10 @@ test('closing out gives way to a block of the other side\'s match', () => {
   const pig = Object.assign(E.newMini('pig', lcg(11)), { bank: { X: 20, O: 45 } });
   const st = board(['coins', 'craps', 'hilo', pig, null, 'c4', 'coins', 'hilo', 'ttt'], ['X', 'X', null, null, 'O'], 'O');   // X has 0 and 1: square 2 wins X the match
   st.squares[2].mini = E.newMini('coins', lcg(2));
-  assert.equal(E.cpuMove(st, lcg(3), null, { level: 'hard' }).square, 2, 'it blocks first');
+  searching(() => assert.equal(E.cpuMove(st, lcg(3), null, { level: 'hard' }).square, 2, 'the search blocks first'));
 });
-test('tempo play: Hard leaves a safely led square for now and invests elsewhere; it comes back to finish it as the gap narrows', () => {
+test('tempo play: the search leaves a safely led square for now and invests elsewhere; it comes back to finish it as the gap narrows', () => {
+  E.setAiWeights({ hardJudge: 0 });                                   // (the search's own rules: Hard with its trained judgment off; set again where the margin is)
   const rng = lcg(21), pigAt = (o, x) => Object.assign(E.newMini('pig', rng), { bank: { O: o, X: x } });   // O, the computer, near the target
   const craps = Object.assign(E.newMini('craps', rng), { wins: { X: 1, O: 1 } });
   const mk = x => board(['coins', craps, 'hilo', pigAt(45, x), null, 'c4', 'coins', 'hilo', 'ttt'], [null, null, 'X', null, 'O'], 'O');
@@ -167,7 +209,7 @@ test('tempo play: Hard leaves a safely led square for now and invests elsewhere;
   const threat = mk(10).squares; threat[0].owner = 'X'; threat[1].owner = 'X'; threat[2].owner = null;   // X one square (2) from the match
   assert.equal(E.safeLead(threat, 3, pm(10), 'O', 5, 2), false, 'X threatens the match elsewhere: no time for tempo');
   assert.equal(E.safeLead(sq, 3, pm(10), 'X', 5, 2), false, 'the side behind has no lead to rest on');
-  E.setAiWeights({ margin: 4 });
+  E.setAiWeights({ margin: 4, hardJudge: 0 });
   try { const st = mk(10); assert.equal(typeOf(st, E.cpuMove(st, lcg(1), null, { level: 'hard' })), 'pig', 'with the admin\'s margin of 4 the same lead is not safe: it finishes'); }
   finally { E.setAiWeights(null); }
   assert.equal(E.aiWeights().margin, 2);

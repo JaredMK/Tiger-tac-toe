@@ -17,5 +17,5 @@ export const TUNE = [
 export const lineupBlurb = 'Place pieces on dots to lead the regions they touch. Lock three regions first to win.';
 export const luckSkill = 4;
 export const format = 'shared';
-// The computer's levels (core/tune.js levelTune): its mistakes by level.
-export const AI_LEVELS = { miss: { easy: 25, normal: 5, hard: 10 } };
+// The computer's levels (core/tune.js levelTune): its mistakes by level (Hard: none, December 2026).
+export const AI_LEVELS = { miss: { easy: 25, normal: 5 } };

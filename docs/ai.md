@@ -1,8 +1,9 @@
 # The computer opponents
 
 How the computer plays Tic Tac Chaos: what it knows, how it chooses a square, how it plays inside one, how the three
-levels differ, and how all of it was measured. The code is `src/core/ai.js` (the decision), `src/core/mc2.js` (the
-match search), `src/core/aiw.js` (the levels and settings) and each game's `src/games/<game>/ai.js` (its tactics).
+levels differ, and how all of it was measured. The code is `src/core/ai.js` (the decision), `src/core/judge.js` (the
+trained judgment: Hard's choice of square), `src/core/mc2.js` (the match search), `src/core/aiw.js` (the levels and
+settings) and each game's `src/games/<game>/ai.js` (its tactics).
 
 ## Fair play
 
@@ -22,17 +23,92 @@ always know the answer, so it answers to a set rate instead.)
 3. **The plain score** = worth × what the move gains in the race for the square (`moveGain`, from both sides'
    `needs`), discounted for a square the other side leads beyond catching (`catchUp`: a lost cause, unless it would
    give the other side the match and can still be stopped).
-4. **The match search** (levels that search; below) replaces the plain score's choice of square.
-5. A move that wins the match at once is always taken, before anything else.
+4. **The choice of square.** Hard: its trained judgment (below). A level that searches without the judgment, and
+   Hard with a game on the board the judgment was not trained on: the match search. Otherwise the plain score.
+5. A move that wins the match at once is always taken, before anything else, and when the other side is one move
+   from the match in a square, only its blocks and its own match wins are candidates at all (`MUST`).
 
 What the tactics said of a square is kept until the square changes (`LOCAL` in `ai.js`: the same public position,
 side and standing on the board), so on a phone the 300 ms go to the one or two squares that changed and to the
 search, not to working the other seven out again.
 
+## The trained judgment (`judge.js`)
+
+Hard's choice of square, from December 2026. A small network says, for each candidate square, the share of matches
+the computer goes on to win if it plays there; the best one is the move. It was fitted to real play, not to a model
+of it.
+
+**Why.** Measured in December 2026, on the games live in production with production's saved settings:
+
+- The match search's model is far too sure of itself. Over 68,000 of Hard's decisions, where its playouts said it
+  would win nine matches in ten it won 74%; at 9% it won 21.5%, at 31% 40%, at 68% 59%.
+- Hard with the search took 51.2% [47.2, 55.1] of 600 matches from Hard choosing by the plain score alone: the
+  search added nothing. Hard against the same tactics with its square drawn at random took 89.9% (400 matches), so
+  the choice of square matters a great deal; the search was not making it any better.
+- A more exact search did not help. Comparing the candidates on the same luck (below) cut the worth lost a decision
+  inside the model from 1.4 to 0.4 in a thousand, and the matches against the old Hard came out level: 49.1%
+  [46.3, 52.0] over 1,200. The model is the limit, not the number of playouts.
+
+**How it is trained** (`scripts/ai-judge-data.js`, then `scripts/ai-judge-train.py`):
+
+1. The computer plays matches against itself, now and then taking a square off its usual choice so the positions
+   vary.
+2. At one decision in four, every candidate square is tried for real: the candidate's own move is played (Hard's
+   tactics), then the whole match is played out by a quick computer on both sides, several times, on the same seeds
+   for each candidate. The record holds what the computer knew at the decision and each candidate's share of those
+   playouts won.
+3. The network is fitted to those shares, with a second term on the differences between one decision's candidates,
+   which is what the choice turns on.
+
+The quick computer of the playouts is the real game made fast where that costs little truth: a square's tactics are
+asked again only when the square has changed, the plain tactics with no deliberate mistakes, Four in a Row looking
+two moves ahead instead of five, Codebreaker guessing as Easy does, Castle Smash throwing at the core without
+weighing each throw first. A match of the live games plays out in about 10 ms that way.
+
+**What it is shown**, all of it public: for each of the nine squares who holds it, and for an open one the turns
+each side still needs there (the game's own `needs`) and which game it is (six learned numbers a game: how that
+game's `needs` really turn into wins); for the candidate, its tactics' reckoning of the move (the chance it claims
+the square now or hands it over, the needs it leaves) and the plain score's parts (the square's worth on the board,
+the move's gain, its score, `closeTo`, `safeLead`). The squares are read through the board's eight lines (one small
+net for every line, either way round, summed and maxed), so a turned or mirrored board is judged the same. About
+5,000 numbers (`src/core/judge-data.js`, 16-bit, written by the trainer, never by hand); under a millisecond for nine
+candidates; no clock and no rng, so the same position always gets the same answer.
+
+**A game it was not trained on.** The judgment leans on knowing each game: trained on the live games alone and then
+played on boards of 40 games it had never met, it took 40.4% [37.1, 43.9] from the old Hard (800 matches), worse
+than the playouts. So it only chooses when every open square's game is in its `trained` list (a game met in at
+least 300 of the decisions it was fitted to); with any other game on the board that decision is the match search's,
+as before. Seven games are too slow to play out by the thousand and are never trained: Pool, Mini Golf, Hex, Word
+Tiles, Twist Four, Long Shot and Road Hop. A new game is untrained until the judgment is trained again.
+
+**Training it again** (after adding a game, or changing one so much that its `needs` mean something else). Hours of
+computer time, never run by a deploy:
+
+```
+node scripts/ai-judge-data.js /tmp/j1.bin 3000 --pool=all --mix=6 --set=prod.json
+python3 scripts/ai-judge-train.py /tmp/j1.bin --out=src/core/judge-data.js        # needs PyTorch (CPU is enough)
+node --test tests/core/judge.test.js
+node scripts/ai-versus.js match 1200 new:hard ref:hard --games=<the live games> --set=prod.json
+```
+
+`prod.json` is production's saved settings, so the practice matches are the game as it is really played: `{ tune,
+cards: { pig, bulls, wheels, plinko }, ai }` from the public nodes `config/tune`, `config/pig`, `config/bulls`,
+`config/wheels`, `config/plinko` and `config/ai`. Several data files can be given to the trainer; it prints, on
+decisions it was not fitted to, how much better its choices do in the real playouts than the plain score's. A
+second round can be played from the judgment's own choices (`--judge`), about three times slower.
+
+**The switch.** A level's fifth setting (`hardJudge` 1, `normalJudge` 0, `easyJudge` 0; `config/ai`, the admin's
+Computer difficulty card). Off, Hard chooses by the match search as it did before.
+
+**What did not work.** A network fitted to who won each practice match (one result for every decision in it) lost
+to the old Hard: 45.8% [43.0, 48.7] over 1,200 matches. One match's result says too little about one decision;
+trying every candidate for real is what made the difference.
+
 ## The match search (`mc2.js`)
 
 A Monte Carlo search over the rest of the match, in a web worker on the page (`ui/think.js`, `ui/ai.worker.js`) and
-inside the same budget on the server.
+inside the same budget on the server. It chooses the square for a level with Search and without the trained
+judgment (Normal), and for Hard when a game its judgment was not trained on is on the board.
 
 - **The model.** Every open square is a race in turns still needed, each side's from the game's `needs`. A playout
   plays the match out turn by turn: each side picks its square the way the plain computer would (worth × gain, now
@@ -42,8 +118,16 @@ inside the same budget on the server.
   `qLose`, else the position `after`.
 - **Sharing the playouts.** Every candidate square plays round after round; one that is clearly behind the leader
   (its paired difference more than `drop` standard errors under zero) is let go and its rounds go to the squares
-  still in doubt. Measured against a 6,000-round oracle, this decides as well as an even share in about half the
-  time, and four times the playouts cut the worth lost per decision to about a third.
+  still in doubt; at each quarter of the budget the worse half goes too. Measured against a 6,000-round oracle,
+  letting go decides as well as an even share in about half the time, and four times the playouts cut the worth
+  lost per decision to about a third.
+- **The same luck** (December 2026). A round draws one seed and every candidate still in the running plays the
+  round out with it: whether a side's third try in a square comes off, and when a side strays from its best square,
+  are the same for each (a draw is a hash of the seed and of what it is for, not the next number of a stream, so two
+  playouts that part ways still share their luck). The difference between two candidates then has about two fifths
+  of the spread it has with luck of their own (0.114 against 0.289 over 300 decisions), and the worth lost a
+  decision inside the model fell from 1.4 to 0.4 in a thousand (20,000 rounds a candidate as the truth, 1,000
+  decisions). In whole matches it made no difference (above): the model is the limit.
 - **The choice.** The candidate that wins the match most often; among those the playouts cannot tell apart, the one
   the plain score rates highest.
 - **Tempo** (`safeLead`, `closeTo` in `ai.js`): a square it leads by more than `margin` turns can wait while it
@@ -110,7 +194,7 @@ one is worth playing.
 
 ## The three levels
 
-One engine; a level is four settings (`aiw.js` `levelCfg`, the admin's Bot Settings, `config/ai`):
+One engine; a level is five settings (`aiw.js` `levelCfg`, the admin's Computer difficulty card, `config/ai`):
 
 | Setting | What it does |
 |---|---|
@@ -118,16 +202,18 @@ One engine; a level is four settings (`aiw.js` `levelCfg`, the admin's Bot Setti
 | Sharpness | How often a square is played with its strongest tactics rather than the plain ones. |
 | Mistakes | How often it makes a careless move: any legal move, anywhere open. |
 | Risk appetite | Points added to what it banks at in the push-your-luck games. |
+| Trained judgment | 1: it chooses its square by the trained judgment (the search only with a game on the board the judgment was not trained on). 0: by the search. |
 
-| Level | Search | Sharpness | Mistakes | Risk | What it is |
-|---|---|---|---|---|---|
-| Hard | 1200 | 100% | 0% | 0 | The full search, always the strongest tactics. |
-| Normal | 300 | 85% | 0% | 0 | A lighter search; plays about one square in seven with the plain tactics. About the old Hard's strength. |
-| Easy | 0 | 0% | 30% | 0 | No search, the plain (Easy) tactics, a careless move three times in ten. |
+| Level | Search | Sharpness | Mistakes | Risk | Judgment | What it is |
+|---|---|---|---|---|---|---|
+| Hard | 1200 | 100% | 0% | 0 | on | The trained judgment for its square, always the strongest tactics. |
+| Normal | 300 | 0% | 0% | 0 | off | A lighter search and each game's own Normal tactics. |
+| Easy | 0 | 0% | 30% | 0 | off | No search, the plain (Easy) tactics, a careless move three times in ten. |
 
-The values were set by tournament: Normal's sharpness is what brings it level with the old Hard (70% gave 45.8%
-[40.3, 51.5] against it on 34 games, 40% gave 35.8% [30.6, 41.4], 85% gives the figure below); Easy keeps the old
-Easy's mistake rate.
+Normal's Sharpness was 85% at first (set by tournament, which made it about the old Hard's strength: 70% gave 45.8%
+[40.3, 51.5] against it on 34 games, 40% gave 35.8% [30.6, 41.4]) and is 0 since November 2026, the owner's choice,
+so that each game's own tuned Normal is what a player meets. Easy keeps the old Easy's mistake rate. Normal can be given the
+judgment too (`normalJudge` 1); it is left off so that Normal stays the level it has been.
 
 Move timing is the page's, not the engine's: the computer "thinks" 0.7 s, its square glows 0.6 s, then its move
 plays as a replay at a person's pace (`ui/app.js` `CPU_BASE`; faster only in the player's own Speed setting), at
@@ -152,6 +238,15 @@ and **Computer: Hard** (`TUNE_GROUPS`; **Computer** stays for what the levels sh
 | `aiMissEasy`, `aiMissNormal`, `aiMissHard` | Mistakes: chance a move is a deliberately weaker one (%) | `core/ai.js` `aiSlip`, from `localBest`: with that chance (by `ctx.diff`) the move is replaced by the game's `ai.js` `worse(pm, side, rng, ctx)` (ctx.best: the move it would have played; return null to keep it), else a random legal move (`randomLegalMove` on the public view, played only if the rules take it on a copy of that view). Rolled only when above 0, so a game at 0 plays and draws from its rng exactly as before. |
 | `aiThinkEasy`, `aiThinkNormal`, `aiThinkHard` | Thinking time: extra pause before its move (ms, for feel only) | `ui/turns.js` `cpuThinkMs`: added to the page's pause in the square before each of the computer's moves there (`dur`, so Speed shortens it). Never on the server. |
 
+Hard makes no mistakes on purpose (December 2026): `aiMissHard` is 0 in every game unless the admin sets one. The
+levels pass had given 13 games a built-in Hard mistake rate to hold Hard against Normal near 70% (Four in a Row 4%,
+Hex 12, Takeover 22, Flood 2, Districts 10, Roads 20, Peg Jump Race 15, Wall Race 12, Reversi 20, Color Wars 30,
+Top Cup 10, Stack Trail 12, Thin Ice 18); they are gone, so in those games Hard now plays its best and its share
+against Normal is above the old 65-75% band (200 squares each, before and after): Four in a Row 70% to 91%, Hex 73
+to 80, Takeover 69 to 91, Flood 73 to 76, Districts 67 to 82, Roads 68 to 90, Peg Jump Race 67 to 82, Wall Race 74
+to 99, Reversi 73 to 100, Color Wars 78 to 87, Top Cup 72 to 85, Stack Trail 73 to 87, Thin Ice 66 to 80. Normal
+against Easy is as it was. A rate the admin saved for a game stays as saved.
+
 All default to 0: nothing changes in play until a game is tuned. The mistake settings exist only where a weaker
 move can be made (`games/index.js` `slipMode`: 'own' with a `worse`, 'random' with a `randomMove` and not
 `realTime`, else none: a run, attempt or timed round expresses a slip through its own level settings, its timing or
@@ -164,13 +259,15 @@ move mistake while the game has no `worse`). A game's own per-level settings go 
 Measuring: `node tests/sim/levels.js <type,...|all> [N] [--budget ms] [--tune '{...}']` plays N squares a pairing
 (Hard v Normal, Normal v Easy; the first mover alternating; through `localBest`, so the mistakes apply) over worker
 threads and prints the higher level's share of the decided squares, the draws and the time; `pairing(type, hi, lo, N,
-tune)` from code. Targets: Hard beats Normal 65-75%, Normal beats Easy 65-75%; a game of pure luck is exempt and says so.
+tune)` from code. Targets: Normal beats Easy 65-75%; Hard beats Normal 65% or more (its best play, no mistakes of
+its own); a game of pure luck is exempt and says so.
 
 ## How it was measured
 
 - **The reference.** The engine at the commit in `docs/ai-ref.txt` ("the old Hard"), exported by
   `node scripts/ai-versus.js ref` into `.ai-ref/`. Both sides decide on the same match; the rules are the
-  checkout's.
+  checkout's. (December 2026: the file names the engine as it stood just before the trained judgment, 4ffa9b4,
+  the old Hard of December's results; November's results below were against an earlier one.)
 - **The games.** The 39 luck and brain games (no skill games, none that is Super Chaos only).
 - **Square duels**: `node scripts/ai-versus.js duel <types|all> <n>`: one square of a game, sides and the first move
   swapped: the local play alone.
@@ -178,6 +275,9 @@ tune)` from code. Targets: Hard beats Normal 65-75%, Normal beats Easy 65-75%; a
   `new:easy`, `ref:hard`, `ref:normal`, `ref:easy`, `random` (any legal move anywhere), `simple` (the square worth
   most on the board, any legal move there). Shares count a drawn match as half; intervals are 95% (Wilson).
 - `--budget=300` plays with a clock, as on a phone; without it every search does a fixed amount of work.
+- `--set=prod.json` plays both engines under saved settings (production's `config/tune`, the games' cards and
+  `config/ai`), `--games=a,b,c` on those games alone, and a side can carry settings of its own
+  (`new:hard@hardJudge=0`: this checkout's Hard with the trained judgment off).
 
 ## Results (November 2026)
 
@@ -221,7 +321,8 @@ Normal, and the new Normal sits where the old Hard was.
    400 matches. The must-block rule and the tie rule (the plain score among candidates the playouts cannot
    separate) keep the search from talking itself out of a block.
 4. **What did not work.** The drawn-length model fitted per game (above); pairing the candidates' playouts on the
-   same random draws (no gain: the playouts part ways within a move or two).
+   same random draws (no gain then: the playouts part ways within a move or two and their streams with them. The
+   December 2026 search shares luck by what a draw is for, which does survive that: see "The same luck").
 
 ### Easy, against a new player
 

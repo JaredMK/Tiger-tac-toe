@@ -10,7 +10,7 @@ export const explainer = { name: 'Stack Trail', play: 'Put one of your discs on 
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v8c0 1.400 2.200 2.500 5 2.500s5-1.100 5-2.500V9"/><path d="M3 13c0 1.400 2.200 2.500 5 2.500s5-1.100 5-2.500"/><ellipse cx="8" cy="9" rx="5" ry="2.500" fill="currentColor"/><ellipse cx="18.500" cy="17" rx="3.500" ry="1.800"/><path d="M15.500 6.500c2 0 3 1.500 3 4.500"/><path d="M16.800 9.300l1.700 1.900 1.700-1.900"/></svg>';
 // Its settings (the admin's Games page; core/tune.js). The computer (ai.js): every level takes a win it sees and
 // scores a tray by its tops; `aiGuard` how many of its best moves it checks against the other side's answer.
-export const AI_LEVELS = { miss: { easy: 25, normal: 8, hard: 12 } };
+export const AI_LEVELS = { miss: { easy: 25, normal: 8 } };
 export const TUNE = [
   { k: 'size', label: 'Tray size (spots a side)', def: 4, opts: [4, 5], group: 'Board' },
   { k: 'start', label: 'Plain stones on each corner at the start', def: 2, min: 1, max: 3, step: 1, group: 'Board' },

@@ -10,8 +10,8 @@ export const explainer = { name: 'Reversi', play: 'Place a disc so that a straig
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.500"/><path d="M12 3v18M3 12h18"/><circle cx="7.500" cy="7.500" r="2.200" fill="currentColor"/><circle cx="16.500" cy="16.500" r="2.200" fill="currentColor"/><circle cx="16.500" cy="7.500" r="2.200"/><circle cx="7.500" cy="16.500" r="2.200"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): the board's size. The computer (ai.js): Normal takes the most
 // flips with slips to any legal move (core/tune.js levelTune); Normal looks at its move and the reply; Hard plays the
-// 4 by 4 board out, with a few slips. Tuned with tests/sim/levels.js.
-export const AI_LEVELS = { miss: { easy: 45, hard: 20 } };
+// 4 by 4 board out, with no slips (December 2026). Tuned with tests/sim/levels.js.
+export const AI_LEVELS = { miss: { easy: 45 } };
 export const TUNE = [
   { k: 'size', label: 'Board size (4: 4 by 4, about 6 moves each; 6: 6 by 6, about 16)', def: 4, opts: [4, 6], group: 'Board' },
   { k: 'aiLookEasy', label: 'Moves it looks ahead (0: just the most flips now)', def: 1, min: 0, max: 12, step: 1, group: 'Computer: Easy' },
