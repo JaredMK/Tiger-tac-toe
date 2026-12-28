@@ -265,7 +265,8 @@
           "covers": [
             "outfit-challenges-all",
             "outfit-unlocked-card",
-            "outfit-shades-swap"
+            "outfit-shades-swap",
+            "outfit-challenges-varied"
           ]
         },
         {
@@ -3680,6 +3681,16 @@
           "title": "Round shades and Aviators swapped challenges",
           "steps": [
             "Your look, Glasses: Round shades asks for 25 games against random opponents, Aviators for 50 wins as O."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-challenges-varied",
+          "title": "Outfit challenges are more varied",
+          "steps": [
+            "Your look: tap locked pieces on each tab. There are now challenges for inviting friends, weekly votes, shutting out your opponent, winning a named mini-game, corners, the center, diagonals and rivals.",
+            "Vote in the weekly vote: Bow tie unlocks (votes you cast before count).",
+            "Send an invite code to a friend who joins: Pom-poms unlocks (only friends who join from now on count)."
           ],
           "who": "you"
         }

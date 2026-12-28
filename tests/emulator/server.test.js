@@ -3048,6 +3048,7 @@ test('a daily code: an account with a username; joined, a daily game for the two
   const pub = await get(`games/${j.game}/pub`);
   assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd1');
   assert.equal((await get(`rooms/${o.code}`)).game, j.game);
+  assert.equal(Object.keys(await get(`users/${h.uid}/inv`)).length, 1, 'a friend who joined from the invite: an outfit challenge');
   await until(async () => (await h.read(`daily/${h.uid}/${j.game}`)) && (await g.read(`daily/${g.uid}/${j.game}`)), 10000, 'both lists');
 });
 test('a guest in a daily code\'s game (December 2026): a page that says it can keep one is seated under its typed name; the game is on the guest\'s own list; signing up moves it to the account with the guest\'s own token', async () => {
@@ -3320,6 +3321,7 @@ test('weekly votes (premium): a member votes and changes it; a free player canno
     assert.equal((await m.call('voteCast', { kind: 'add', type: 'ttt' })).reason, 'pick');
     assert.equal((await m.call('voteCast', { kind: 'add', type: 'piggy' })).ok, true);
     assert.equal((await m.call('voteCast', { kind: 'add', type: 'reels' })).was, 'piggy', 'changed');
+    assert.deepEqual((await m.read(`users/${m.uid}/voted`)), { [wk]: true }, 'the week voted in, once: an outfit challenge');
     const tl = await get(`voteTally/${wk}/add`);
     assert.deepEqual([tl.piggy, tl.reels], [0, 1]);
     assert.equal((await m.read(`voteBallot/${wk}/${m.uid}`)).add, 'reels', 'the member reads their ballot');
