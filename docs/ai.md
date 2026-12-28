@@ -263,7 +263,10 @@ One engine; a level is five settings (`aiw.js` `levelCfg`, the admin's Computer 
 Normal's Sharpness was 85% at first (set by tournament, which made it about the old Hard's strength: 70% gave 45.8%
 [40.3, 51.5] against it on 34 games, 40% gave 35.8% [30.6, 41.4]) and is 0 since November 2026, the owner's choice,
 so that each game's own tuned Normal is what a player meets. Easy keeps the old Easy's mistake rate. Normal can be given the
-judgment too (`normalJudge` 1); it is left off so that Normal stays the level it has been.
+judgment too (`normalJudge` 1); it is left off so that Normal stays the level it has been. Switched on, it would be
+a much harder Normal: 71.2% [68.3, 73.9] of 1,000 matches against today's Normal on the 19 live games, with Hard
+still ahead of it (67.3% [63.5, 71.0] of 600), about the gap the two levels had before the judgment. Most people
+play Normal, so that is the owner's decision, not a tuning step.
 
 Move timing is the page's, not the engine's: the computer "thinks" 0.7 s, its square glows 0.6 s, then its move
 plays as a replay at a person's pace (`ui/app.js` `CPU_BASE`; faster only in the player's own Speed setting), at
@@ -333,11 +336,14 @@ search.
 | new Hard | new Normal | the 19 live games | 500 | 81.7% | [78.1, 84.8] |
 | new Hard, the judgment off | new Normal | the 19 live games | 500 | 69.5% | [65.3, 73.4] |
 | new Normal | old Normal | the 17 | 800 | 49.1% | [45.6, 52.5] |
+| Normal with the judgment on (`normalJudge` 1) | new Normal | the 19 live games | 1000 | 71.2% | [68.3, 73.9] |
+| new Hard | Normal with the judgment on | the 19 live games | 600 | 67.3% | [63.5, 71.0] |
 
 The live games then: Apple Pick, Bingo, Sea Battle, Bullseye, Four in a Row, Candy Race, Castle Smash, Coin Flip,
 Gem Swap, Hangman, Higher/Lower, Treasure Hunt, Risky Rolls, Peg Drop, Snakes and Ladders, Shape Split, Takeover,
 Five Letters, and Paint Mix (coming). Won 661, drawn 85, lost 254 in the first row. Normal is as it was: its search
-was rewritten (the same luck for every candidate) and plays no better or worse. Games it was not trained on: the
+was rewritten (the same luck for every candidate) and plays no better or worse. The two rows with the judgment
+on for Normal are what the switch would do, measured so the answer is there when asked; it is off. Games it was not trained on: the
 table under "The trained judgment".
 
 Inside the squares nothing changed. One attempt was dropped: Gem Swap's Hard weighing the gems that might drop in
