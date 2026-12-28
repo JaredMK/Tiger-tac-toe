@@ -16,6 +16,17 @@ import { GEAR_CHALLENGES, challengeCount, challengeText } from './gearlocks.js';
 const KNOWN_KEY = KEY + '.unlocked';
 let known = null;                                    // { uid, ids }: as stored (this visit's memory, for a device with no storage)
 let fresh = [];                                      // the pieces to announce
+let preview = false;                                 // staging's ?unlock= link: the card shown on demand, whoever is looking
+// Staging alone, for trying the card without the long challenges: /?unlock=fedora (or fedora,glasses; none named: the
+// fedora) shows it over the main menu as if they had just been earned. Nothing is noted as earned.
+export function previewUnlock(url) {
+  if (typeof window === 'undefined' || !window.TTC_ENV || !window.TTC_ENV.staging) return false;
+  let q = null; try { q = new URL(url).searchParams.get('unlock'); } catch (e) { /* no address */ }
+  if (q === null) return false;
+  const ids = [...new Set(q.split(','))].filter(id => Object.hasOwn(GEAR_CHALLENGES, id)).slice(0, 5);
+  fresh = ids.length ? ids : ['fedora']; preview = true;
+  return true;
+}
 const readKnown = uid => {
   if (known && known.uid === uid) return known.ids;
   try { const v = JSON.parse(localStorage.getItem(KNOWN_KEY) || 'null'); if (v && v.uid === uid && Array.isArray(v.ids)) return v.ids; } catch (e) { /* none */ }
@@ -40,7 +51,7 @@ export function noteUnlocks(uid, d) {
 const dressed = () => gearOf({ ...(gearMine.look || {}), ...Object.fromEntries(fresh.map(id => [GEAR_ITEMS[id].spot, id])) });
 export function renderUnlocked(screen, covered) {
   if (!fresh.length || covered || (screen !== 'win' && screen !== 'menu') || state.practice) return '';
-  if (!loggedIn() || !acct.user || !known || known.uid !== acct.user.uid || !premiumVisible() || !isPremium()) return '';
+  if (!preview && (!loggedIn() || !acct.user || !known || known.uid !== acct.user.uid || !premiumVisible() || !isPremium())) return '';
   const many = fresh.length > 1, look = dressed();
   return `<div class="flash pause ask fmask ulask" role="dialog" aria-modal="true" aria-labelledby="ultitle"><div class="card">
     <h2 class="fmtitle" id="ultitle"><span>New ${many ? 'outfits' : 'outfit'}</span> <span>unlocked!</span></h2>
@@ -52,7 +63,7 @@ export function renderUnlocked(screen, covered) {
 // Wear it, or Not now: the card is done with either way (the pieces stay unlocked on Your look).
 export function unlockDone(wear) {
   if (wear) wearAll(dressed());
-  fresh = [];
+  fresh = []; preview = false;
 }
 // (the tests)
-export function _unlockReset() { known = null; fresh = []; }
+export function _unlockReset() { known = null; fresh = []; preview = false; }

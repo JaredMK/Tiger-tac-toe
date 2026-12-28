@@ -2,12 +2,18 @@
 import { NAME_MAX, playerName } from '../../core/match.js';
 import { other } from '../../core/util.js';
 import { acct, loggedIn } from '../../net/accounts.js';
-import { joinCode, joinName, leaveLoses, net, online, presence, room } from '../../net/room.js';
+import { joinCode, joinInvite, joinName, leaveLoses, net, online, presence, room } from '../../net/room.js';
 import { esc, state } from '../app.js';
 import { CHEV } from '../art.js';
 import { joinAsk, newAsk } from '../input.js';
 
 /* ----- online screens ----- */
+// The join screen's words for someone with no account (registered in scripts/help-text.js, 'joinask').
+export const JOIN_LEAD = 'Your friend invited you to play!';
+export const JOIN_ACCT = 'Log in or create account';
+export const JOIN_WHY = 'Keep your games and stats on any device.';
+export const JOIN_OR = 'or play as a guest';
+export const JOIN_GUEST = 'Play as a guest';
 export function renderJoin() {
   const o = online(), seated = !!(o && o.me && o.joined);
   const hostSide = o && o.me ? other(o.me) : null;
@@ -18,13 +24,22 @@ export function renderJoin() {
     : seated && room ? `<div class="status ok">Joined <b>${esc(hostName || 'the host')}</b>'s game · starting…</div>`
     : o && net.status === 'connecting' ? `<div class="status">${esc(net.msg)}</div>`
     : o ? '<div class="status">Connected · waiting for the host…</div>' : '';
-  const form = o ? '' : `${loggedIn() ? `<div class="field"><span>You play as</span><div class="namebox">${esc(acct.profile.username)}</div></div>` : `<label class="field"><span>Your name</span><input id="jname" value="${esc(joinName)}" maxlength="${NAME_MAX}" placeholder="Your name" autocomplete="off" autocapitalize="words"></label>`}
-    <label class="field"><span>Room code</span><input id="jcode" class="codein" value="${esc(joinCode)}" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="latin"></label>`;
+  // Someone with no account (28 December 2026, Jared): asked to log in or create an account first, with playing as a
+  // guest under a name of their own the other choice. An invite's link (joinInvite, net/room.js linkJoin) stops here
+  // too, its code already known, so it shows no code box.
+  const guest = !loggedIn(), invite = guest && joinInvite && /^[A-Z]{5}$/.test(joinCode);
+  const codeBox = invite ? '' : `<label class="field"><span>Room code</span><input id="jcode" class="codein" value="${esc(joinCode)}" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="latin"></label>`;
+  const form = o ? '' : !guest ? `<div class="field"><span>You play as</span><div class="namebox">${esc(acct.profile.username)}</div></div>${codeBox}`
+    : `${invite ? `<p class="jlead">${JOIN_LEAD}</p>` : codeBox}
+    <button class="primary jacct" data-act="join-acct">${JOIN_ACCT}</button>
+    <p class="jwhy">${JOIN_WHY}</p>
+    <div class="or jor">${JOIN_OR}</div>
+    <label class="field"><span>Your name</span><input id="jname" value="${esc(joinName)}" maxlength="${NAME_MAX}" placeholder="Your name" autocomplete="off" autocapitalize="words"></label>`;
   return `<main class="scr setup cc calm join-scr">
     <div class="bar"><button class="back" data-act="lobby-back" aria-label="${o ? 'Leave the room and go back' : 'Back to Play Human'}">${CHEV}Back</button>
-      <div class="ttl"><b>Join with a code</b><small>${o ? `Room ${esc(o.code)}` : ''}</small></div></div>
-    <div class="setup-box" data-keep-scroll="setup">${form}${status}${o && net.status === 'error' ? '<button class="primary" data-act="rejoin">Try again</button>' : ''}</div>
-    ${o ? '' : `<div class="setup-foot"><button class="primary" data-act="join">Join</button></div>`}</main>`;
+      <div class="ttl"><b>${invite || (o && joinInvite) ? 'Join the game' : 'Join with a code'}</b><small>${o ? `Room ${esc(o.code)}` : invite ? `Room ${esc(joinCode)}` : ''}</small></div></div>
+    <div class="setup-box" data-keep-scroll="setup">${form}${status}${o && net.status === 'error' ? '<button class="primary" data-act="rejoin">Try again</button>' : ''}${!o && guest ? `<button class="btn jguest" data-act="join">${JOIN_GUEST}</button>` : ''}</div>
+    ${o || guest ? '' : '<div class="setup-foot"><button class="primary" data-act="join">Join</button></div>'}</main>`;
 }
 export function renderJoinAsk() {
   if (!joinAsk) return '';

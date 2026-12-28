@@ -542,7 +542,8 @@
           "title": "Invite a friend who has no account",
           "steps": "After 1.46. On staging, send yourself a daily code invite and open the link in a private browser window. You should be playing at once as Friend, with no sign-up. Make a move, then create an account from Active Games: the game should still be there under your new name.",
           "covers": [
-            "guest-invite-play-first"
+            "guest-invite-play-first",
+            "invite-login-or-guest"
           ]
         },
         {
@@ -3050,6 +3051,17 @@
             "on": "2026-12-26",
             "how": "Opened as a brand-new visitor in headless Chromium at 390x660 by an automated test, with Back and another ad's link. Not opened inside Instagram's own browser."
           }
+        },
+        {
+          "id": "invite-login-or-guest",
+          "title": "An invited friend is asked to log in, create an account, or play as a guest",
+          "steps": [
+            "In a private browser window (no account), open an invite link (/join/CODE): it stops on Join the game with Log in or create account first, then a name box and Play as a guest. Nobody is seated yet.",
+            "Play as a guest with no name: it asks for a name. Type one and tap again: you are in the game under that name, and the host sees that name (not Friend).",
+            "Open another invite link, tap Log in or create account, and sign up: after the username you land straight in the game under your username. Back on the login screen returns to the choice.",
+            "Logged in already: an invite link still joins at once."
+          ],
+          "who": "you"
         }
       ]
     },
@@ -4645,6 +4657,7 @@
           "id": "outfit-unlocked-card",
           "title": "\"New outfit unlocked!\" after the match that finishes a challenge",
           "steps": [
+            "Quick look: open https://staging.tictacchaos.com/?unlock=fedora in a browser. The card shows over the main menu.",
             "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
             "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
             "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
