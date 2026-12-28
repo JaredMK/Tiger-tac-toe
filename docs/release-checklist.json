@@ -4591,6 +4591,21 @@
             "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
           ],
           "who": "you"
+        },
+        {
+          "id": "bullseye-first-tap-locks",
+          "title": "Bullseye: your first tap counts",
+          "steps": [
+            "Open a Bullseye square and tap once to stop the first line. The Board button goes grey: you can't pick another square.",
+            "Go home from the menu, or close and reopen the game, then go back into the match: it opens that square again with the first line where you stopped it.",
+            "Tap again to throw: the turn passes as usual, and your next throw starts with two moving lines."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "In a browser against the computer, and in a daily game with two players on the test servers: leaving, reloading and the throw after. Not checked on a real iPhone."
+          }
         }
       ]
     }

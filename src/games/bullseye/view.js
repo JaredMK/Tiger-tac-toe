@@ -8,6 +8,7 @@ import { attemptMove } from '../../net/moves.js';
 import { haptic } from '../../net/platform.js';
 import { blocked, moveWait } from '../../net/room.js';
 import { app, cpuPlays, N, NT, REDUCED, state, waitLine } from '../../ui/app.js';
+import { KEY } from '../../ui/config.js';
 import { fx, fxAt } from '../../ui/fx.js';
 import { pressTime } from '../../ui/press.js';
 import { arcTally, gaugeBar, lateAt } from '../../ui/progress.js';
@@ -35,6 +36,27 @@ const LEN = 22, DEPTH = 0.7;                   // the dart's length in the hand 
 export const bullsWord = g => (g.zone === 'bull' ? `BULLSEYE! +${g.pts}` : g.zone === 'mid' ? `Inner ring +${g.pts}` : g.zone === 'board' ? `Outer ring +${g.pts}` : 'Missed');
 let aim = null;                                // this phone's taps: { key, t0 (the first line began), stage (1: the sideways line sweeps, 2: the up-down one, 3: the accuracy circle pulses (Accuracy as third tap), then thrown: 3 with two taps, 4 with the circle), x (where the first stopped), t1 (the second began), y, t2 (the circle began), r }
 const THROWN = c => (c ? 4 : 3);
+// A stop counts from the tap (December 2026): once the first line is stopped the player is held to the square until the dart
+// is thrown (bullsPinned: net/room.js pinned), and the stop is kept on the device, so the menu, another match or a reload
+// never gives a fresh pair of lines: back in the match the square opens again as it was left (holdSq: ui/render.js).
+// The last few matches' stops, { match id: { at: the turn it belongs to, sq, x, y } }; gone once that turn has moved on.
+const HELD = KEY + '.bulls';
+let held = null;
+const heldAll = () => { if (!held) { try { held = JSON.parse(localStorage.getItem(HELD) || '{}'); } catch (e) { /* none kept */ } if (!held || typeof held !== 'object') held = {}; } return held; };
+const turnAt = (sq, mini, p) => `${state.moves || 0}:${sq}:${mini.n || 0}:${p}`;
+function keepStop() {
+  if (state.practice || !state.id) return;                       // (practice never leaves its square, and is never restored)
+  const all = heldAll(), sq = state.zoom;
+  delete all[state.id]; all[state.id] = { at: turnAt(sq, state.squares[sq].mini, state.turn), sq, x: aim.x, y: aim.stage > 2 ? aim.y : null };
+  for (const k of Object.keys(all).slice(0, -12)) delete all[k];
+  try { localStorage.setItem(HELD, JSON.stringify(all)); } catch (e) { /* no storage: this visit's alone */ }
+}
+function stopNow() {                                             // the stop this turn has already made, if any
+  const h = state.id && !state.practice && !state.winner && !state.sc ? heldAll()[state.id] : null, q = h && state.squares && state.squares[h.sq];
+  return q && !q.owner && q.mini && q.mini.type === 'bullseye' && Number.isFinite(h.x) && h.at === turnAt(h.sq, q.mini, state.turn) ? h : null;
+}
+export const holdSq = () => { const h = !state.flash && !state.done && !state.spot && stopNow(); return h ? h.sq : null; };
+export const bullsPinned = () => { const h = state.screen === 'mini' && !state.flash && stopNow(); return !!h && h.sq === state.zoom; };
 let launch = null;                             // this phone's throw let go online, before the server's record: { sq, p, at, fx, fy }
 let src = null;                                // what the last render drew: { mini, f, turn, view, zoom, mine, pend, done, key, per, perY }
 underWay(() => (aim && aim.stage > 1 && src && aim.key === src.key ? src.zoom : null));
@@ -62,8 +84,14 @@ function bullsTable(mini, a, o) {
     return arcTally(p, o, `<span class="wtal">${gaugeBar({ goal, now, was: still ? now : was, at: P ? P.hit : 0, ms: 300 })}<span class="plkpts">${score(p)}<small>/${goal}</small></span></span>`);
   };
   const pend = !g && launchOn(o.zoom), mine = !o.view && !g && !o.locked && !o.done && !pend;
-  const key = `${o.zoom}:${mini.n || 0}:${turn}`;
+  const key = `${state.id || ''}:${turnAt(o.zoom, mini, turn)}`;
+  if (aim && mine && (aim.pr !== state.practice || aim.stage >= THROWN(bullsCircle(mini)))) aim = null;   // (another practice; a throw the server never took: its stop stands, the last tap is to make again)
   if (aim && (aim.key !== key || (!mine && !pend))) aim = null;     // (the square left, or the turn gone on: a new pair of lines next time)
+  const kept = mine && !aim ? stopNow() : null;
+  if (kept && kept.sq === o.zoom) {                               // back to a throw begun: the line already stopped stays where it was
+    const now = performance.now(), two = Number.isFinite(kept.y) && !!bullsCircle(mini);
+    aim = { key, pr: state.practice, t0: now, stage: two ? 3 : 2, x: kept.x, t1: now, y: two ? kept.y : undefined, t2: now };
+  }
   const per = Math.round(bullsPeriod(cfgOf(mini), (mini.speed && mini.speed[turn]) || 1));
   const res = g ? `<p ${lateAt('arcres ' + (g.pts ? 'ok' : 'no'), still ? null : P.hit)} role="status">${bullsWord(g)}</p>`
     : o.done && l ? `<p class="arcres ${l.pts ? 'ok' : 'no'}">${bullsWord(l)}</p>`
@@ -115,16 +143,16 @@ function bullsTap(at = performance.now()) {
   const sq = state.squares && state.squares[state.zoom];
   if (!sq || sq.mini.type !== 'bullseye' || sq.owner || state.flash || state.done || blocked() || !src || !src.mine) return false;
   const now = performance.now();
-  if (!aim || aim.key !== src.key) aim = { key: src.key, t0: at, stage: 1 };
+  if (!aim || aim.key !== src.key) aim = { key: src.key, pr: state.practice, t0: at, stage: 1 };
   const t = Math.max(at, aim.stage === 3 ? aim.t2 : aim.stage === 2 ? aim.t1 : aim.t0);
   if (aim.stage === 1) {
-    aim.x = r3(bullsWave(t - aim.t0, src.per)); aim.stage = 2; aim.t1 = t;
+    aim.x = r3(bullsWave(t - aim.t0, src.per)); aim.stage = 2; aim.t1 = t; keepStop();
     SND.play('mark'); haptic('tap');
     render();                                                      // (the button reads Throw! now)
     return true;
   }
   if (aim.stage === 2 && src.circ) {                               // Accuracy as third tap: the second stops the up-down line, and the circle begins
-    aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3; aim.t2 = t;
+    aim.y = r3(bullsWave(t - aim.t1, src.perY)); aim.stage = 3; aim.t2 = t; keepStop();
     SND.play('mark'); haptic('tap');
     render();                                                      // (the button reads Throw! now)
     return true;
@@ -300,7 +328,7 @@ function bullsFrame(c, G, now) {
     fly = { x: p[0], y: p[1], w: p[2], dir: unit(tx - HAND[0], ty - HAND[1]) }; flyBy = launch.p; more = true;
     lines = { x: launch.fx, y: launch.fy, setX: true, setY: true, r: launch.r, setR: true }; linesBy = launch.p; al = 1 - clamp01((now - launch.at) / 900);
   } else if (src.mine) {
-    const ln = bullsLines(now) || (() => { aim = { key: src.key, t0: (fx.enter && now - fx.enter.at < 600 ? fx.enter.at : now), stage: 1 }; return bullsLines(now); })();
+    const ln = bullsLines(now) || (() => { aim = { key: src.key, pr: state.practice, t0: (fx.enter && now - fx.enter.at < 600 ? fx.enter.at : now), stage: 1 }; return bullsLines(now); })();
     lines = { x: ln.x, y: ln.y, r: ln.r, setX: aim.stage >= 2, setY: aim.stage >= 3, setR: aim.stage >= THROWN(src.circ) }; linesBy = src.turn; more = true;
     const pop = popAt && now - popAt < POP_MS ? Math.sin(Math.PI * (now - popAt) / POP_MS) * 0.12 : 0;   // back in the hand: a small pop
     const tx = ln.x * BULLS.w, ty = ln.y == null ? 22 : ln.y * BULLS.wall;
