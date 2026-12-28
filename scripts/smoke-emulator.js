@@ -377,9 +377,46 @@ async function dailyCodeFlow(host, guest) {
   if (!fails.length) {
     await host.page.click(`[data-act="daily-open"][data-id="${gid}"]`).catch(() => host.page.click('[data-act="daily-open"]'));
     fails.push(...await chatFlow(host, guest).catch(e => [`chat: threw ${e && e.message}`]));
+    if (!fails.length) fails.push(...await movesFlow(host, guest).catch(e => [`moves: threw ${e && e.message}`]));
   }
   for (const p of [host, guest]) await toMenu(p);
   return fails;
+}
+// Moves in the daily game both phones are in: every attemptMove is one move on the server's record, never none and never
+// two (SMOKE_BAD_LINE: with requests and answers lost too, net/sendmove.js), and the mover's controls come free after it.
+async function movesFlow(host, guest) {
+  let sent = 0;
+  for (let k = 0; k < 24 && sent < 6; k++) {
+    const st = JSON.parse(await host.ev(() => window.room.match.state));
+    if (st.winner) break;
+    const mover = (await host.ev(() => window.state.online.me)) === st.turn ? host : guest;
+    for (const p of [host, guest]) await p.ev(() => { const b = document.querySelector('[data-act="intro-close"], [data-act="explain-close"]'); if (b) b.click(); });
+    const bad = await until(mover, () => window.state.turn === window.state.online.me && !window.state.flash && !window.state.done && !window.state.spot && !window.moveWait && ['board', 'mini'].includes(window.state.screen), 30000, `move ${sent + 1}: the player on the move can play`);
+    if (bad) return [bad];
+    const r = await mover.ev(() => {
+      const s = window.state, me = s.online.me, from = JSON.parse(window.room.match.state).seq;
+      for (const i of s.lock != null ? [s.lock] : [...s.squares.keys()].filter(q => !s.squares[q].owner)) {
+        if (!['ttt', 'c4', 'pig', 'coins', 'war', 'rps', 'snakes', 'candy', 'bump', 'hilo'].includes(s.squares[i].mini.type)) continue;   // (games whose plain moves need no Start and no draft)
+        const m = window.randomLegalMove(s.squares[i].mini, me, window.RNG);
+        if (m == null) continue;
+        s.screen = 'mini'; s.zoom = i; window.attemptMove(m);
+        return { from, type: s.squares[i].mini.type };
+      }
+      return null;
+    });
+    if (!r) { log('  (no plain game left to move in)'); break; }
+    sent++;
+    for (const p of [host, guest]) {
+      await p.ev(v => { window.smokeFrom = v; }, r.from);
+      const late = await until(p, () => JSON.parse(window.room.match.state).seq > window.smokeFrom, 30000, `move ${sent} (${r.type}) on the record at ${p.name}`);
+      if (late) return [late];
+    }
+    await sleep(1500);                                            // (a repeat of it would have landed by now)
+    const now = JSON.parse(await host.ev(() => window.room.match.state)).seq;
+    if (now !== r.from + 1) return [`move ${sent} (${r.type}): the record went from ${r.from} to ${now}, not one move on`];
+  }
+  log(`  ${sent} moves, each saved once`);
+  return sent ? [] : ['no move was made'];
 }
 // Typed chat (December 2026), both phones in the same match: one writes, the other sees the bubble and the count, opens
 // the panel and answers; a refused message comes back with its reason. SMOKE_SHOTS saves t1-t4.
