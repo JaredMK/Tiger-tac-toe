@@ -252,9 +252,10 @@
         {
           "id": "your-outfit-challenges",
           "title": "Outfit challenges",
-          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on.",
+          "steps": "Open Your look and tap a few locked pieces. Judge whether the challenges are the right difficulty. Take off something you were already wearing and put it back on. If you finish a challenge, see whether you like the card that pops up after the match.",
           "covers": [
-            "outfit-challenges-all"
+            "outfit-challenges-all",
+            "outfit-unlocked-card"
           ]
         },
         {
@@ -382,7 +383,8 @@
             "chase-around-rebalance",
             "chase-around-one-deck",
             "chase-around-card-labels",
-            "chase-around-sides-bounce"
+            "chase-around-sides-bounce",
+            "chase-around-smoother-run"
           ]
         },
         {
@@ -1476,6 +1478,17 @@
           "who": "you"
         },
         {
+          "id": "walkthroughs-audit-dec28",
+          "title": "How-to-play films checked against today's game",
+          "steps": "Open the Learn to play card of Cup Pong, Gem Swap, Glass Bridge, Maze Runner, Claw Machine, Shell Game, Croc Bite, Leftover Pizza, Shape Split and Word Tiles. Each film should look like the game as it plays now (for example Cup Pong's dots fill as cups are sunk, Word Tiles counts to 50, Croc Bite's scoring key starts with Exact = 10).",
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 157 films were filmed again from today's game at production's settings and compared with the old ones as picture sheets. 20 were out of date and replaced; the rest matched. Not watched on a real iPhone."
+          }
+        },
+        {
           "id": "how-to-play-close-x",
           "title": "An X to close the How to play card",
           "steps": "Open any \"?\" card. A small X at its top right closes it. A tap outside the film still closes it too, and \"Tap anywhere to close\" is still at the foot.",
@@ -1627,6 +1640,17 @@
             "status": "partial",
             "on": "2026-12-25",
             "how": "View test, a no-scroll check at 360x640 and 390x844 in Chromium, and stills from the re-filmed walkthrough. Not judged by a person on a phone."
+          }
+        },
+        {
+          "id": "chase-around-smoother-run",
+          "title": "Chase Around: the run and the deal are smoother",
+          "steps": "Play a square of Chase Around. The two cards deal quickly after Draw. When you play a card your runner glides around the track in one smooth run that speeds up and slows down, with small steps, not a stop and start hop per space. Check it feels smooth on the iPhone.",
+          "who": "you",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-28",
+            "how": "Unit and view tests and the re-filmed walkthrough. Timing only, rules unchanged. Not judged by a person on a phone."
           }
         },
         {
@@ -4584,6 +4608,16 @@
             "Tap a locked piece: it says the challenge and how far along you are, and doesn't go on.",
             "Take off a piece you were wearing when this arrived, then put it back on: it still goes on.",
             "Admin page, Premium, Outfit challenges: all 49 challenges in one list."
+          ],
+          "who": "you"
+        },
+        {
+          "id": "outfit-unlocked-card",
+          "title": "\"New outfit unlocked!\" after the match that finishes a challenge",
+          "steps": [
+            "Finish a challenge (Premium account): a few seconds after the match, a card on the result screen shows your X and O wearing the new piece and the challenge you did.",
+            "Wear it puts it on for your matches. Not now closes the card and the piece stays unlocked on Your look.",
+            "Two challenges finished in one match show on one card. The card shows once, and never for pieces you earned before this arrived."
           ],
           "who": "you"
         }

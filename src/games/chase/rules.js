@@ -20,7 +20,7 @@ export { CHASE_CARDS };
 // first card leaves the deck at once, the second `deal` later, each `fly` long. A play: the card lifts (`go`), its
 // runner hops a space every `hop` (a card worth 0: a stumble, `stay`), then the end: a catch (`catch`) or the trap's
 // drop (`trap`); the result is held.
-export const CHT = { deal: 160, fly: 300, go: 420, hop: 210, stay: 460, catch: 700, trap: 900, hold: 420, drawHold: 60 };
+export const CHT = { deal: 80, fly: 240, go: 300, hop: 150, stay: 380, catch: 620, trap: 820, hold: 380, drawHold: 40 };   // (28 December 2026, Jared: smoother: a quicker deal, the run one eased glide)
 const int = (v, lo, hi, d) => { const x = Math.round(Number(v)); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
 export function cfgOf(t) {
   const n = 2 * int(Number(t.spaces) / 2, 4, 15, 7);

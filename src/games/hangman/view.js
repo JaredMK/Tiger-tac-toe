@@ -34,7 +34,7 @@ export const HANG_PARTS = PARTS.length;
 const ORDER = PARTS.map((p, i) => i).sort((a, b) => PARTS[a].z - PARTS[b].z || a - b);
 const FIELD = S('gr', 'M5 125c12-3 22-3 34-1s27 3 41 0 22-2 35 0') + S('gs', 'M12 124l-3-7M16 124v-9M20 124l3-7M97 123l-3-7M101 123l1-9M106 123l3-7');
 // n: the wrong letters so far; fresh: the last of them was just played (its part draws itself, timed from the move).
-export const scarecrow = (n, fresh, ghost) => `<svg class="hsc" viewBox="0 0 120 130" role="img" aria-label="${n} wrong letter${n === 1 ? '' : 's'}">${FIELD}${ghost ? `<g class="hgh" aria-hidden="true">${ORDER.filter(i => i >= n).map(i => `<g class="hp">${PARTS[i].g}</g>`).join('')}</g>` : ''}${ORDER.filter(i => i < n).map(i =>
+export const scarecrow = (n, fresh, ghost) => `<svg class="hsc" viewBox="0 0 120 130" role="img" aria-label="${n} wrong letter${n === 1 ? '' : 's'}">${FIELD}${ghost ? `<g class="hgh" aria-hidden="true">${ORDER.filter(i => i >= n).map(i => `<g class="hgp">${PARTS[i].g}</g>`).join('')}</g>` : ''}${ORDER.filter(i => i < n).map(i =>
   `<g class="hp${fresh && i === n - 1 ? (PARTS[i].fly ? ' fly' : ' new') : ''}">${PARTS[i].g}</g>`).join('')}</svg>`;
 const patOf = (mini, p) => { const part = hangPart(mini, p); return part && Array.isArray(part.pattern) ? part.pattern : blankPart(mini).pattern; };
 // The miniature: the word's blanks with the letters found so far, and under it the scarecrow as far as it is drawn
