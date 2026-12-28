@@ -1,0 +1,179 @@
+{
+"box": [
+60,
+345,
+960,
+1210
+],
+"scenes": [
+{
+"o": "THE\nREVIEWS\nARE IN!",
+"d": 1.6
+},
+{
+"q": [
+"The game has been a highlight of my postpartum experience lol!",
+"A FRIEND"
+],
+"s": 88,
+"d": 2.6,
+"glow": 1
+},
+{
+"v": [
+"f_bowl",
+430,
+1680
+],
+"d": 1.25,
+"pan": 1
+},
+{
+"v": [
+"f_bowl",
+4720,
+6350
+],
+"d": 1.6
+},
+{
+"q": [
+"…it is great for someone with ADHD.",
+"ALSO A FRIEND"
+],
+"s": 100,
+"d": 1.9,
+"note": -4
+},
+{
+"v": [
+"bullseye",
+4900,
+5200
+],
+"d": 0.3,
+"hit": 1
+},
+{
+"v": [
+"f_claw",
+3330,
+3630
+],
+"d": 0.3,
+"hit": 1
+},
+{
+"v": [
+"golf",
+3180,
+3480
+],
+"d": 0.3,
+"hit": 1
+},
+{
+"v": [
+"plinko",
+3520,
+3820
+],
+"d": 0.3,
+"hit": 1
+},
+{
+"v": [
+"snake_big",
+4420,
+4720,
+[
+64,
+195
+]
+],
+"d": 0.3,
+"hit": 1
+},
+{
+"q": [
+"I like that the games change",
+"YES, A FRIEND"
+],
+"s": 118,
+"d": 1.6,
+"note": 0
+},
+{
+"v": [
+"f_claw",
+2880,
+4080
+],
+"d": 1.1
+},
+{
+"q": [
+"You have to show me how to play your new game",
+"A FRIEND WITH QUESTIONS"
+],
+"s": 100,
+"d": 2.2,
+"note": -4
+},
+{
+"v": [
+"hook",
+3470,
+5370
+],
+"d": 1.7
+},
+{
+"p": "THESE REVIEWS ARE FROM FRIENDS WHO HAVE THE DEVELOPER'S PHONE NUMBER.",
+"d": 2.6
+},
+{
+"p": "ONE MORE REVIEW.",
+"s": 140,
+"d": 1.3
+},
+{
+"q": [
+"This game reminds me of a watering hole in late fall - refreshing and satisfying. Hats off to the creator.",
+"★★★★★"
+],
+"top": "APP STORE\nREVIEW",
+"review": 1,
+"s": 78,
+"d": 3.7
+},
+{
+"o": "“A\nTRIUMPH.”",
+"s": 250,
+"burst": 1,
+"d": 1.4
+},
+{
+"p": "5.0 STARS.\n<i>ON THE\nAPP STORE.</i>",
+"s": 180,
+"glow": 1,
+"d": 0.6
+},
+{
+"p": "5.0 STARS.\nON THE\n<i>APP STORE.</i>",
+"s": 180,
+"glow": 1,
+"d": 0.6
+},
+{
+"p": "5.0 STARS.\nON THE\nAPP STORE.",
+"s": 180,
+"glow": 1,
+"d": 0.9
+},
+{
+"end": 1,
+"d": 2.9
+}
+]
+}

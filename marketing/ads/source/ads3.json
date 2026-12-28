@@ -1,0 +1,238 @@
+{
+ "card": [
+  60,
+  520,
+  960,
+  1190
+ ],
+ "ads": {
+  "rivalry": {
+   "caps": [
+    [
+     "THIS SQUARE\nDECIDES IT ALL",
+     118
+    ],
+    [
+     "THINK YOU'RE GOOD\nAT TIC TAC TOE?",
+     108
+    ],
+    [
+     "THINK AGAIN.",
+     170
+    ],
+    [
+     "EVERY SQUARE\nIS A MINI-GAME",
+     118
+    ],
+    [
+     "WIN THE GAME,\nTAKE THE SQUARE",
+     112
+    ],
+    [
+     "ONE BALL LEFT.\nDON'T MISS.",
+     118
+    ],
+    [
+     "THREE IN A ROW!",
+     138
+    ],
+    [
+     "THINK YOU'D WIN?",
+     130
+    ]
+   ],
+   "end": [
+    "PLAY FREE",
+    130,
+    975,
+    805
+   ],
+   "segs": [
+    [
+     "hook",
+     750,
+     5500,
+     9,
+     0
+    ],
+    [
+     "bullseye",
+     "throw-800",
+     "throw+750",
+     3,
+     1
+    ],
+    [
+     "bullseye",
+     "out-50",
+     "out+985",
+     2,
+     1
+    ],
+    [
+     "snake_big",
+     "end-1800",
+     "end+270",
+     4,
+     2,
+     {
+      "own": [
+       64,
+       184
+      ]
+     }
+    ],
+    [
+     "golf",
+     "shoot-640",
+     "shoot+910",
+     3,
+     3
+    ],
+    [
+     "golf",
+     "out-40",
+     "out+995",
+     2,
+     3
+    ],
+    [
+     "plinko",
+     "drop-85",
+     "drop+1465",
+     3,
+     4
+    ],
+    [
+     "plinko",
+     "out-45",
+     "out+990",
+     2,
+     4
+    ],
+    [
+     "win",
+     "tap-190",
+     "shoot+1215",
+     7.5,
+     5
+    ],
+    [
+     "win",
+     "out-40",
+     "result-5",
+     3,
+     6
+    ],
+    [
+     "win",
+     "result+300",
+     "result+3150",
+     6,
+     7,
+     {
+      "crop": "W",
+      "pre": 350
+     }
+    ]
+   ],
+   "music": {
+    "file": "music/I_Got_a_Stick_Arr_Bryan_Teoh.mp3",
+    "bpm": 121,
+    "first": 0.374,
+    "from": 1
+   },
+   "ver": "v5",
+   "beats": 53
+  },
+  "friends": {
+   "caps": [
+    [
+     "SEND THIS TO THE FRIEND WHO\nALWAYS THINKS THEY'D WIN",
+     78
+    ],
+    [
+     "TIC TAC TOE, BUT EVERY\nSQUARE IS A MINI-GAME",
+     96
+    ],
+    [
+     "GET THREE IN A ROW",
+     114
+    ],
+    [
+     "THEN NEVER LET\nTHEM FORGET IT",
+     118
+    ]
+   ],
+   "end": [
+    "CHALLENGE A\nFRIEND FREE",
+    112,
+    1055,
+    790
+   ],
+   "segs": [
+    [
+     "f_bowl",
+     "b2-730",
+     "b2+2370",
+     6,
+     0
+    ],
+    [
+     "f_claw",
+     "drop-120",
+     "drop+2470",
+     5,
+     0
+    ],
+    [
+     "f_pool",
+     "shoot-330",
+     "shoot+1320",
+     3,
+     1
+    ],
+    [
+     "f_pool",
+     "out-40",
+     "out+1000",
+     2,
+     1
+    ],
+    [
+     "f_win",
+     "drop-90",
+     "drop+1630",
+     3.5,
+     2
+    ],
+    [
+     "f_win",
+     "out-35",
+     "result-5",
+     3,
+     2
+    ],
+    [
+     "f_win",
+     "result+300",
+     "result+3150",
+     6,
+     3,
+     {
+      "crop": "W",
+      "pre": 350
+     }
+    ]
+   ],
+   "music": {
+    "file": "music/I_Got_a_Stick_Arr_Bryan_Teoh.mp3",
+    "bpm": 121,
+    "first": 0.374,
+    "from": 17
+   },
+   "ver": "v5",
+   "beats": 37
+  }
+ }
+}

@@ -1,0 +1,7 @@
+art/
+rv_*.png
+*.wav
+*.log
+__pycache__/
+/tic-tac-chaos-ad-*.mp4
+shots/_*/
