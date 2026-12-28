@@ -4478,6 +4478,24 @@
           }
         },
         {
+          "id": "unreleased-games-design-pass",
+          "title": "Unreleased games: 13 bare or gray screens restyled",
+          "steps": [
+            "Mystery Face: the faces stand on a blue table, a ruled-out face is a dark blue card, the buttons are bold with a green confirm button.",
+            "Blocks: the starting blocks are blue on pale cells, not gray-brown on white.",
+            "Snapshot sits in a wooden tray; Odd One Out's tiles are blue striped card backs before Reveal.",
+            "Trail Race is on a lawn with each far row in its player's color; Roads is a green map; Top Cup a teal table; Water Works a lawn.",
+            "Target Practice has a pale teal wall, Shell Game a wooden table, Page Turner a wall and a desk behind the book.",
+            "Number Shuffle's empty places and Ship, Captain & Crew's cards are pale blue, not gray dashes."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "All 158 games screenshotted in a browser at 375x667 to pick the weak ones; each of the 13 restyled games screenshotted again after the change. Look only, no rules changed. Not checked on a real iPhone."
+          }
+        },
+        {
           "id": "palette-duel-new-game",
           "title": "Palette Duel: one color, both players guess (Admin only)",
           "steps": [

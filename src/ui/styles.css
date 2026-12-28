@@ -9176,3 +9176,40 @@ button.tpkh { cursor: pointer; touch-action: manipulation; } button.tpkh:active 
 .tblw .tpic { width: 46cqw; } .tart.tblw .tpip i.nb { min-width: 0; }                                                               /* Balloon Launch: a bigger pump and balloon */
 .tpok .tpokc.none { fill: var(--sea); stroke-dasharray: none; opacity: 1; }                                                          /* Poker Hands: no hand scored yet is five card backs, not empty outlines */
 .tshkw2.col .tpic { width: 46cqw; }                                                                                                 /* Shark Snack: 60 sat over its title in the middle column at 360 and 375 px, as Hippo Gobble's did */
+
+/* [design pass, 28 December 2026] Jared: "many seem generic or grey". Look only, the unreleased games that read bare or
+   gray: each takes a table, tray or card back from the shared tokens (flat, ink-framed, a hard shadow), never a
+   player's red or yellow. No rule, move, timing or layout size changes. */
+/* Mystery Face: the faces stand on a blue table, a face ruled out is a card back, the buttons are the game's own. */
+.g-fc.fcq .fcqboard { padding: 5px; border: 3px solid var(--ink); border-radius: 12px; background: var(--felt-blue); box-shadow: 0 3px 0 var(--ink); }
+.g-fc.fcq .fcqcard { border-radius: 8px; }
+.g-fc.fcq .fcqcard.down { background: color-mix(in srgb, var(--felt-blue) 72%, var(--ink)); border-color: color-mix(in srgb, var(--felt-blue) 40%, var(--ink)); }
+.g-fc.fcq .fcqcard.down .fcqname { color: color-mix(in srgb, var(--felt-blue) 35%, #fff); }
+.g-fc.fcq .fcqcard.folding { animation: fcqwait .15s var(--at, 0ms) both, fcqedge .15s var(--at, 0ms) both; } @keyframes fcqedge { from { border-color: var(--ink); } }
+.g-fc.fcq .fcqcard.found { background: color-mix(in srgb, var(--green) 34%, #fff); }
+.g-fc.fcq .fcqcontrols button { border-width: 2.5px; border-radius: 10px; background: #fff; box-shadow: 0 3px 0 var(--ink); font: 400 16px/1.05 var(--font-display); letter-spacing: .02em; padding-top: 6px; }
+.g-fc.fcq .fcqcontrols button:not(:disabled):active { translate: 0 2px; box-shadow: 0 1px 0 var(--ink); }
+.g-fc.fcq .fcqcontrols button.on { background: var(--ink); color: var(--o); }
+.g-fc.fcq .fcqcontrols .fcqback { background: var(--glass); }
+.g-fc.fcq .fcqcontrols .fcqvalue { padding: 2px; background: #fff; } .g-fc.fcq .fcqcontrols .fcqvalue.on { background: var(--glass); color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), 0 3px 0 var(--ink); }
+.g-fc.fcq .fcqcontrols .fcqsend { background: var(--green); color: #fff; font-size: 20px; } .g-fc.fcq .fcqcontrols .fcqsend:disabled { background: var(--panel-2); color: var(--muted); opacity: 1; box-shadow: 0 3px 0 var(--muted); border-color: var(--muted); }
+.g-fc.fcq .fcqcontrols { padding-bottom: 3px; }
+/* Blocks: the deal's own blocks are blue (they were a gray brown), the empty cells a pale glass. */
+.g-bx { --bxn: color-mix(in srgb, var(--felt-blue) 82%, #fff); } .g-bx .bxbox { --bxe: color-mix(in srgb, var(--glass) 55%, #fff); }
+/* Snapshot: the tiles lie in a wooden tray. */
+.sngrid { box-shadow: 0 0 0 5px var(--wood), 0 0 0 8px var(--ink), 0 3px 0 8px var(--ink); background: var(--wood); }
+/* Odd One Out: the tiles are face down as card backs until Reveal. */
+.otile .ocv { background: repeating-linear-gradient(45deg, var(--sea) 0 9px, var(--sea-2) 9px 18px); box-shadow: inset 0 0 0 3px var(--paper); }
+/* Trail Race: a lawn, each far row plainly its player's. */
+.tlbg { fill: color-mix(in srgb, var(--green) 24%, #fff); } .tlgrid { stroke: rgba(22, 18, 16, .2); }
+.tlfar.X { fill: color-mix(in srgb, var(--x) 34%, #fff); } .tlfar.O { fill: color-mix(in srgb, var(--o) 50%, #fff); }
+/* Roads: a green map. */
+.rmap { background: color-mix(in srgb, var(--green) 20%, var(--paper)); } .rseg.open { stroke: color-mix(in srgb, var(--green) 45%, var(--ink)); opacity: .55; } .rseg.B { stroke: color-mix(in srgb, var(--green) 30%, var(--stone)); }
+/* Top Cup: a teal table. */
+.tcugrid { background: var(--felt-teal); }
+/* Water Works: the pipes are laid in a lawn. */
+.wwpgrid { background: color-mix(in srgb, var(--green) 30%, var(--paper)); }
+/* Number Shuffle: the empty places are pale blue, as the mystery number's marker. */
+.nsslot { background: var(--glass); border-color: var(--sea); }
+/* Ship, Captain & Crew: a place still to fill is a pale blue card (it was a gray dashed outline). */
+.sccslot:not(.next) { background: var(--glass); border-color: color-mix(in srgb, var(--sea) 70%, var(--ink)); } .sccslot:not(.next) > svg { stroke: color-mix(in srgb, var(--sea) 60%, var(--ink)); } .sccslot:not(.next) .sccnm { color: color-mix(in srgb, var(--sea) 45%, var(--ink)); }
