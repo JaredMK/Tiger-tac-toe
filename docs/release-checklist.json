@@ -4943,6 +4943,20 @@
             "Too hard, or still too easy? Say so. Turning it off is one number on the admin page: Computer, Computer difficulty, Trained judgment, Hard, 0."
           ],
           "who": "you"
+        },
+        {
+          "id": "new-release-tag-while-open",
+          "title": "A new game gets its New release tag right away",
+          "steps": [
+            "Open the app, then open the Game lineup straight away, on a day a new game was released.",
+            "The new game has the green New release tag as soon as its card appears. You no longer have to close the lineup and open it again."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "Made it happen on the live site in a phone-sized browser (Paint Mix had no tag, Gem Swap did), then the same steps on the fixed game: both have it. A test covers it."
+          }
         }
       ]
     }

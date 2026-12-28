@@ -256,5 +256,15 @@ test('New release: a week or until seen, whichever is longer; Leaving soon wins;
   LU.setLineupOpen(true); LU.renderLineup('menu'); LU.setLineupOpen(false);
   LU.setLineupOpen(true); page = LU.renderLineup('menu'); LU.setLineupOpen(false);
   assert.ok(page.includes('lunewr'), 'released again, within a week: shown even once seen');
+  // the lists arriving with the lineup already open, in either order: the game that joins it has its tape at once, and is seen
+  for (const late of [[() => R.setReleases({ war: true, ttt: true }), () => R.setReleaseAt({ war: Date.now() - 10 * H, ttt: Date.now() - H })],
+    [() => R.setReleaseAt({ war: Date.now() - 10 * H, ttt: Date.now() - 2 * H }), () => R.setReleases({ war: true, ttt: true })]]) {
+    R.setReleases({ war: true }); R.setReleaseAt({ war: Date.now() - 10 * H });
+    LU.setLineupOpen(true); LU.renderLineup('menu');
+    for (const f of late) { f(); page = LU.renderLineup('menu'); }
+    assert.equal((page.match(/lunewr/g) || []).length, 2, 'both games taped without opening it again');
+    LU.setLineupOpen(false);
+    assert.doesNotMatch(renderMenu(), /class="lunew"/, 'and seen');
+  }
   R.setReleases({}); R.setReleaseAt({});
 });

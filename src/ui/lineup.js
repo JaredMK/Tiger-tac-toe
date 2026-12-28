@@ -61,10 +61,16 @@ let freshNow = new Set();
 export const freshCards = () => freshNow;
 export function markSeen(L = lineupNow()) {
   lu.seen = Object.fromEntries(keysOf(L).map(k => [k, 1]));
-  freshNow = new Set(L.now.filter(isFresh));
+  for (const t of L.now) if (isFresh(t)) freshNow.add(t);
   lu.nw = Object.fromEntries(Object.keys(lu.nw).filter(t => lu.nw[t] === releaseAt[t]).map(t => [t, lu.nw[t]]));   // (games no longer new dropped)
-  for (const t of freshNow) lu.nw[t] = releaseAt[t];
+  for (const t of freshNow) if (releaseAt[t]) lu.nw[t] = releaseAt[t];
   save();
+}
+// The switches or the release moments can arrive with the lineup already open (the app just started, last visit's lists on
+// the page): a game that joins it then gets its tape too, and counts as seen (December 2026, Jared: Paint Mix, just
+// released, had none beside Gem Swap's until the lineup was opened again).
+function catchUp(L) {
+  if (keysOf(L).some(k => !lu.seen || !lu.seen[k]) || L.now.some(t => !freshNow.has(t) && isFresh(t))) markSeen(L);
 }
 
 // ----- the art: a game's own board miniature, dealt fresh (a move or two in, so it looks played), once a visit -----
@@ -232,7 +238,7 @@ export function fitLineupBacks(root) {
 // ----- the full-screen lineup -----
 export let lineupOpen = false;
 let openAt = 0;
-export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); markSeen(); fitWatch(); } else freshNow = new Set(); }
+export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); freshNow = new Set(); markSeen(); fitWatch(); } else freshNow = new Set(); }
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lunowc lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lusm">${preview(t)}${sticker(t)}</div><b>${name(t)}</b></span>`, backOf(t, true))}${cardPlaytest(t, 'lineup-try')}</li>`;
 const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}</li>`;
@@ -245,6 +251,7 @@ export function renderLineup(screen) {
   if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
   const L = lineupNow();
+  catchUp(L);
   return `<div class="lupage cc loud" role="dialog" aria-modal="true" aria-label="Game lineup"${fxAttr(Math.round(openAt))} style="--lufm:${Math.round(dur(LU_FLIP_MS, 'ui'))}ms"><div class="luback" aria-hidden="true">${rays()}</div>
     <div class="luhead"><h1 class="lutitle ccpunch"><span>Game</span> <span>lineup</span></h1><button class="pn y gdone" data-act="lineup"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="lineup">
