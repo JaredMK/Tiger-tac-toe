@@ -147,9 +147,11 @@ export const SCRIPTS = {
         const was = m.last; await h.tap(cell(a), 600); await h.wait(260); h.luck('X', { a, b }, ok); await h.tap(cell(b), 260);
         await h.until(() => h.mini().last !== was, 3000);   // (the move is made as the two gems finish changing places)
       };
-      h.cue(); await h.wait(900); await swap(1, m => m.last.n === 3); h.cue(); await h.mine(); await h.wait(200);
-      await swap(1, m => m.last.n >= 6 && m.last.n <= 8 && m.last.steps.length === 2); await h.mine(); h.cut();
-      h.set(m => { m.pts = { X: 24, O: 21 }; m.last = null; }); await h.wait(700); h.roll(); h.cue();
+      // (one whole turn of three swaps, to the other player's turn; then a last one that wins)
+      h.cue(); await h.wait(900); await swap(1, m => m.last.n === 3); await h.mine(); await h.wait(300);
+      h.cue(); await swap(1, m => m.last.n >= 6 && m.last.n <= 8 && m.last.steps.length === 2); await h.mine(); await h.wait(300);
+      h.cue(); await swap(1, m => m.last.n === 3); await h.wait(1500); h.cut(); await h.mine();
+      h.set(m => { const near = m.tune.target - 6; m.pts = { X: near, O: near - 9 }; m.last = null; m.go = 'X'; m.left = 1; }); await h.wait(700); h.roll(); h.cue();
       await swap(1, (m, r, st) => wins(m, r, st) && m.last.steps.length <= 2); await h.won();
     },
   },

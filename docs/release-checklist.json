@@ -5177,6 +5177,20 @@
             "on": "2026-12-29",
             "how": "Automatic tests, and played in a browser at a phone's size. Not tried on a real phone."
           }
+        },
+        {
+          "id": "gem-swap-three-swaps-film",
+          "title": "Gem Swap: the instructions say 3 swaps per turn",
+          "steps": [
+            "With Swaps per turn at 3 (it is on staging), open Gem Swap's Learn to play: the film makes three swaps and step 3 says \"You get 3 swaps per turn.\"",
+            "With Swaps per turn at any other number there is no film: the written rules give that number (nothing at 1)."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "The card looked at in a browser at a phone's size with the setting at 3, 2 and 1, and an automatic test. Not tried on a real phone."
+          }
         }
       ]
     }

@@ -297,3 +297,8 @@ test('gems: Swaps per turn with Equal turns: the leader plays the turn out, the 
     [m, go] = at(19, 0, 3); m.turns = { X: 0, O: 1 }; r = go('X'); assert.deepEqual([r.outcome, r.note], ['win', 'won'], 'the second to move wins at once');
   });
 });
+
+test('gems: the "?" card says how many swaps a turn has: the film (a turn of 3) only at 3, else the words with the square\'s own number', () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map(moves => M.clipIf({ moves })), [false, false, true, false, false]);
+  assert.deepEqual([1, 2, 3].map(moves => M.explainVars({ moves }).movesText), ['', ' You get 2 swaps per turn.', ' You get 3 swaps per turn.']);
+});
