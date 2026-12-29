@@ -69,6 +69,28 @@ test('the card: total games, win rate, games together, Add friend, Full profile 
   state.screen = 'board';
 });
 
+test("a line about one player never shows on another's card or profile, nor is left over when a card opens", async () => {
+  const C = await import('../../src/net/connect.js'), V = await import('../../src/ui/screens/social.js'), was = C.call, fb0 = C.fb;
+  C.setFb({ auth: {} }); C.setCall(async () => ({ ok: true }));
+  S.setSocial({ friends: { u9: { name: 'Sam' } }, reqs: { r1: { name: 'Lee', at: 1 } }, out: {}, blocks: {}, chIn: {}, chOut: {} });
+  const user = { username: 'Sam', wins: 1, losses: 0, draws: 0 }, open = () => { Q.openQuick('O'); Object.assign(Q.quick, { loading: false, user }); };
+  try {
+    online(); open();
+    await S.friendAdd('n1', 'Nia');
+    assert.equal(S.note, 'Friend request sent to Nia.');
+    assert.doesNotMatch(Q.renderQuick(), /Nia/, "Sam's card");
+    assert.doesNotMatch(V.profileActions('u9', 'Sam'), /Nia/, "Sam's profile");
+    assert.doesNotMatch(V.friendRequests(), /Nia/, 'the requests to answer');
+    P.setHist({ entry: { id: 'h1', mode: 'friend', side: 'X', result: 'win', opponent: { uid: 'u9', name: 'Sam' }, final: '{}' } });
+    assert.doesNotMatch(P.histActions(), /Nia/, 'a past game against Sam'); P.setHist(null);
+    assert.match(V.profileActions('n1', 'Nia'), /Friend request sent to Nia\./, "Nia's own profile says it");
+    await S.friendAdd('u9', 'Sam');
+    assert.match(Q.renderQuick(), /Friend request sent to Sam\./, 'said on the card it was sent from');
+    open();
+    assert.doesNotMatch(Q.renderQuick(), /request sent to/, 'opened again: nothing left over');
+  } finally { Q.quickGone(); C.setCall(was); C.setFb(fb0); S.setSocial({ friends: {}, reqs: {}, out: {}, blocks: {}, chIn: {}, chOut: {} }); }
+});
+
 test('a past game in Game History: their name opens their profile, one Rematch under the board; none against the computer or a bot', () => {
   const entry = (o, mode = 'friend') => ({ id: 'h1', mode, side: 'X', result: 'win', opponent: o, final: '{}' });
   P.setHist({ entry: entry({ uid: 'u9', name: 'Sam' }) });

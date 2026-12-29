@@ -7,7 +7,7 @@ import { acct, connectQuiet, loggedIn } from '../../net/accounts.js';
 import { proTag } from '../../net/pro.js';
 import { fb } from '../../net/connect.js';
 import { room } from '../../net/room.js';
-import { askedMe, isBlocked, isFriend, note, requested } from '../../net/social.js';
+import { askedMe, isBlocked, isFriend, noteOn, requested, setNote } from '../../net/social.js';
 import { esc, state } from '../app.js';
 import { toon } from '../art.js';
 import { viewRec, winPct } from '../pstats.js';
@@ -29,6 +29,7 @@ export function quickOpp(p) {
 export function openQuick(p) {
   const o = quickOpp(p);
   if (!o) return;
+  setNote('');                                                 // (nothing left from an earlier screen)
   const kept = seen.get(o.uid);
   quick = Object.assign(o, { user: kept ? kept.user : null, h2h: kept ? kept.h2h : null, error: null, loading: !kept });
   rerender();
@@ -93,6 +94,6 @@ export function renderQuick() {
   if (u && loggedIn() && acct.user && acct.user.uid !== q.uid) btns.push(`<button class="qprep" data-act="so-report" data-uid="${esc(q.uid)}" data-name="${esc(q.name)}" data-where="game">Report player</button>`);
   return `<div class="flash pause qpcard" role="dialog" aria-label="${esc(q.name)}'s profile"><div class="card">
     <div class="qphead"><span class="qptoon ${q.side}">${toon(q.side)}</span><h2>${esc(q.name)}${proTag(q.uid)}</h2></div>
-    ${body}${note && u ? `<p class="qpnote" role="status">${esc(note)}</p>` : ''}
+    ${body}${u && noteOn(q.uid) ? `<p class="qpnote" role="status">${esc(noteOn(q.uid))}</p>` : ''}
     <div class="row col">${btns.join('')}</div></div></div>`;
 }

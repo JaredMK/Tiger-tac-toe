@@ -6,7 +6,7 @@
 // renderProfFriends). Someone else's profile is one page, as ever.
 import { hashSvg } from '../hash.js';
 import { friendRequests, profileActions, profileSafety, chBtn } from './social.js';
-import { blockedList, dailyPending, friendList, isBlocked, isFriend, note, requests } from '../../net/social.js';
+import { blockedList, dailyPending, friendList, isBlocked, isFriend, noteOn, requests, setNote } from '../../net/social.js';
 import { CPU_NAME } from '../../core/match.js';
 import { panel } from '../comic.js';
 import { statsSections } from './statspage.js';
@@ -45,6 +45,7 @@ export async function openProfile(uid, back, name, sub) {
   if (!uid && early) uid = early.uid;
   if (!uid) { if (!(await needAccount('profile'))) return; uid = acct.user.uid; }
   if (prof && prof.uid === uid && prof.user && SUB_SCREENS.includes(state.screen)) { state.screen = 'profile'; render(); return; }   // back from its game history, stats or friends
+  setNote('');                                                   // (a line left from another player's page or card)
   const from = state.screen === 'profile' || state.screen === 'proffriends' || (state.screen === 'hreview' && hist) ? state.screen : null;   // (a past game's final board too: Back returns to it)
   const prev = from && prof && prof.uid !== uid && prof.user ? prof : null;   // a friend's or a Top opponent's, from a profile or its Friends page: Back returns there
   const own = !!(acct.user ? uid === acct.user.uid : early && uid === early.uid);
@@ -111,7 +112,7 @@ export function histActions() {
   if (!o || isBlocked(o.uid)) return '';
   const btn = dailyPending(o.uid) ? '<button class="btn hab sosent" disabled>Rematch sent</button>'
     : `<button class="btn go hab" data-act="hist-rematch" data-uid="${esc(o.uid)}" data-name="${esc(o.name)}" aria-label="Rematch: challenge ${esc(o.name)} to a new daily game">Rematch ${esc(o.name)}</button>`;
-  return `<div class="hacts">${btn}</div>${note ? `<p class="hanote" role="status">${esc(note)}</p>` : ''}`;
+  return `<div class="hacts">${btn}</div>${noteOn(o.uid) ? `<p class="hanote" role="status">${esc(noteOn(o.uid))}</p>` : ''}`;
 }
 export let reviewCtx = REVIEW_LIVE;
 export function renderHistory() {

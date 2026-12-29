@@ -46,6 +46,11 @@ export function acceptShuffle() {
   return null;
 }
 export let note = '';              // a line on the Play a Friend screen (a request sent, a refusal)
+// Whose the line is: a player's own page or card shows it only when it is about them (`noteOn`), never one left from
+// someone else (December 2026: "Friend request sent to …" on another player's card).
+let noteWho = { uid: null, text: '' };
+const noteAbout = (uid, text) => { note = text; noteWho = { uid: uid || null, text }; };
+export const noteOn = uid => (note && uid && noteWho.uid === uid && noteWho.text === note ? note : '');
 export let reportFor = null;       // the report dialog: { uid, name, where, ch, why, note, block, state: 'edit'|'busy'|'done'|'error' }
 let offs = [];
 
@@ -172,13 +177,14 @@ async function runSearch(key) {
 
 // One call and what it says on the screen.
 async function act(name, data, ok) {
+  const say = text => noteAbout(data.uid, text);
   try {
-    if (!(await connectQuiet())) { note = 'No connection. Try again.'; render(); return null; }
+    if (!(await connectQuiet())) { say('No connection. Try again.'); render(); return null; }
     const r = await call(name, data);
-    if (r && r.ok) { if (ok) note = ok(r); }
-    else note = WHY[r && r.reason] ? WHY[r.reason](r.name || '') : 'That didn\'t work. Try again.';
+    if (r && r.ok) { if (ok) say(ok(r)); }
+    else say(WHY[r && r.reason] ? WHY[r.reason](r.name || '') : 'That didn\'t work. Try again.');
     render(); return r;
-  } catch (e) { note = (e && e.details && e.details.username) ? 'Pick a username first.' : 'That didn\'t work. Try again.'; render(); return null; }
+  } catch (e) { say((e && e.details && e.details.username) ? 'Pick a username first.' : 'That didn\'t work. Try again.'); render(); return null; }
 }
 // Shown at once (December 2026): what a tap changes is put on this phone's lists before the server answers (the request
 // marked Requested, the friend added or gone, the player blocked, a challenge declined), the call running behind it; the
@@ -234,7 +240,7 @@ export async function dailyRematch(uid, name, pick) {
   leaveDaily();
   const here = () => state.screen === 'games' && !state.online;
   const failed = msg => {
-    delete pend[key]; note = msg;
+    delete pend[key]; noteAbout(uid, msg);
     if (msg && !here()) { setMenuNote(msg); showNotice(msg, 3000); }   // (they have moved on: said where they are)
     render();
   };
@@ -263,7 +269,7 @@ export async function challenge(uid, name, kind, pick) {   // pick: the mini-gam
   note = '';
   if (!pick && !pickOk()) { note = 'Pick at least 9 mini-games.'; render(); return; }
   if (kind === 'daily') {                                      // a daily game (December 2026): sent, and on its way; no waiting screen (three days to answer)
-    if (dailyPending(uid)) { note = `A daily challenge to ${name} is already waiting.`; render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
+    if (dailyPending(uid)) { noteAbout(uid, `A daily challenge to ${name} is already waiting.`); render(); return; }   // (one at a time to a player, until it is answered or runs out; the server holds to it too)
     // (marked Sent at once, no note: Active Games lists it under Their turn; a refusal takes it back with its reason)
     await soon([[`chOut/~${uid}`, { to: uid, name, kind: 'daily', status: 'pending', exp: now() + 72 * 3600000 }]], 'challengeSend', { uid, kind: 'daily', pick: pickText(pick || friendPick()) }, x => (x.again ? `A daily challenge to ${name} is already waiting.` : ''));
     return;

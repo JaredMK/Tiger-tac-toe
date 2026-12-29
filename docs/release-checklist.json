@@ -2429,6 +2429,19 @@
           "title": "Profile: the player's X and O at the top",
           "steps": "Open your profile: your X and O stand at the top right, beside your name and PRO tag, wearing your look. Change your look and go back: they change too. Open a friend's profile: theirs show the same way, and a player without Premium has plain ones.",
           "who": "you"
+        },
+        {
+          "id": "profile-note-right-player",
+          "title": "Friend request message only on the right player's profile",
+          "steps": [
+            "Send a friend request to someone from their profile, then in an online match tap your opponent's name: their card says nothing about that request."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests of the card, the profile, friend requests and a past game. Not tried on a real phone."
+          }
         }
       ]
     },

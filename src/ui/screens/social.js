@@ -8,7 +8,7 @@ import { myGear } from '../../net/gear.js';
 import { proTag } from '../../net/pro.js';
 import { loggedIn, acct } from '../../net/accounts.js';
 import {
-  NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, incoming, isBlocked, isFriend, leftText, note, now,
+  NOTIFY, PRIVACY, REPORT_WHY, answering, social, askedMe, blockedList, friendList, incoming, isBlocked, isFriend, leftText, note, noteOn, now,
   challengeKind, dailyPending, outgoing, reportFor, requested, requests, search, sent,
 } from '../../net/social.js';
 import { esc, state } from '../app.js';
@@ -141,14 +141,15 @@ export function friendRequests() {
   if (!loggedIn()) return '';
   const rs = requests();
   if (!rs.length) return '';
-  return `<h3 class="hh hreq"><span>Friend requests</span><small>${rs.length}</small></h3><div class="solist soreqs">${rs.map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)).join('')}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+  const said = rs.map(r => noteOn(r.uid)).find(Boolean);         // (only a line about one of these)
+  return `<h3 class="hh hreq"><span>Friend requests</span><small>${rs.length}</small></h3><div class="solist soreqs">${rs.map(r => row(r.uid, r.name, `${pill('so-fyes', 'Accept', uidA(r.uid, r.name), 'go')}${pill('so-fno', 'Decline', uidA(r.uid, r.name))}${more(r.uid, r.name, 'friend')}`, 'wants to be friends', true)).join('')}</div>${said ? `<p class="sonote" role="status">${esc(said)}</p>` : ''}`;
 }
 // Another player's profile: Challenge and Add friend (Remove friend, Block and Report at its foot, profileSafety).
 export function profileActions(uid, name) {
   if (!loggedIn() || !uid || (acct.user && uid === acct.user.uid)) return '';
-  const a = uidA(uid, name), blk = isBlocked(uid);
-  if (blk) return note ? `<p class="sonote" role="status">${esc(note)}</p>` : '';
-  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? '' : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}</div>${note ? `<p class="sonote" role="status">${esc(note)}</p>` : ''}`;
+  const a = uidA(uid, name), blk = isBlocked(uid), said = noteOn(uid);
+  if (blk) return said ? `<p class="sonote" role="status">${esc(said)}</p>` : '';
+  return `<div class="soprof" role="group" aria-label="${esc(name)}">${blk ? '' : chBtn(uid, name, 'Challenge', 'Challenge sent')}${blk ? '' : isFriend(uid) ? '' : requested(uid) ? '<button class="pk sopill sosent" disabled>Friend request sent</button>' : askedMe(uid) ? pill('so-fyes', 'Accept friend', a) : pill('so-add', 'Add friend', a)}</div>${said ? `<p class="sonote" role="status">${esc(said)}</p>` : ''}`;
 }
 // Remove friend, Block or Unblock, and Report: small quiet links at the foot of another player's profile, never up by their
 // name (Jared, December 2026).
