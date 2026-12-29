@@ -318,6 +318,11 @@ test('game text rules: config/text/{type}/{field} the admin\'s alone, plain text
   await denied(me.read('admin/textLog'), 'a player reading the log');
   assert.ok(await admin.read('admin/textLog/l1'), 'the admin reads it');
   await denied(admin.write('admin/textLog/l1', { at: 2, uid: 'x', game: 'rps', field: 'win' }), 'a log line rewritten');
+  // the weekly votes' planning notes (admin/voteNotes): the admin's alone, held to their shape
+  await admin.update({ 'admin/voteNotes/2026-W53/text': 'Quiet week', 'admin/voteNotes/2026-W53/games/pool': { at: 1, n: 'fun' } });
+  await denied(me.read('admin/voteNotes'), 'a player reading the vote notes'); await denied(me.write('admin/voteNotes/2026-W53/text', 'x'), 'a player writing them');
+  await denied(admin.write('admin/voteNotes/soon/text', 'x'), 'not a week'); await denied(admin.write('admin/voteNotes/2026-W53/games/pool', { at: 1, n: 'x', z: 1 }), 'a field of its own');
+  await admin.update({ 'admin/voteNotes/2026-W53/games/pool': null });
   await denied(admin.write('admin/textLog/l2', { at: 'now', uid: 'x', game: 'rps', field: 'win' }), 'a line not of its shape');
   await admin.write('config/text/rps', null);
   assert.equal(await anon.read('config/text/rps'), null, 'cleared');

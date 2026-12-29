@@ -5050,6 +5050,22 @@
             "on": "2026-12-29",
             "how": "Automatic tests of your own Stats page and another player's profile, and a look at the page at phone width with made-up numbers."
           }
+        },
+        {
+          "id": "admin-protected-and-vote-notes",
+          "title": "Admin: Protected games, and notes for each week's vote",
+          "steps": [
+            "Open the admin page, then Schedule & votes. Protected games lists Paint Mix and Candy Race in production (staging has its own votes, so its list differs).",
+            "Under a coming week, type a note and add a game under Games I'm considering. Reload: both are still there.",
+            "Tap Playtest: the game opens in a new tab. Tap Put in vote: it fills that week's pick, and Save week keeps it.",
+            "Pick a protected game under Leaving: a warning names it. You can still save it."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests, and the admin page used in a real browser against a test database at computer and phone widths. Not tried on a real phone."
+          }
         }
       ]
     }

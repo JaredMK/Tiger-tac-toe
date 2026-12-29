@@ -764,6 +764,41 @@ test('Weekly votes: who voted, by name, under each count; never an account ID', 
   assert.equal(html.match(/Names unavailable/g).length, 1, 'this week\'s names in Current votes alone');
 });
 
+test('Protected games: voted in or voted to stay in the last three votes; a planned vote counts for the weeks after it', async () => {
+  const { protectedGames, votesPage } = await import('../../src/admin/votes.js');
+  const now = Date.parse('2026-12-29T17:00:00Z');   // week 53
+  const done = {
+    '2026-W49': { add: { a: 'pig', b: 'war', win: 'pig' }, leave: { a: 'ttt', b: 'hex', win: 'hex' } },
+    '2026-W50': { add: { a: 'dash', b: 'war', win: 'dash' } },
+    '2026-W51': { leave: { a: 3, b: 1, win: 'rps' } },          // (an older result: counts in a and b, its names in the plan)
+    '2026-W52': { add: { a: 'paint', b: 'stop', win: 'paint' }, leave: { a: 'apple', b: 'candy', win: 'apple' } },
+  };
+  const plans = { '2026-W51': { leave: { a: 'rps', b: 'c4' } }, '2026-W48': { leave: { a: 'bj', b: 'rl' } } };
+  assert.deepEqual(protectedGames({ done, plans }, now), {
+    candy: { wk: '2026-W52', why: 'kept', left: 3 }, paint: { wk: '2026-W52', why: 'in', left: 3 }, c4: { wk: '2026-W51', why: 'kept', left: 2 }, dash: { wk: '2026-W50', why: 'in', left: 1 },
+  }, 'neither the losers, nor a game that left, nor a vote four back');
+  assert.deepEqual(Object.keys(protectedGames({ done, plans }, now, '2027-W01')), ['candy', 'paint', 'c4', 'dash'], 'an unplanned week is no vote');
+  const more = { ...plans, '2026-W53': { add: { a: 'x1', b: 'x2' } }, '2027-W01': { add: { a: 'x3', b: 'x4' } } };
+  assert.deepEqual(Object.keys(protectedGames({ done, plans: more }, now, '2027-W02')), ['candy', 'paint'], 'two votes planned between');
+  assert.deepEqual(Object.keys(protectedGames({ done, plans: more }, now)).length, 4, 'today: settled votes alone');
+  assert.deepEqual(protectedGames({}, now), {});
+  const names = { candy: 'Candy Race', paint: 'Paint Mix', c4: 'Four in a Row', pig: 'Risky Rolls', war: 'War' }, inn = ['candy', 'paint', 'c4', 'pig'];
+  const html = votesPage({ plans: { ...plans, '2026-W53': { leave: { a: 'candy', b: 'pig' } } }, done, tallies: {}, ballots: {}, voters: {}, notes: { '2026-W53': { text: '<b>hm', games: { war: { at: 1, n: 'fun "one"' }, candy: { at: 2, n: '' } } } } },
+    { now, names, released: t => inn.includes(t), depri: () => false });
+  const week = html.split('data-vwk="2026-W53"')[1].split('data-vwk="')[0];
+  assert.match(week, /<optgroup label="Can be put up"><option value="pig" selected>/);
+  assert.match(week, /<optgroup label="Protected"><option value="candy" selected>/);
+  assert.match(week, /data-vwarn="2026-W53">Protected: Candy Race \(voted to stay, week of Dec 21\)\./);
+  assert.match(week, /&lt;b&gt;hm<\/textarea>/); assert.match(week, /value="fun &quot;one&quot;"/);
+  assert.match(week, /To come in<\/h4>.*data-testplay="war".*To leave<\/h4>.*data-testplay="candy"/s);
+  assert.match(html, /id="protCard".*Candy Race<\/a> <span class="badge prot">Protected<\/span> <span class="note">voted to stay, week of Dec 21 · for the next 3 votes/s);
+  const closed = html.split('data-vwk="2026-W52"')[1].split('data-vwk="')[0];
+  assert.doesNotMatch(closed, /data-vuse/); assert.match(closed, /data-vnote="2026-W52"/, 'its notes stay');
+  A.ready(); A.ctl = Object.assign(ctl0(), { releases: { candy: true, c4: true }, voteDone: { '2026-W52': { leave: { a: 'c4', b: 'ttt', win: 'ttt' } } } });
+  const keep = Date.now; Date.now = () => now;
+  try { assert.match(draw('#games'), /href="#games\/c4"[\s\S]*?In lineup<\/span><span class="badge prot" title="voted to stay, week of Dec 21">Protected/); assert.equal(app.innerHTML.match(/badge prot/g).length, 1); } finally { Date.now = keep; }
+});
+
 test('Lineup history loads only its read-only sources, with a route back to the planner', async () => {
   const reads = [], db = mockDb({
     releases: { ttt: true, c4: false },

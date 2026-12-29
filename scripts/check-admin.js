@@ -165,6 +165,30 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
   }
   await go('#rules'); check((await p.textContent('#templatesCard')).includes('Quick games'), 'Match rules: my templates');
   await go('#access'); check((await p.textContent('#ownerCard')).includes('tok_e2e_abcdefghijkl') && (await p.textContent('#ownerCard')).includes("Jared's computer"), 'Access & devices: the owner link and my excluded device');
+  // Schedule & votes: protected games, a week's notes and the games considered for it, under the rules
+  {
+    const V = await import('../src/core/votes.js'), [last, wk] = V.voteWeeks(Date.now()), next = V.weekAdd(wk, 1);
+    await put(`voteDone/${last}`, { at: Date.now() - 1, live: Date.now(), add: { a: 'plinko', b: 'pig', win: 'plinko' }, leave: { a: 'ttt', b: 'c4', win: 'c4' } });
+    await p.click('[data-act="refresh"]'); await p.waitForTimeout(1500); await go('#games');
+    check(await p.locator('a.grow[href="#games/ttt"] .badge.prot').count() === 1, 'All games: a game voted to stay is tagged Protected');
+    await go('#votes'); await p.waitForSelector(`#vn-${next}`);
+    check((await p.textContent('#protCard')).includes('voted to stay'), 'Schedule & votes: the protected games, and why');
+    await p.fill(`#vn-${next}`, 'Two quick games this time'); await p.selectOption(`#vcadd-${next}`, 'psoccer'); await p.selectOption(`#vcadd-${next}`, 'ttt'); await p.fill(`#vcn-psoccer-${next}`, 'Try it on the phone first');
+    await p.waitForTimeout(1500);
+    const kept = await get(`admin/voteNotes/${next}`);
+    check(kept.text === 'Two quick games this time' && kept.games.psoccer.n === 'Try it on the phone first' && !!kept.games.ttt && (await p.textContent(`[data-vnsaid="${next}"]`)) === 'Saved', 'notes and considered games save by themselves');
+    await p.click(`[data-vuse="psoccer"][data-wk="${next}"]`); await p.click(`[data-vuse="ttt"][data-wk="${next}"]`);
+    check(await p.inputValue(`#v-adda-${next}`) === 'psoccer' && await p.inputValue(`#v-leavea-${next}`) === 'ttt' && await p.isVisible(`[data-vwarn="${next}"]`), 'Put in vote fills the pick, and a protected game is warned about');
+    const [tab] = await Promise.all([ctx.waitForEvent('page'), p.click(`[data-vplan="${next}"] [data-testplay="psoccer"]`)]); await tab.waitForURL(/sandbox=/);
+    const q = new URL(tab.url()).searchParams, cfg = JSON.parse(Buffer.from(q.get('cfg'), 'base64url').toString()); await tab.close();
+    check(q.get('sandbox') === 'psoccer' && Object.keys(cfg.tune || cfg).length > 0, `Playtest opens the game with its saved settings (${Object.keys(cfg.tune || cfg).length})`);
+    if (SHOTS) for (const w of [1280, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.locator('#protCard').screenshot({ path: `${SHOTS}/protected-${w}.png` }); await p.locator(`[data-vwk="${next}"]`).screenshot({ path: `${SHOTS}/plan-${w}.png` }); }
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.fill(`#vn-${next}`, 'Left at once'); await go('#overview'); await go('#votes'); await p.waitForSelector(`#vn-${next}`);
+    check(await p.inputValue(`#vn-${next}`) === 'Left at once', 'a note typed just before leaving the page is kept');
+    await p.click(`[data-vcdel="ttt"][data-wk="${next}"]`); await p.waitForTimeout(500);
+    check(!(await get(`admin/voteNotes/${next}`)).games.ttt && await p.locator(`#vcn-ttt-${next}`).count() === 0, 'Remove takes a considered game off');
+  }
   // the search: each kind of thing, opened at the thing found
   const find = async (q, hash, sel) => {
     await p.fill('#srchIn', q); await p.waitForSelector('#srchList .srchopt, #srchList .srchnone'); await p.waitForTimeout(150);

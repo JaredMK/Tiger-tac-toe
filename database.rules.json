@@ -533,6 +533,23 @@
       "voteLog": {
         ".read": "auth != null && auth.token.admin === true"
       },
+      "voteNotes": {
+        ".read": "auth != null && auth.token.admin === true",
+        "$wk": {
+          ".write": "auth != null && auth.token.admin === true",
+          ".validate": "$wk.matches(/^[0-9]{4}-W[0-9]{2}$/)",
+          "text": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+          "games": {
+            "$type": {
+              ".validate": "$type.matches(/^[a-z0-9-]{2,16}$/) && newData.hasChildren(['at', 'n'])",
+              "at": { ".validate": "newData.isNumber()" },
+              "n": { ".validate": "newData.isString() && newData.val().length <= 300" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      },
       "lineupHistory": {
         ".read": "auth != null && auth.token.admin === true"
       },

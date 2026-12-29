@@ -298,16 +298,67 @@ function envsView() {
 }
 // ---------- Weekly votes (December 2026, premium: src/admin/votes.js draws it; src/core/votes.js the rules; the server's
 // minute sweep closes each week and puts the winners live, functions/index.js applyVotes) ----------
-let VOTES = null;
 const vt = { data: null, active: null, clock: null, msg: {} };
 const LINEUP_HISTORY_LINK = '<div class="lhlinks"><a href="#votes/lineup">Lineup history</a><a href="#votes/lineup/ballots">Ballot history</a></div>';
 function votesView() {
   if (!VOTES) { import('./src/admin/votes.js').then(m => { VOTES = m; if (route()[0] === 'votes' && route()[1] !== 'lineup') render(); }); return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>'; }
-  if (!vt.active) vtLoad();
+  if (!vt.active && fb) vtLoad();
   if (vt.msg.loadFailed) return LINEUP_HISTORY_LINK + '<div class="card">Couldn’t load the vote schedule. Select Refresh to retry.</div>';
   if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
-  return LINEUP_HISTORY_LINK +
-    VOTES.votesPage(vt.data, { now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg });
+  return LINEUP_HISTORY_LINK + VOTES.votesPage(vt.data, votesOpts());
+}
+const votesOpts = () => ({ now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg, here: protHere, icon: gameIcon, statusBadge: t => badge(...STATUS_BADGE[statusOf(t)]) });
+// Protected (29 December 2026, Jared): the last three votes brought it in or kept it, so it is not to be put up to leave.
+const protHere = t => ['released', 'ready'].includes(statusOf(t));
+const protBadge = t => {
+  const x = VOTES && protHere(t) && VOTES.protectedGames({ done: ctl.voteDone }, Date.now())[t];
+  return x ? `<span class="badge prot" title="${esc(VOTES.protectWhy(x))}">Protected</span>` : '';
+};
+// Each week's notes and the games considered for it: admin/voteNotes/{wk}. Typing saves by itself (VN_AUTO after it
+// stops); what is not confirmed yet stays in vn.wait, laid over the next read, and the browser asks before the page goes.
+const VN_AUTO = 800, vn = { wait: {}, timer: null };
+window.addEventListener('beforeunload', e => { if (Object.keys(vn.wait).length) { vnFlush(); e.preventDefault(); e.returnValue = ''; } });
+function vnLay(notes, path, val) {
+  const [wk, what, t] = path.split('/'), w = notes[wk] = notes[wk] || {};
+  if (what === 'text') w.text = val;
+  else { w.games = { ...w.games }; if (val) w.games[t] = val; else delete w.games[t]; }
+}
+function vnSay(wk, text, bad) { const el = app.querySelector(`[data-vnsaid="${wk}"]`); if (el) { el.textContent = text; el.className = 'note' + (bad ? ' bad' : ''); } }
+function vnPut(path, val, now) {
+  if (vt.data?.notes) vnLay(vt.data.notes, path, val);
+  vn.wait[path] = val;
+  vnSay(path.split('/')[0], 'Saving…');
+  clearTimeout(vn.timer);
+  if (now) vnFlush(); else vn.timer = setTimeout(vnFlush, VN_AUTO);
+}
+async function vnFlush() {
+  clearTimeout(vn.timer);
+  const sent = { ...vn.wait }, paths = Object.keys(sent);
+  if (!paths.length) return;
+  let err = null;
+  try { await fb.dbM.update(fb.dbM.ref(fb.db), Object.fromEntries(paths.map(p => ['admin/voteNotes/' + p, sent[p] || null]))); } catch (e) { err = e; }
+  if (!err) for (const p of paths) if (vn.wait[p] === sent[p]) delete vn.wait[p];
+  for (const wk of new Set(paths.map(p => p.split('/')[0]))) if (err || !Object.keys(vn.wait).some(p => p.startsWith(wk))) vnSay(wk, err ? failed(err) : 'Saved', !!err);
+}
+const vtProt = wk => VOTES.protectedGames(vt.data, Date.now(), wk);
+// One week's box alone is drawn again, so a pick not saved yet is kept.
+function vnDraw(wk) {
+  const box = app.querySelector(`[data-vplan="${wk}"]`);
+  if (box) box.innerHTML = VOTES.planBox(wk, vt.data, votesOpts(), vtProt(wk), ['closed', 'live'].includes(VOTES.adminVotePhase(wk, vt.data, Date.now())));
+}
+function vtWarn(wk) {
+  const el = app.querySelector(`[data-vwarn="${wk}"]`); if (!el) return;
+  const html = VOTES.protectedWarning(['a', 'b'].map(x => document.getElementById(`v-leave${x}-${wk}`).value), vtProt(wk), GAMES);
+  el.innerHTML = html; el.hidden = !html;
+}
+// A considered game into the first empty slot of its vote: a pick like any other, kept by Save week.
+function vtUse(t, wk) {
+  const k = isReleased(t) ? 'leave' : 'add', lab = k === 'add' ? 'Coming in' : 'Leaving', els = ['a', 'b'].map(x => document.getElementById(`v-${k}${x}-${wk}`));
+  if (els.some(el => el.value === t)) { vnSay(wk, `${GAMES[t]} is already picked under ${lab}.`); return; }
+  const el = els.find(x => !x.value);
+  if (!el) { vnSay(wk, `Both ${lab} games are picked. Set one to — first.`, true); return; }
+  el.value = t; vtWarn(wk);
+  vnSay(wk, `${GAMES[t]} is picked under ${lab}. Select Save week to keep it.`);
 }
 const lh = { load: null, sources: null, page: null, error: false };
 function lineupHistoryView(ballots) {
@@ -350,20 +401,23 @@ async function lhLoad() {
 function vtStop() {
   const active = vt.active;
   clearTimeout(vt.clock);
+  if (active) vnFlush();
   vt.active = null; vt.data = null; vt.msg = {};
   if (active) for (const off of active) off();
 }
 async function vtLoad() {
   const active = vt.active = [], M = fb.dbM;
   const g = p => M.get(M.ref(fb.db, p)).then(s => s.val());
-  let sched, plans;
-  try { [sched, plans] = await Promise.all([g('config/votes'), g('votes')]); }
+  let sched, plans, done, notes;
+  try { [sched, plans, done, notes] = await Promise.all([g('config/votes'), g('votes'), g('voteDone'), g('admin/voteNotes').then(v => v || {}).catch(() => undefined)]); }
   catch {
     if (vt.active === active) { vt.msg.loadFailed = true; render(); }
     return;
   }
   if (vt.active !== active) return; // left or refreshed during the read
-  vtWatch({ sched, plans: plans || {}, tallies: {}, done: {}, ballots: {}, voters: {} });
+  if (notes) for (const p of Object.keys(vn.wait)) vnLay(notes, p, vn.wait[p]);
+  ctl.voteDone = done || {};
+  vtWatch({ sched, plans: plans || {}, tallies: {}, done: { ...done }, ballots: {}, voters: {}, notes });
 }
 // One wake-up at the close, then at the start of the next New York week. Re-arm after a schedule change.
 function vtClock() {
@@ -378,7 +432,7 @@ function vtClock() {
       return;
     }
     // A New York Monday changes the visible weeks. Restore edits and focus on the rows that remain.
-    const edits = [...app.querySelectorAll('select')].map(el => [el.id, el.value, document.activeElement === el]);
+    const edits = [...app.querySelectorAll('select, textarea')].map(el => [el.id, el.value, document.activeElement === el]);
     vtStop();
     vtWatch(data);
     for (const [id, value, focused] of edits) {
@@ -401,6 +455,10 @@ function vtWatch(data) {
         if (vt.active !== active) return;
         into[wk] = value;
         if (into === data.ballots) vtNames(data, wk);
+        if (into === data.done && value) {
+          ctl.voteDone = { ...ctl.voteDone, [wk]: value };
+          const card = app.querySelector('#protCard'); if (card) card.innerHTML = VOTES.protectedCard(VOTES.protectedGames(data, Date.now()), GAMES, protHere);
+        }
         VOTES.syncVoteResults(app, wk, data, GAMES, Date.now());
       };
       active.push(M.onValue(M.ref(fb.db, `${path}/${wk}`), snap => update(snap.val() || {}), () => update(null)));
@@ -947,7 +1005,7 @@ function effectiveLine(t) {
 function releaseCard(t) {
   const on = isReleased(t), ios = !iosOff(t), m = META[t] || {};
   const from = m.minVersion && m.minVersion !== '1.0.0' ? ` · <span class="mv">from client ${esc(m.minVersion)}</span>` : '';
-  return `<div class="card ctl" id="relCard"><div class="row"><h2>Release</h2>
+  return `<div class="card ctl" id="relCard"><div class="row"><h2>Release</h2>${protBadge(t)}
       <span class="relst" role="radiogroup" aria-label="Status">${STATUS.map(([k, lab]) => `<label class="stopt st-${k}"><input type="radio" name="relst" value="${k}" data-rel="${t}"${statusOf(t) === k ? ' checked' : ''}><b>${lab}</b></label>`).join('')}</span>
       <label class="sw ios"><input type="checkbox" data-relios="${t}"${ios ? ' checked' : ''}><span class="${ios ? 'good' : ''}">${ios ? 'iOS on' : 'iOS off'}</span></label>
       <label class="sw soon"><input type="checkbox" data-soon="${t}"${soonShown(t) ? ' checked' : ''}${soonWhere(t) ? '' : ' disabled'}><span class="${soonShown(t) ? 'good' : ''}">${soonShown(t) ? 'Coming soon' + (soonWhere(t) === 'iOS' ? ' on iOS' : '') : soonWhere(t) ? 'Not coming soon' : depriOf(t) ? 'Coming soon: deprioritized' : 'Coming soon: released'}</span></label>
@@ -1356,12 +1414,13 @@ function readWheelsCfg() {
 // not; checked by nothing here: the game takes what it can). The live settings are never touched: the
 // settings ride in the address (?sandbox=<game>&cfg=<base64url JSON>) and the game, which checks the
 // admin's sign-in, keeps them in that tab only (src/ui/sandbox.js). ----------
-function editorCfg(t) {
-  const tn = Object.fromEntries([...app.querySelectorAll(`[data-tune="${t}"]`)].filter(el => el.type !== 'radio' || el.checked).map(el => [el.dataset.k, el.value]));
-  return Object.assign(legacyCfg(t), Object.keys(tn).length ? { tune: tn } : {});
+// root: where the fields are; from any page but the game's own, its page is drawn aside with the saved settings.
+function editorCfg(t, root = app) {
+  const tn = Object.fromEntries([...root.querySelectorAll(`[data-tune="${t}"]`)].filter(el => el.type !== 'radio' || el.checked).map(el => [el.dataset.k, el.value]));
+  return Object.assign(legacyCfg(t, root), Object.keys(tn).length ? { tune: tn } : {});
 }
-function legacyCfg(t) {
-  const q = sel => [...app.querySelectorAll(sel)];
+function legacyCfg(t, root = app) {
+  const q = sel => [...root.querySelectorAll(sel)];
   const val = el => (el.tagName === 'SELECT' && !Number.isFinite(Number(el.value)) ? el.value : Number(el.value));
   if (RUN_TYPES.includes(t)) {
     const out = { mix: {} };
@@ -1376,7 +1435,9 @@ const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').re
 function testPlay(t) {
   const u = new URL('index.html', location.href);
   u.searchParams.set('sandbox', t);
-  u.searchParams.set('cfg', b64url(JSON.stringify(editorCfg(t))));
+  let root = app;
+  if (route()[0] !== 'games') { root = document.createElement('div'); root.innerHTML = gamePage(t); }
+  u.searchParams.set('cfg', b64url(JSON.stringify(editorCfg(t, root))));
   window.open(u.href, '_blank', 'noopener');
 }
 // ---------- Games (#games): every mini-game in one list, each with its own page (#games/<type>): its release switches
@@ -1390,6 +1451,7 @@ const CATS = [['luck', 'Luck'], ['skill', 'Skill'], ['brain', 'Brain']];
 const TGROUPS = ['Board', 'Rules', 'Timing', 'Visual', 'Legacy squares', 'Computer', 'Computer: Easy', 'Computer: Normal', 'Computer: Hard'];   // (core/tune.js TUNE_GROUPS: a game's own groups, e.g. Shell Game's Level 1-5, come after Timing; then Computer, what the levels share, and the per-level groups in Easy, Normal, Hard order)
 let META = {}, TUNE = null, CLIENT = null, RACE = null;      // each game's meta.js; core/tune.js (tuneValue, tuneNorm); core/client.js (versions); core/race.js (RACE_TYPES)
 let GCORE = null;
+let VOTES = null;
 async function loadMetas() {
   if (TUNE) return;
   const reg = await import('./src/games/index.js'), ts = Object.keys(GAMES), ms = ts.map(t => (reg.GAMES[t] && reg.GAMES[t].meta) || {});   // (the registry: each game's meta, in the order the game loads them)
@@ -1399,6 +1461,7 @@ async function loadMetas() {
   GCORE = await import('./src/core/games.js');   // (the release switches as they stand today: inRotation, the game's and the server's own)
   RACE = await import('./src/core/race.js');   // (after the registry: the metas import its MODE_TUNE)
   CHAT = await import('./src/core/chat-emojis.js');
+  VOTES = await import('./src/admin/votes.js');   // the weekly votes' page, and which games they protect
   BAL = await import('./src/admin/balance.js');   // a game's version card (its saves)
   NEWS_VISUAL = await import('./src/ui/news-visual.js');
   P = await import('./src/admin/pages.js');       // the pages, with the metrics layer (P.X) and the table (P.T)
@@ -1475,7 +1538,7 @@ function gamesIndex() {
   const ts = Object.keys(GAMES).sort((a, b) => GAMES[a].localeCompare(GAMES[b]));   // alphabetical by the shown name
   const row = t => {
     const k = tuneList(t).length + legacyCount(t);
-    return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonDateOf(t) ? (soonLate(t) ? 'Releasing now' : 'Releases ' + esc(shortDay(soonDateOf(t)))) : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
+    return `<li><a class="grow" href="#games/${t}">${gameIcon(t)}<span class="gnm"><b>${esc(GAMES[t])}</b><small>${esc(catName(t))} · ${k} setting${k === 1 ? '' : 's'}</small></span><span class="gbadges">${badge(...STATUS_BADGE[statusOf(t)])}${protBadge(t)}${leaveShown(t) ? badge('ret', leaveDateOf(t) ? 'Leaving ' + esc(shortDay(leaveDateOf(t))) : 'Leaving soon') : ''}${iosOff(t) ? badge('ios', 'iOS off') : ''}${soonShown(t) ? badge('soon', soonDateOf(t) ? (soonLate(t) ? 'Releasing now' : 'Releases ' + esc(shortDay(soonDateOf(t)))) : 'Coming soon') : ''}${retBadges(t)}${raceOn(t) ? badge('race', 'Race') : ''}${gameChanged(t) ? badge('chg', 'changed') : ''}</span></a></li>`;
   };
   // A group a status, each alphabetical; the deprioritized ones left out of All while Hide deprioritized is ticked.
   const of = k => ts.filter(t => statusOf(t) === k), nDep = of('depri').length;
@@ -2174,7 +2237,7 @@ async function loadCtl() {
   const [config, secretsSet, bots, botStats, alertStats, features, log, releases, runCfg, bullsCfg, wheelsCfg, plinkoCfg, oddCfg, headCfg, flashCfg, snapCfg, hopCfg, scoopCfg, pinCfg, pigCfg, roadsCfg, bowlCfg, chatEmojis, chatEmojiCatalog] = await Promise.all([g('admin/config'), g('admin/secretsSet'), g('bots'), g('botStats'), g('alertStats'), g('features'),
     fb.dbM.get(fb.dbM.query(fb.dbM.ref(fb.db, 'alertLog'), fb.dbM.orderByChild('at'), fb.dbM.limitToLast(8))).then(s => s.val()).catch(() => null), g('releases'), g('config/run'), g('config/bulls'), g('config/wheels'), g('config/plinko'), g('config/oddone'), g('config/headcount'), g('config/flash'), g('config/snapshot'), g('config/skyhop'), g('config/scoop'), g('config/pinball'), g('config/pig'), g('config/roads'), g('config/bowling'), g(CHAT_EMOJI_PATH), g(CHAT_EMOJI_CATALOG), loadMetas()]);
   ctl = { config: config || {}, secretsSet: secretsSet || {}, bots: bots || {}, botStats: botStats || {}, alertStats: alertStats || {}, features: features || {}, releases: releases || {}, runCfg: runCfg || {}, bullsCfg: bullsCfg || {}, wheelsCfg: wheelsCfg || {}, plinkoCfg: plinkoCfg || {}, pigCfg: pigCfg || {}, roadsCfg: roadsCfg || {}, oddCfg: oddCfg || {}, chatEmojis, chatEmojiCatalog, attCfg: { headcount: headCfg || {}, flash: flashCfg || {}, snapshot: snapCfg || {} }, fingCfg: { skyhop: hopCfg || {}, scoop: scoopCfg || {}, bowling: bowlCfg || {}, pinball: pinCfg || {} },
-    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, premiumSale: (await g('config/premiumSale')) || null, live: (await g('config/live')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
+    alertLog: Object.values(log || {}).sort((a, b) => b.at - a.at), tune: (await g('config/tune')) || {}, outLineup: (await g('outLineup')) || {}, voteDone: (await g('voteDone')) || {}, lineup: (await g('config/lineup')) || {}, text: (await g('config/text')) || {}, versions: (await g('config/versions')) || {}, versionLog: (await g('config/versionLog')) || {}, ai: (await g('config/ai')) || {}, anim: (await g('config/anim')) || {}, timer: (await g('config/timer')) || {}, clients: (await g('config/clients')) || {}, online: (await g('config/online')) || {}, premiumSale: (await g('config/premiumSale')) || null, live: (await g('config/live')) || {}, allow: STAGING ? ((await g('admin/staging/allow')) || {}) : {}, stagingMode: STAGING ? ((await g('config/staging/mode')) === 'open' ? 'open' : 'allowlist') : 'allowlist', news: await g('config/news'), newsLog: Object.values((await g('admin/newsLog')) || {}).sort((a, b) => b.at - a.at) };
 }
 async function signIn(how) {
   view.error = '';
@@ -2250,6 +2313,8 @@ app.addEventListener('click', e => {
   if (b.dataset.lbshow) { lbHideAct(b, b.dataset.lbshow); return; }
   if (b.dataset.act === 'vsched') { vtSched(); return; }
   if (b.dataset.vsave) { vtSave(b.dataset.vsave, false); return; }
+  if (b.dataset.vuse) { vtUse(b.dataset.vuse, b.dataset.wk); return; }
+  if (b.dataset.vcdel) { const wk = b.dataset.wk; vnPut(`${wk}/games/${b.dataset.vcdel}`, null, true); vnDraw(wk); vnSay(wk, 'Saving…'); return; }
   if (b.dataset.vclear) { vtSave(b.dataset.vclear, true); return; }
   if (b.dataset.act === 'premrefresh') { b.disabled = true; premMsg = ''; premList(); return; }
   if (b.dataset.act === 'premgive') { premAct(b, null); return; }
@@ -2309,6 +2374,9 @@ app.addEventListener('submit', e => {
   addChatEmoji();
 });
 app.addEventListener('input', e => {
+  const v = e.target.dataset || {};
+  if (v.vnote) { vnPut(`${v.vnote}/text`, e.target.value); return; }
+  if (v.vcn) { vnPut(`${v.wk}/games/${v.vcn}`, { at: vt.data.notes[v.wk].games[v.vcn].at, n: e.target.value }); return; }
   if (e.target.id === 'premSearch') {
     premSearch = e.target.value;
     document.getElementById('premResults').innerHTML = premResults();
@@ -2346,6 +2414,9 @@ app.addEventListener('change', e => {
   if (d.chatEmoji !== undefined) { changeChatEmoji(e.target); return; }
   if (d.gf) { setFilter(d.gf, e.target.type === 'checkbox' ? e.target.checked : e.target.value); return; }   // the page's filters: every page's, kept in this browser
   if (d.tq || d.tf) return;
+  if (d.vnote || d.vcn) { vnFlush(); return; }
+  if (d.vcadd) { const t = e.target.value; if (!t) return; vnPut(`${d.vcadd}/games/${t}`, { at: Date.now(), n: '' }, true); vnDraw(d.vcadd); vnSay(d.vcadd, 'Saving…'); return; }
+  if (/^v-leave[ab]-/.test(e.target.id)) { vtWarn(e.target.id.slice(9)); return; }
   if (d.envall !== undefined) { env.all = e.target.checked; render(); return; }
   if (e.target.id === 'newsLayout') {
     newsDraft.layout = e.target.value;
