@@ -35,8 +35,8 @@ test('someone else\'s stats page: games against people alone, the mini-games pic
   assert.doesNotMatch(html, /Least played|<span>X and O<\/span>/);
   assert.match(html, /<small>Mini-games won<\/small><b class="stbig">8<\/b><span>squares they claimed/);
   assert.match(html, /<small>Mini-games lost<\/small><b class="stbig">6<\/b><span>squares claimed against them/);
-  const order = ['<span>Highlights', 'As X</small>', 'As O</small>', 'Mini-games won</small>', 'Mini-games lost</small>', 'Comebacks</small>', '<span>Mini-games<', '<span>Board<', '<span>Winning lines<'].map(t => html.indexOf(t));
-  assert.ok(order[0] > 0); assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Highlights first, X and O leading it');
+  const order = ['<span>Highlights', 'Mini-games won</small>', 'Mini-games lost</small>', 'Comebacks</small>', '<span>Mini-games<', '<span>Board<', '<span>Winning lines<'].map(t => html.indexOf(t));
+  assert.ok(order[0] > 0); assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Highlights first, mini-games won leading it');
   assert.equal((html.match(/class="sthc/g) || []).length, 9, 'nine squares');
   assert.match(html, /aria-label="top left: 4 won, 100% of 4">\s*<b>4<\/b><small>100%<\/small>/, 'the wins counted, the win % under them');
   assert.match(html, /aria-label="centre: 0 won, 0% of 4"[^>]*>[\s\S]*?Opens<\/i>/, 'the centre: always lost here, always opened first');
@@ -140,7 +140,7 @@ test('my own profile is a hub: Game History with the 3 latest games, Stats with 
   assert.match(st, /<b>Stats<\/b><small>Sam · <span class="pjoin">Joined [^<]+<\/span><\/small>/, 'the joined date by the name at the top'); assert.match(st, /data-act="profile" data-uid="me"[^>]*>.*Profile<\/button>/, 'Back: the profile');
   assert.match(st, /class="ptabs"/); assert.match(st, /<b>5-1-0<\/b>/); assert.match(st, /Joined /);
   assert.match(st, /class="sttiles"/); assert.match(st, /class="sthm"/); assert.match(st, /Highlights/);
-  assert.match(st, /As X<\/small>/); assert.match(st, /<span>Winning lines<\/span>/);
+  assert.doesNotMatch(st, /As [XO]\b/, 'no As X and As O boxes (Jared, 29 December 2026)'); assert.match(st, /<span>Winning lines<\/span>/);
   // Friends: the requests, every friend with the record against them (most played first), the Top opponents
   state.screen = 'proffriends';
   const fr = P.renderProfFriends();
@@ -264,7 +264,7 @@ test('the results show the rating change after a game against a person, only whi
   setRoom(null); R.setLbLive(false); state.online = saved;
 });
 
-test("someone else's profile: your record against them at the top; X and O and the winning lines (December 2026)", () => {
+test("someone else's profile: your record against them at the top; the winning lines (December 2026)", () => {
   const ps = { n: 3, ln: { 0: 2, 6: 1 }, lw: 3 };
   P.setProf({ uid: 'u9', own: false, user: { username: 'Riley', joined: 1, wins: 3, losses: 1, sides: { X: { wins: 2, losses: 1 }, O: { wins: 1 } }, ps, pso: ps }, h2h: { wins: 4, losses: 2, draws: 1 }, view: 'online', back: 'menu' });
   const html = P.renderProfile();
@@ -272,8 +272,7 @@ test("someone else's profile: your record against them at the top; X and O and t
   assert.doesNotMatch(html, /7 games/);
   assert.ok(html.indexOf('class="pcard ph2h"') < html.indexOf('class="pcard rec'), 'before their record');
   assert.ok(html.indexOf('class="pcard ph2h"') > html.indexOf('class="soprof"'), 'under Challenge and Add/Remove friend');
-  assert.match(html, /aria-label="As X: 3 games, 2 won, 1 lost, 0 drawn, 67% won"/);
-  assert.match(html, /aria-label="As O: 1 game, 1 won, 0 lost, 0 drawn, 100% won"/);
+  assert.doesNotMatch(html, /As [XO]\b/);
   assert.doesNotMatch(html, /wins by three in a row/);
   assert.match(html, /1\. Top row<\/span><small>2<\/small>[\s\S]*?<b>67%<\/b>/);
   assert.match(html, /2\. Diagonal ↘<\/span><small>1<\/small>[\s\S]*?<b>33%<\/b>/);

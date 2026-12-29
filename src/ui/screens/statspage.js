@@ -2,9 +2,9 @@
 // profile.js renderProfile). Every number is counted by src/core/playerstats.js and kept by the server (users/{uid}/ps,
 // copied to profiles/{uid}/ps); the squares per mini-game are the records kept since launch (users/{uid}/minis online,
 // localStats/{uid}/minis vs Computer: ui/pstats.js viewMinis, "the old per-mini-game stats", on show again).
-//   Highlights (first, right under the rating history: Jared, December 2026): games played as X and as O, each with its
-//   W-L-D and win rate (users/{uid}/sides, friend/sides, localStats/{uid}/sides; ui/pstats.js viewSides); every mini-game
-//   won and lost; comeback wins, match points converted, the best (and current) win streak, shutouts.
+//   Highlights (first, right under the rating history: Jared, December 2026): every mini-game won and lost (no As X and As O
+//   boxes: Jared, 29 December 2026; the by-side records are still kept, for the
+//   achievements and outfit challenges); comeback wins, match points converted, the best (and current) win streak, shutouts.
 //   Mini-games: most played, most won, best and worst by win % (squares won of squares claimed), the first pick (the
 //   mini-game most often in the first square they open in a match: ps.og), and last, side by side, the worst and the nemesis
 //   (most squares lost), all from the current lineup alone (Jared, December 2026); then every game played, In lineup and Out of lineup apart.
@@ -19,10 +19,10 @@ import { INFO } from '../../games/index.js';
 import { esc } from '../app.js';
 import { acct } from '../../net/accounts.js';
 import { outLineup } from '../../net/releases.js';
-import { gameIcon, toon } from '../art.js';
+import { gameIcon } from '../art.js';
 import { hashSvg } from '../hash.js';
 import { lineupNow } from '../lineup.js';
-import { games as nGames, recText, viewMinis, viewSides, winPct } from '../pstats.js';
+import { games as nGames, viewMinis, viewSides } from '../pstats.js';
 
 let allOpen = false, heatBy = 'wins';   // the board's numbers: 'wins' or 'rate'
 export function toggleAllMinis() { allOpen = !allOpen; }
@@ -92,13 +92,12 @@ export function statsSections(u, loc, who, view = 'online') {
       </ul>`
     : '<p class="sohint">No matches yet.</p>';
   const sd = viewSides(u, loc, view), sn = nGames(sd.X) + nGames(sd.O);
-  const sideCard = p => { const r = sd[p], g = nGames(r); return `<div class="sttile stside" aria-label="As ${p}: ${g} game${g === 1 ? '' : 's'}, ${r.wins} won, ${r.losses} lost, ${r.draws} drawn, ${winPct(r)} won">${toon(p)}<small>As ${p}</small><b class="stbig">${g}</b><span>game${g === 1 ? '' : 's'} · <span class="strec">${recText(r)}</span></span><span class="stwr">${winPct(r)} won</span></div>`; };
   const lines = v.lw ? `${linesBoard(v.lines)}
       <div class="stlist stlnl">${v.lines.map((l, i) => `<div class="strow">${lineIcon(l.k)}<span class="stn">${i + 1}. ${LINE_NAMES[l.k]}</span><small>${l.n}</small><span class="stbar" aria-label="${l.pct}% of line wins"><i style="width:${l.pct}%"></i></span><b>${l.pct}%</b></div>`).join('')}</div>`
     : '<p class="sohint">No wins by three in a row yet.</p>';
   const hl = (label, big, sub) => `<div class="sttile hl"><small>${label}</small><b class="stbig">${big}</b><span>${sub}</span></div>`;
   const total = k => rows.reduce((t, r) => t + r[k], 0);   // every mini-game finished, in the lineup or out of it
-  const highlights = sn || v.n || rows.length ? `<div class="sttiles">${sideCard('X')}${sideCard('O')}
+  const highlights = sn || v.n || rows.length ? `<div class="sttiles">
       ${hl('Mini-games won', total('won'), 'squares ' + (who === 'You' ? 'you' : 'they') + ' claimed')}
       ${hl('Mini-games lost', total('lost'), 'squares claimed against ' + (who === 'You' ? 'you' : 'them'))}
       ${hl('Comebacks', v.cb, 'matches won from match point down')}

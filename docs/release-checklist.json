@@ -2404,9 +2404,10 @@
           "steps": "Open your profile, then Stats. Highlights sits right under Rating history and starts with As X and As O, then Mini-games won and Mini-games lost. There is no X and O section. Mini-games shows Most played, Most won, Best, Worst and Nemesis (the game you lost the most squares in), and Least played is gone.",
           "who": "claude",
           "verified": {
-            "status": "checked",
-            "on": "2026-12-23",
-            "how": "Opened the page with made-up numbers in Chromium at 320, 360 and 390 px wide: the order, the totals and every name shown whole. Automated tests hold the order and the sums."
+            "status": "replaced",
+            "on": "2026-12-29",
+            "how": "As X and As O are gone from Highlights.",
+            "by": "stats-no-as-x-o"
           }
         },
         {
@@ -2415,9 +2416,10 @@
           "steps": "Open your profile, then Stats. In Highlights, As X and As O are the same font, size and color as Mini-games won, Mini-games lost and Comebacks.",
           "who": "claude",
           "verified": {
-            "status": "checked",
-            "on": "2026-12-23",
-            "how": "Opened the page with made-up numbers in Chromium at 360, 390 and 430 px wide: the headings match and no text is cut."
+            "status": "replaced",
+            "on": "2026-12-29",
+            "how": "As X and As O are gone from Highlights.",
+            "by": "stats-no-as-x-o"
           }
         },
         {
@@ -5033,6 +5035,20 @@
             "status": "checked",
             "on": "2026-12-28",
             "how": "A test tries every pair of first cups and every answer to the end of the square: none is a sure win. Not played on a real phone or online between two people."
+          }
+        },
+        {
+          "id": "stats-no-as-x-o",
+          "title": "Stats: As X and As O are gone from Highlights",
+          "steps": [
+            "Open your profile, then Stats. Highlights starts with Mini-games won and Mini-games lost, and there is no As X or As O box.",
+            "Open another player's profile: the same there."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests of your own Stats page and another player's profile, and a look at the page at phone width with made-up numbers."
           }
         }
       ]
