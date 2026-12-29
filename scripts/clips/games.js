@@ -301,8 +301,8 @@ export const SCRIPTS = {
       const tile = async n => h.tap(await h.until(() => h.q(`[data-act="shtile"][data-v="${n}"]`)), 330);
       const flip = async list => { await h.until(() => !state.flash && h.q('[data-act="shtile"]')); await h.wait(300); for (const n of list) { await tile(n); await h.wait(150); } };
       h.cue(); await h.wait(900); await h.move('roll', m => m.last.d.join() === '5,3'); h.cue(); await flip([2, 6]); await h.mine(); h.cut();
-      h.set(m => { m.up.X = [true, false, true, false, false, false]; m.up.O = [true, true, false, true, false, false]; m.roll = null; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await h.wait(2000);   // (tiles 1 and 3 left: one die)
-      await h.move('roll', m => m.last.d.join() === '4'); h.cue(); await flip([1, 3]); await h.won();
+      h.set(m => { m.up.X = [true, false, true, false, false, false, false]; m.up.O = [true, true, false, true, false, false, true]; m.roll = null; m.last = null; }); await h.wait(700); h.roll(); h.cue(); await h.wait(2000);   // (tiles 1 and 3 left: one die; the 3 is the sixth shut, the lid closes over the 1)
+      await h.move('roll', m => m.last.d.join() === '3'); h.cue(); await flip([3]); await h.won();
     },
   },
   snakes: {

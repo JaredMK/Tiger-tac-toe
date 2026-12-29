@@ -1245,7 +1245,7 @@ Lineup card: Roll, then flip down tiles that add up to the roll. First to shut t
 Walkthrough 1: Tap Roll.
 Walkthrough 2: Tap open tiles that add up to your roll.
 Walkthrough 3: Once your open tiles add up to 6 or less, you roll just one die.
-Walkthrough 4: Shut all your tiles first to win.
+Walkthrough 4: Shut any 6 of your 7 tiles first to win.
 
 ## Sky Hop [skyhop]
 Category: More skill
@@ -1596,8 +1596,8 @@ Leaving tomorrow: Leaving tomorrow
 Card back, luck end: Luck
 Card back, skill end: Skill
 Rate the games: Tap thumbs up or down on any game. It helps us pick which games stay.
-Rate the games: bar: Thanks! Want to say why?
-Rate the games: bar button: Tell us
+Rate the games bar: Thanks! Want to say why?
+Rate the games bar button: Tell us
 Out of lineup: Out of lineup
 Out of lineup note: Premium members can still play these.
 

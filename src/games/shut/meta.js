@@ -7,16 +7,16 @@ export const minVersion = '1.76.0';   // (1.76.0: fewer than all the tiles can w
 export const category = 'luck';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const explainer = { name: 'Shut the Box', play: 'Roll, then flip down open tiles that add up to the roll. Roll one die once your tiles add up to {oneDie} or less. No way to make it? Your turn ends.{goAgain}', win: 'Shut {needText} first.' };   // ({oneDie}: its setting, TUNE below; {needText}: explainVars)
 export const explainVars = v => ({ needText: v.need < v.tiles ? `any ${v.need} of your ${v.tiles} tiles` : 'all your tiles' });
-// The how-to-play film shows a box shut whole and names 6 for the one die: with other settings the words above show instead.
-export const clipIf = v => v.need >= v.tiles && v.oneDie === 6;
+// The how-to-play film shows and names these settings: with others the words above show instead.
+export const clipIf = v => v.tiles === 7 && v.need === 6 && v.oneDie === 6;
 // {goAgain} in the explainer: the text below while "Go again on success" is on (AGAIN_TUNE), the other while off (ui/explainer.js fillTune).
 export const goAgainText = { on: ' Flipped some? Roll again.', off: '' };
 // Its settings (the admin's Mini-game Settings; core/tune.js): read with tune(mini). Tuned by tests/sim/shut.sim.js
-// (November 2026): the user's rules (tiles 1 to 6, one die at 6 or less) give about 5 turns a player.
+// (December 2026, Jared's pick): 7 tiles, any 6 shut win, one die at 6 or less: about 3.5 turns a player.
 export const TUNE = [
   AGAIN_TUNE,
-  { k: 'tiles', label: 'Tiles in each box (1 to …)', def: 6, min: 4, max: 9, step: 1, group: 'Rules' },
-  { k: 'need', label: 'Tiles to shut to win (6 is all of them; 5 wins with one still open)', def: 6, min: 3, max: 9, step: 1, group: 'Rules' },
+  { k: 'tiles', label: 'Tiles in each box (1 to …)', def: 7, min: 4, max: 9, step: 1, group: 'Rules' },
+  { k: 'need', label: 'Tiles to shut to win (fewer than the box has: it closes over the rest)', def: 6, min: 3, max: 9, step: 1, group: 'Rules' },
   { k: 'oneDie', label: 'One die once the open tiles add up to (or less)', def: 6, min: 0, max: 12, step: 1, group: 'Rules' },
 ];
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6.5 9v6M10.5 9v6M14.5 9v3M18 9v6"/><path d="M13.5 15h2" stroke-linecap="round"/></svg>';

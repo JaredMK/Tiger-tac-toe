@@ -4,7 +4,7 @@ import { needRng, randInt } from '../../core/random.js';
 import { goAgain, tune, tuneLive } from '../../core/tune.js';
 
 // ---------- Shut the Box (November 2026) ----------
-// Each player has their own box of tiles 1 to `tiles` (6), all open to begin with. A move is two steps:
+// Each player has their own box of tiles 1 to `tiles` (7), all open to begin with. A move is two steps:
 //  - Roll: two dice, or one die once the player's open tiles add up to `oneDie` (6) or less, drawn where the move is
 //    made (the server online). No set of open tiles adds up to the roll: nothing changes and the turn ends (note
 //    'none'). Otherwise the roll waits on the square (`mini.roll`) and the turn is held to it (`again`: the game's
@@ -12,9 +12,9 @@ import { goAgain, tune, tuneLive } from '../../core/tune.js';
 //  - Flip: the open tiles that add up to the roll, as a list of their numbers (any order); they go down for good.
 //    The turn then ends, or, with "Go again on success" on (core/tune.js AGAIN_TUNE), the same player rolls again.
 // The first to shut `need` tiles of their own box wins the square, its lid closed over any still open (individual
-// progress: a player moving alone wins). `need` 6 is all of them; never more than the box has (shutNeed, shutDone).
+// progress: a player moving alone wins). `need` 6: any six of the seven; never more than the box has (shutNeed, shutDone).
 // A timeout with the roll waiting flips nothing ('drop', core/board.js timeoutClose). Nothing is hidden.
-export const SHUT = { tiles: 6, need: 6, oneDie: 6, roll: 900 + DIE_MORE, land: 560 + DIE_MORE, flip: 240, flipMs: 420, hold: 450 };
+export const SHUT = { tiles: 7, need: 6, oneDie: 6, roll: 900 + DIE_MORE, land: 560 + DIE_MORE, flip: 240, flipMs: 420, hold: 450 };
 export const shutCfg = mini => { const t = tune(mini); return { tiles: Math.max(3, Math.min(9, Math.round(t.tiles != null ? t.tiles : SHUT.tiles))), need: Math.max(1, Math.min(9, Math.round(t.need != null ? t.need : SHUT.need))), oneDie: Math.max(0, Math.min(12, Math.round(t.oneDie != null ? t.oneDie : SHUT.oneDie))) }; };
 export const shutN = mini => (Array.isArray(mini.up && mini.up.X) ? mini.up.X.length : shutCfg(mini).tiles);
 // How many tiles shut win this square, and whether a box has them.

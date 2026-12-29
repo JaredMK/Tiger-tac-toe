@@ -5162,6 +5162,21 @@
             "on": "2026-12-29",
             "how": "Automatic tests, and tapped through in a browser at a phone's size. Not tried on a real phone."
           }
+        },
+        {
+          "id": "shut-seven-tiles",
+          "title": "Shut the Box: 7 tiles, shut any 6 to win",
+          "steps": [
+            "Open Shut the Box: each box has 7 tiles and each player 6 dots. Shut any 6 and the box closes over the last one and you win.",
+            "Learn to play: the film shows 7 tiles and ends with \"Shut any 6 of your 7 tiles first to win.\"",
+            "Admin page, Games, Shut the Box: change Tiles in each box or Tiles to shut to win and Save. A new square follows it, and Learn to play shows the rules in words until the film is made again."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests, and played in a browser at a phone's size. Not tried on a real phone."
+          }
         }
       ]
     }

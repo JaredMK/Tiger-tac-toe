@@ -1,7 +1,7 @@
 // The walkthroughs' captions (ui/clips.js): what each part of a game's clip shows, one short line a part, in the order of
 // its script's cues (scripts/clips/games*.js; when each begins is src/ui/clipcues.js, written as the clip is filmed: as
 // many lines as cues, tests/ui/clips.test.mjs). No figure an admin's setting can change belongs here,
-// unless the film shows only at that setting (Shut the Box's 6: its meta.js clipIf).
+// unless the film shows only at that setting (Shut the Box: its meta.js clipIf).
 export const CLIP_TEXT = {
   apple: ['Tap Spin. Picked apples drop into your bucket.', 'The bird takes some back.', 'Fill your bucket first to win.'],
   barrel: ['Your barrel swings by itself.', 'Tap when it points at the barrel above.', 'Miss and your turn ends.', 'Reach the top barrel first to win.'],
@@ -120,7 +120,7 @@ export const CLIP_TEXT = {
   shell: ['Tap Start and follow the cup with the ball.', 'Tap the cup you think it\'s under.', 'Pick right enough times first to win.'],
   shelves: ['Tap a shelf.', 'The wheel says how many of your books land on it.', 'Get 3 books on a shelf to win it. Win 3 shelves to win.'],
   shuffle: ['Swipe up to slide your puck.', 'Too hard and it falls off. Too soft scores nothing.', 'Reach the target first to win.'],
-  shut: ['Tap Roll.', 'Tap open tiles that add up to your roll.', 'Once your open tiles add up to 6 or less, you roll just one die.', 'Shut all your tiles first to win.'],
+  shut: ['Tap Roll.', 'Tap open tiles that add up to your roll.', 'Once your open tiles add up to 6 or less, you roll just one die.', 'Shut any 6 of your 7 tiles first to win.'],
   skyhop: ['Drag to steer as you bounce up.', 'Fall and your turn ends. Your height still counts.', 'Reach the top first to win.'],
   slice: ['Swipe through the fruit. Each one scores.', 'A bomb ends your round and costs you points.', 'Reach the points target first to win.'],
   snake: ['Swipe to turn. Eat the food in your color.', 'Walls, bombs and your own tail end your run.', 'Reach the points target first to win.'],

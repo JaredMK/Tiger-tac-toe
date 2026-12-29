@@ -215,8 +215,8 @@ function loadModel(read, oldTypes) {
     fld('Card back, luck end', after(LINEUP, /const LU_WORDS = \{ luck: /)),
     fld('Card back, skill end', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: /)),
     fld('Rate the games', after(RATEJS, /RATE_WORDS = \{ hint: /)),
-    fld('Rate the games: bar', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: /)),
-    fld('Rate the games: bar button', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: '[^']*', tell: /)),
+    fld('Rate the games bar', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: /)),
+    fld('Rate the games bar button', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: '[^']*', tell: /)),
     fld('Out of lineup', after(LINEUP, /export const OUT_WORDS = \{ head: /)),
     fld('Out of lineup note', after(LINEUP, /export const OUT_WORDS = \{ head: '[^']*', note: /)),
   ]);
