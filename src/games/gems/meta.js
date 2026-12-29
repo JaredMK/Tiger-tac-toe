@@ -11,6 +11,8 @@ export const explainer = { name: 'Gem Swap', play: 'Swap two gems side by side t
 // number is the square's own (explainVars: ui/explainer.js fillTune fills a text once, so the words are made here).
 export const goAgainText = { on: ' Burst a big bunch with one swap and you go again.', off: '' };
 export const explainVars = v => ({ movesText: v.moves > 1 ? ` You get ${v.moves} swaps per turn.` : '', goAgain: v.again === 'on' ? ` Burst ${v.againAt} or more with one swap and you ${v.moves > 1 ? 'get an extra swap' : 'go again'}.` : '', evenText: v.even === 'on' ? ' If the first to move gets there first, the other player gets one turn to answer: the higher score wins.' : '' });
+// Its film shows a turn of 3 swaps and says so (Jared's setting, 29 December 2026): at any other number the card gives the words above, whose number is the square's own.
+export const clipIf = v => v.moves === 3;
 // The icon: a cut gem (a crown and a pavilion) with a sparkle.
 export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.500h10l4 5-9 10.500-9-10.500z"/><path d="M3 9.500h18M9.500 9.500 12 20l2.500-10.500M7 4.500l2.500 5 2.500-5 2.500 5 2.500-5"/></svg>';
 // Its settings (the admin's Games page; core/tune.js): read with gemsCfg(mini); the board's size and the kinds of gem

@@ -68,7 +68,8 @@
    "aiThinkNormal": 0,
    "even": "off",
    "kinds": 5,
-   "target": 30
+   "moves": 3,
+   "target": 80
   },
   "hangman": {
    "again": "on",

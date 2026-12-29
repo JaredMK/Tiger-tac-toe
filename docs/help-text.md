@@ -507,7 +507,8 @@ Win: First to {target} points.{evenText}
 Lineup card: Swap two gems to line up three or more. Every gem burst is a point. Reach the target first.
 Walkthrough 1: Tap a gem, then the one next to it, to swap them.
 Walkthrough 2: Line up three or more and they burst. Each is a point.
-Walkthrough 3: Reach the target first to win.
+Walkthrough 3: You get 3 swaps per turn.
+Walkthrough 4: Reach the target first to win.
 
 ## Glass Bridge [bridge]
 Category: More luck
