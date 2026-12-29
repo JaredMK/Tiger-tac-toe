@@ -317,7 +317,7 @@ const go = stage('canvas.pntcv', (c, W, H, now) => {
 
 // ---- the view's hooks ----
 const GLASS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h11l-1.500 17.500h-8z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M7.600 10.500h8.800l-.900 9.500h-7z" fill="currentColor"/></svg>';
-const WORD = l => (pintPerfect(l) ? ['ok best', 'Perfect split!'] : l.pts > 0 ? ['ok', 'Split!'] : l.lv > 0 && l.d > 0 ? ['no', 'Too little'] : ['no', 'Too much']);
+const WORD = l => (pintPerfect(l) ? ['ok best', 'Perfect split!'] : l.pts > 0 ? ['ok', 'Split!'] : l.lv > 0 && l.d > 0 ? ['no', 'Not enough'] : ['no', 'Too much']);
 const tally = (p, n, goal, from, t) => `<span class="pips" aria-label="${n} of ${goal}">${Array.from({ length: goal }, (_, k) => `<i ${lateAt(k < n ? 'on' : '', t != null && k >= from && k < n ? t + (k - from) * PINV.pip : null, 'fillin')}></i>`).join('')}</span>`;
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   hook();
@@ -351,7 +351,7 @@ export function miniature(mini, final) {
   const art = `<svg class="tpnt" viewBox="12 3 36 56"><path class="tpng" d="M17 7h26l-3.600 48h-18.800z"/>${fill(yf, 53, 'tpnd')}${fill(yl, yf, 'tpnf')}<path class="tpno" d="M17 7h26l-3.600 48h-18.800z"/><path class="tpnr" d="M${(30 - hw(ym) - 1.3).toFixed(1)} ${ym.toFixed(1)}H${(30 + hw(ym) + 1.3).toFixed(1)}"/>${l ? `<g class="tpnm ${l.by}" transform="translate(30 ${ym.toFixed(1)})"><circle class="tpnb" r="6.800"/>${markSvgG(l.by, 3.6)}</g>` : ''}</svg>`;
   return thumbArt(art, pipRows(mini.pts, goal), 'tpntw', `Split It: X ${mini.pts.X}, O ${mini.pts.O} of ${goal} points`);
 }
-export function moveText(f, who) { const l = f.pn; return !l ? '' : pintPerfect(l) ? `${who} split it perfectly` : l.pts > 0 ? `${who} split it` : l.lv > 0 && l.d > 0 ? `${who} drank too little` : `${who} drank too much`; }
+export function moveText(f, who) { const l = f.pn; return !l ? '' : pintPerfect(l) ? `${who} split it perfectly` : l.pts > 0 ? `${who} split it` : l.lv > 0 && l.d > 0 ? `${who} didn’t drink enough` : `${who} drank too much`; }
 // Someone else's attempt: the gulps through their hold and the gasp as they let go; then, for everyone, the drink
 // sloshing as the glass comes upright, the verdict's sound (a chime for a split, a brighter run for a perfect one, a
 // low note for a miss), and, where the same player goes again, the fresh pint sliding up. An attempt made here had its gulps and its gasp as it was made.

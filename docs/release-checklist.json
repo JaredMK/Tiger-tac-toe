@@ -4050,7 +4050,7 @@
           "title": "Split It: a hold cut short counts as the try",
           "steps": [
             "Admin Test play Split It. Hold to drink, then slide the finger off the game area while still holding.",
-            "The drink stops where it got to and is judged as a try (Too little, Split or Too much); the turn passes, no free retry.",
+            "The drink stops where it got to and is judged as a try (Not enough, Split or Too much); the turn passes, no free retry.",
             "Do the same but switch apps mid-hold: on return the hold has gone in as a try.",
             "A normal hold and release still works as before."
           ],
@@ -5079,6 +5079,20 @@
             "status": "checked",
             "on": "2026-12-29",
             "how": "Played against the computer in a browser at two phone sizes, with pictures looked at. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "split-it-not-enough",
+          "title": "Split It: a short drink says Not enough",
+          "steps": [
+            "Admin Test play Split It and let go well above the mark: the line under the glass says Not enough.",
+            "Drink past the mark: it still says Too much."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests of the words shown after a short drink. Not tried on a real phone."
           }
         }
       ]
