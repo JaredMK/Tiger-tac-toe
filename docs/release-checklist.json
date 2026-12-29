@@ -5151,8 +5151,8 @@
           "id": "lineup-thumbs",
           "title": "Game lineup: thumbs up or down on each game",
           "steps": [
-            "Open Game lineup. Each game under In rotation now has a thumbs up and a thumbs down. Tap up: it turns green. Tap it again: it clears.",
-            "Tap thumbs down: it turns black and a bar slides up at the bottom, \"Thanks! Want to say why?\". It leaves by itself after about 7 seconds.",
+            "Open Game lineup. Each game under In rotation now has a small thumbs up and thumbs down right under its name, and beside the heading a small key says \"Helps decide which games stay\". Tap up: it fills green. Tap it again: it clears.",
+            "Tap thumbs down: it fills black and a bar slides up at the bottom, \"Thanks! Want to say why?\". It leaves by itself after about 7 seconds.",
             "Tap Tell us, pick a reason or two, type a note and Send: it says Thanks. The keyboard must not hide the note or Send.",
             "On the admin page, Schedule & votes, Player ratings lists each rated game with its counts, reasons and comments. Tick Include my devices to count your own ratings too."
           ],

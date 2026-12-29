@@ -1596,7 +1596,7 @@ Leaving today: Leaving today
 Leaving tomorrow: Leaving tomorrow
 Card back, luck end: Luck
 Card back, skill end: Skill
-Rate the games: Tap thumbs up or down on any game. It helps us pick which games stay.
+Rate the games: Helps decide which games stay
 Rate the games bar: Thanks! Want to say why?
 Rate the games bar button: Tell us
 Out of lineup: Out of lineup

@@ -68,8 +68,9 @@ test('lineup and vote playtests appear on the back, accept taps, and keep cards 
         assert.equal(await play.isVisible(), false, `${kind} front at ${width} ${reducedMotion}`);
         const before = await holder.boundingBox();
         if (kind === 'soon') {
-          const regular = await p.locator('.lunowl .lunowc .luflip').first().boundingBox();   // (the card alone: a game in rotation has its thumbs under it, ui/rate.js)
-          assert.ok(Math.abs(before.width - regular.width) < 1 && Math.abs(before.height - regular.height) < 1, `Coming Soon card matches regular card size at ${width}: ${JSON.stringify({before, regular})}`);
+          // (the drawings and the widths: a game in rotation has thumbs under its name, so its height is its own, ui/rate.js)
+          const art = await holder.locator('.lusm').boundingBox(), regular = await p.locator('.lunowl .lunowc').first().boundingBox(), regularArt = await p.locator('.lunowl .lunowc .lusm').first().boundingBox();
+          assert.ok(Math.abs(before.width - regular.width) < 1 && Math.abs(art.height - regularArt.height) < 1, `Coming Soon card matches regular card size at ${width}: ${JSON.stringify({before, regular})}`);
         }
         await flip.tap();
         await p.waitForTimeout(500);

@@ -10,9 +10,11 @@ import { rate, ratingOf, sendWhy, syncRatings } from '../net/ratings.js';
 import { esc } from './app.js';
 
 export const BAR_MS = 7000;
-export const RATE_WORDS = { hint: 'Tap thumbs up or down on any game. It helps us pick which games stay.', thanks: 'Thanks! Want to say why?', tell: 'Tell us' };
+export const RATE_WORDS = { hint: 'Helps decide which games stay', thanks: 'Thanks! Want to say why?', tell: 'Tell us' };
 const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5h4V21H3zM7 11l4.2-8.2c1.7 0 2.7 1.2 2.4 2.9L13 9h6.2c1.2 0 2 1.1 1.7 2.3l-2 8c-.2 1-1.1 1.7-2.1 1.7H7z"/></svg>';
 const btn = (t, v, now) => `<button type="button" class="${v > 0 ? 'up' : 'dn'}" data-act="rate" data-t="${t}" data-v="${v}" aria-pressed="${now === v}" aria-label="${v > 0 ? 'Like' : 'Don’t like'} ${esc(INFO[t].name)}">${THUMB}</button>`;
+// The small key at the right of "In rotation now" (Jared: a boxed sentence under it was too flashy).
+export const rateKey = () => `<p class="luratek"><span aria-hidden="true">${THUMB}${THUMB}</span>${RATE_WORDS.hint}</p>`;
 export const rateRow = t => { const now = ratingOf(t); return `<span class="lurate" data-rate="${t}">${btn(t, 1, now)}${btn(t, -1, now)}</span>`; };
 function sync(root = document) {
   for (const row of root.querySelectorAll('.lurate')) for (const b of row.children) b.setAttribute('aria-pressed', String(ratingOf(row.dataset.rate) === Number(b.dataset.v)));

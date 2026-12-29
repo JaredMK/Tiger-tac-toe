@@ -1101,9 +1101,20 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    card's own white with no lines or boxes (Jared: the first ones, a boxed strip of 44px, made every card a fifth taller
    and too showy). Picked: up filled green, down filled ink (red and yellow are the players'). Each takes taps on its half
    of the card, a little past the row above and below. Playtest on the card's back stays above it. */
-.lunowc.rated { grid-template-rows: 1fr auto; }
+.lunowc.rated { grid-template-rows: 1fr auto; align-self: stretch; }
+/* (the name keeps one line's room, not two, so the thumbs sit right under it and a card is as tall as a Coming soon one; a two-line name beside it stretches both) */
+.lunowc.rated .luf { display: grid; padding-bottom: 6px; }
+.lunowc.rated .lufin > b { flex: 1 0 auto; min-height: 1.12em; }
+@media (max-width: 350px) { .lunowc.rated .lufin > b { min-height: 2.24em; place-items: end center; } }   /* (the narrowest phones: the back needs the room) */
+.lurhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
+.lurhead > .luh { flex: none; margin: 0; }
+.lupage .luh ~ .lurhead { margin-top: 24px; } .lupage .lurhead ~ .luh { margin-top: 24px; }
+.luratek { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: 0; max-width: 168px; font: 700 14px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
+.luratek > span { flex: none; display: flex; gap: 3px; }
+.luratek svg { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .luratek svg + svg { transform: rotate(180deg); }
+@media (max-width: 374px) { .luratek { flex-direction: column; align-items: flex-end; gap: 2px; font-size: 13px; text-align: right; text-wrap: balance; } .luratek svg { width: 15px; height: 15px; } }
 .lunowc.rated > .luplay.btn { bottom: 31px; }
-.lurate { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 25px; box-sizing: border-box; margin-top: -3px; padding-bottom: 4px; border: 3px solid var(--ink); border-top: 0; background: #fff; }
+.lurate { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 25px; box-sizing: border-box; margin-top: -3px; padding-bottom: 5px; border: 3px solid var(--ink); border-top: 0; background: #fff; }
 .lurate > button { position: relative; display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0 15px; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .lurate > button::before { content: ''; position: absolute; inset: -8px 0 -13px; }
 .lurate > .dn { justify-content: flex-start; }

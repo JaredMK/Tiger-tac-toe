@@ -34,7 +34,7 @@ import { softName } from './board.js';
 import { rays } from './comic.js';
 import { KEY, premStar } from './config.js';
 import { fxAttr } from './fx.js';
-import { RATE_WORDS, closeRating, openRatings, rateRow } from './rate.js';
+import { closeRating, openRatings, rateKey, rateRow } from './rate.js';
 
 const LU_KEY = KEY + '.lineup';
 const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen, nw: v.nw && typeof v.nw === 'object' ? v.nw : {} }; } catch (e) { /* none kept */ } return { seen: null, nw: {} }; })();   // (nw: the new releases seen in the lineup, by type: their release moment)
@@ -257,7 +257,7 @@ export function renderLineup(screen) {
     <div class="luhead"><h1 class="lutitle ccpunch"><span>Game</span> <span>lineup</span></h1><button class="pn y gdone" data-act="lineup"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="lineup">
       ${L.soon.length ? `<h2 class="cap luh">Coming soon</h2><ul class="lusoonl">${L.soon.map((t, k) => soonCard(t, k)).join('')}</ul>` : ''}
-      <h2 class="cap luh">In rotation now</h2><p class="luoutn">${RATE_WORDS.hint}</p><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
+      <div class="lurhead"><h2 class="cap luh">In rotation now</h2>${rateKey()}</div><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
       ${L.out.length ? `<h2 class="cap luh">${OUT_WORDS.head}</h2><p class="luoutn">${OUT_WORDS.note}</p><ul class="lunowl luoutl">${L.out.map((t, k) => outCard(t, k + L.soon.length + L.now.length)).join('')}</ul>` : ''}
     </div></div>`;
 }
