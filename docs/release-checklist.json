@@ -5124,6 +5124,19 @@
           }
         },
         {
+          "id": "gem-swap-points-no-cap",
+          "title": "Gem Swap: Points to win can go past 80",
+          "steps": [
+            "On the admin page, open Games, Gem Swap, set Points to win to 120 and Save: it stays 120. Start a new square: each player's score reads /120."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "An automatic test of the setting, and three-digit scores looked at in a browser at two phone sizes. The admin page's own field was not saved by hand."
+          }
+        },
+        {
           "id": "long-shot-fast-small-cat",
           "title": "Long Shot: smaller cat, wider view, faster flight",
           "steps": [
