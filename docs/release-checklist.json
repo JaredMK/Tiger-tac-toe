@@ -5154,7 +5154,7 @@
             "Open Game lineup. Each game under In rotation now has a thumbs up and a thumbs down. Tap up: it turns green. Tap it again: it clears.",
             "Tap thumbs down: it turns black and a bar slides up at the bottom, \"Thanks! Want to say why?\". It leaves by itself after about 7 seconds.",
             "Tap Tell us, pick a reason or two, type a note and Send: it says Thanks. The keyboard must not hide the note or Send.",
-            "On the admin page, Schedule & votes, Player ratings lists each rated game with its counts, reasons and comments. Your own ratings are left out, so check with a tester account."
+            "On the admin page, Schedule & votes, Player ratings lists each rated game with its counts, reasons and comments. Your own ratings are on a line of their own under the list and are not counted."
           ],
           "who": "claude",
           "verified": {

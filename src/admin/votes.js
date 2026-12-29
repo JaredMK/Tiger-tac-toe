@@ -72,14 +72,19 @@ export function ratingsCard(data, o) {
   if (!data || data.rates === undefined) return head + '<p class="note bad">Ratings unavailable. Refresh to retry.</p>';
   const tally = rateTally(data.rates), names = o.names;
   const list = Object.keys(tally).filter(t => names[t]).sort((a, b) => (tally[b].down - tally[b].up) - (tally[a].down - tally[a].up) || tally[b].down - tally[a].down || String(names[a]).localeCompare(String(names[b])));
-  if (!list.length) return head + '<p class="note">No ratings yet. Players rate games in the Game lineup.</p>';
+  // (the owner's own, shown but never counted: with none to see, a rating of theirs looked lost)
+  const my = {};
+  for (const by of Object.values(data.rates)) for (const [t, r] of Object.entries(by || {})) if (r && r.own && names[t] && (r.v === 1 || r.v === -1) && !(my[t] && my[t].at > r.at)) my[t] = r;
+  const mine = Object.keys(my).sort((a, b) => String(names[a]).localeCompare(String(names[b]))).map(t => `${my[t].v > 0 ? '👍' : '👎'} ${esc(names[t])}${my[t].why || my[t].note ? ` (${esc([...whyWords(my[t].why), my[t].note].filter(Boolean).join(', '))})` : ''}`);
+  const own = mine.length ? `<p class="note"><b>Your own, not counted:</b> ${mine.join(' · ')}</p>` : '';
+  if (!list.length) return head + '<p class="note">No ratings from players yet. They rate games in the Game lineup.</p>' + own;
   const row = t => {
     const x = tally[t], why = RATE_WHY.filter(([id]) => x.why[id]).sort((a, b) => x.why[b[0]] - x.why[a[0]]).map(([id, w]) => `${w} (${x.why[id]})`).join(', ');
     const notes = x.notes.filter(n => n.note), who = n => (n.g ? 'Guest' : (data.raters && data.raters[n.uid]) || 'Player');
     return `<li><div class="rthead"><a href="#games/${esc(t)}"><b>${esc(names[t])}</b></a>${o.released(t) ? '' : '<span class="note">not in the lineup</span>'}<span class="rtn"><span>👍 <b>${x.up}</b></span><span>👎 <b>${x.down}</b></span><span class="note">${Math.round(100 * x.up / (x.up + x.down))}% like it</span></span></div>
       ${why ? `<div class="note">${esc(why)}</div>` : ''}${notes.length ? `<details data-rt="${esc(t)}"><summary>${notes.length} comment${notes.length === 1 ? '' : 's'}</summary><ul>${notes.map(n => `<li>${esc(n.note)} <span class="note">${esc(who(n))} · ${esc(day(n.at))}${n.why ? ' · ' + esc(whyWords(n.why).join(', ')) : ''}</span></li>`).join('')}</ul></details>` : ''}</li>`;
   };
-  return `${head}<p class="note">Thumbs up and down from the Game lineup, least liked first. Yours are left out.</p><ul class="rtlist">${list.map(row).join('')}</ul>`;
+  return `${head}<p class="note">Thumbs up and down from the Game lineup, least liked first.</p><ul class="rtlist">${list.map(row).join('')}</ul>${own}`;
 }
 
 // A week's notes and the games being considered for it. o adds: icon(t), statusBadge(t).
