@@ -15,7 +15,7 @@ import { SND, ownPress } from '../../audio/sound.js';
 import { durRate } from '../../core/timer.js';
 import { tune } from '../../core/tune.js';
 import { attemptMove } from '../../net/moves.js';
-import { NATIVE, haptic, siteUrl } from '../../net/platform.js';
+import { LIVE_BUILD, NATIVE, haptic, siteUrl } from '../../net/platform.js';
 import { blocked } from '../../net/room.js';
 import { NT, REDUCED, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
@@ -32,8 +32,9 @@ import { notePhoto } from '../../ui/words.js';
 export const ownLine = true;
 export const replay = { synth: () => [] };                         // the move is its pin: drawn from the flash, never pressed in
 export const GPNV = { zoom: 12, tap: 8, grab: 26, ease: 420, step: 2 };   // the closest zoom; a press that moves less than `tap` px is a tap; how near the draft pin a drag takes it; the map's own moves (ms); a press on +
-// (the iOS app has the first PHOTO_APP inside it, so it plays with no connection; the rest are the site's)
-export const photoFile = i => `${NATIVE && i >= PHOTO_APP ? siteUrl() : ''}assets/geopin/${String(i + 1).padStart(3, '0')}.webp`;
+// (the App Store's app has the first PHOTO_APP inside it, so it plays with no connection; the rest are the site's, and all of
+// them in a live update, which leaves the photos out to stay small: scripts/build-live.js)
+export const photoFile = i => `${NATIVE && (LIVE_BUILD || i >= PHOTO_APP) ? siteUrl() : ''}assets/geopin/${String(i + 1).padStart(3, '0')}.webp`;
 
 // ---- the projection (Miller's, 360 wide; the top edge at 78 north, the bottom at 57 south) ----
 const rad = Math.PI / 180, TOP = 78, FOOT = -57, clamp = (v, a, b) => Math.max(a, Math.min(b, v));

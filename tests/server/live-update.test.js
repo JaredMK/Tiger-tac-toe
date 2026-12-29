@@ -42,8 +42,8 @@ test('the key: none is no update, GitHub\'s flattened line ends are read, a weak
 });
 
 test('left out: what the app never needs or keeps for itself; the game stays', () => {
-  for (const f of ['src/main.js', 'assets/clips/bj.mp4', 'icons-comic.html', 'b/manifest.json', '.build', 'assets/app/icon-1024.png']) assert.ok(leftOut(f), f);
-  for (const f of ['index.html', 'src/env.js', 'b/main-ABC.js', 'trivia.json', 'privacy.html', 'photo-credits.html', 'assets/geopin/001.webp']) assert.ok(!leftOut(f), f);
+  for (const f of ['src/main.js', 'assets/clips/bj.mp4', 'icons-comic.html', 'b/manifest.json', '.build', 'assets/app/icon-1024.png', 'assets/geopin/001.webp']) assert.ok(leftOut(f), f);
+  for (const f of ['index.html', 'src/env.js', 'b/main-ABC.js', 'trivia.json', 'privacy.html', 'photo-credits.html']) assert.ok(!leftOut(f), f);
 });
 
 test('the app: the plugin\'s settings and reasons are written by the setup, the key only into the app\'s own copy', () => {

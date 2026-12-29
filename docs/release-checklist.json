@@ -20,6 +20,7 @@
           "title": "The app updates itself",
           "steps": "Seen working on your iPhone December 22, 2026. Tick this unless a later staging deploy fails to reach the app after you open it for half a minute, close it and open it again.",
           "covers": [
+            "app-update-smaller-retry",
             "live-app-updates"
           ]
         }
@@ -5191,6 +5192,15 @@
             "on": "2026-12-29",
             "how": "The card looked at in a browser at a phone's size with the setting at 3, 2 and 1, and an automatic test. Not tried on a real phone."
           }
+        },
+        {
+          "id": "app-update-smaller-retry",
+          "title": "iPhone app: updates arrive faster and try again",
+          "steps": [
+            "After a release, open the app and leave it open for a minute or two, then close it fully and open it again: it is on the new version (Report a problem shows the build in small print).",
+            "On a slow connection it may take a second try, which the app now makes by itself while it stays open."
+          ],
+          "who": "you"
         }
       ]
     }

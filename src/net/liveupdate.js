@@ -15,7 +15,7 @@ import { busyNow, busyOff, busyOn } from '../ui/busy.js';
 import { APP_VERSION, KEY } from '../ui/config.js';
 import { state } from '../ui/app.js';
 
-export const LIVE_UP = { every: 15 * 60e3, first: 5000, tries: 2, setMs: 2500, maxBytes: 80e6 };
+export const LIVE_UP = { every: 15 * 60e3, first: 5000, tries: 2, again: [5000, 30e3, 120e3], setMs: 2500, maxBytes: 80e6 };
 const SAVED = KEY + '.live';
 const meta = name => { try { return document.querySelector(`meta[name="${name}"]`)?.content || ''; } catch (e) { return ''; } };
 const own = () => Number(meta('ttc-seq')) || 0;                // (none: a build without the key, or a development one: never updated)
@@ -86,11 +86,19 @@ export async function liveReady() {
 }
 
 // Look for a newer game and download it. True: one is waiting.
-let asked = 0, looking = null;
+// A download that fails (a connection that goes quiet for a minute is given up on by the phone, and starts over from nothing) is
+// tried again while the app stays open, LIVE_UP.again apart, not left for the next opening (December 2026, Jared's phone:
+// five openings in a row on the old game).
+let asked = 0, looking = null, fails = 0, retry = null;
+function lookAgain() {
+  const ms = LIVE_UP.again[fails++];
+  if (ms == null || retry) return;
+  retry = setTimeout(() => { retry = null; if (document.visibilityState !== 'hidden') liveCheck(true); }, ms);   // (hidden: looked for as it comes back, liveSeen)
+}
 export function liveCheck(force = false, now = Date.now()) {
   if (!up() || (!force && asked && now - asked < LIVE_UP.every)) return Promise.resolve(false);
   asked = now;
-  return (looking = looking || look().catch(e => { asked = 0; devError('live', 'look: ' + (e && e.message)); return false; }).finally(() => { looking = null; }));
+  return (looking = looking || look().then(r => { fails = 0; return r; }, e => { asked = 0; devError('live', 'look: ' + (e && e.message)); lookAgain(); return false; }).finally(() => { looking = null; }));
 }
 async function look() {
   const u = up(), s = read();

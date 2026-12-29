@@ -58,6 +58,13 @@ if (isMainThread) {
     const f = await run({ failDownload: true, steps: ['now'] });
     assert.deepEqual(f.got, [false]); assert.equal(f.opened.length, 1, 'a download that failed');
   });
+  test('a download that fails is tried again by itself while the app is open, a few times, never while it is away', async () => {
+    const n = r => r.calls.filter(c => c[0] === 'download').length;
+    const r = await run({ failFirst: 2, steps: ['quick', 'check', 'wait'] });
+    assert.equal(n(r), 3); assert.equal(r.live.p.v, 'bbbbbbb', 'the third one came');
+    assert.equal(n(await run({ failDownload: true, steps: ['quick', 'check', 'wait'] })), 4, 'then left alone');
+    assert.equal(n(await run({ failDownload: true, away: true, steps: ['quick', 'check', 'wait'] })), 1);
+  });
   test('a change over that fails is let go of and the game starts as it was', async () => {
     const r = await run({ store: waiting, failSet: true, steps: ['boot'] });
     assert.deepEqual(r.got, [false]); assert.equal(r.live.p, undefined);
@@ -68,7 +75,7 @@ if (isMainThread) {
   const rec = (name, ret) => async a => { calls.push(a === undefined ? [name] : [name, a]); return ret; };
   const CapacitorUpdater = {
     notifyAppReady: rec('notifyAppReady', {}), list: rec('list', { bundles: [] }), current: rec('current', { bundle: { id: 'builtin' } }), delete: rec('delete'),
-    download: async a => { calls.push(['download', a]); if (o.failDownload) throw new Error('checksum'); return { id: 'got' }; },
+    download: async a => { calls.push(['download', a]); if (o.failDownload || (o.failFirst || 0) >= calls.filter(c => c[0] === 'download').length) throw new Error('checksum'); return { id: 'got' }; },
     set: async a => { calls.push(['set', a]); if (o.failSet) throw new Error('gone'); },
   };
   const g = globalThis, def = (k, v) => Object.defineProperty(g, k, { value: v, configurable: true, writable: true });
@@ -77,7 +84,7 @@ if (isMainThread) {
   def('sessionStorage', { getItem: () => null, setItem() {}, removeItem() {} });
   def('location', { href: 'capacitor://localhost/', origin: 'capacitor://localhost', hostname: 'localhost', protocol: 'capacitor:', search: '', hash: '', pathname: '/' });
   def('navigator', { userAgent: 'node', onLine: true });
-  def('document', new Proxy({ hidden: false, activeElement: null, documentElement: el(), body: el(), head: el(), addEventListener() {}, createElement: el, getElementById: () => el(),
+  def('document', new Proxy({ hidden: false, visibilityState: o.away ? 'hidden' : 'visible', activeElement: null, documentElement: el(), body: el(), head: el(), addEventListener() {}, createElement: el, getElementById: () => el(),
     querySelector: q => (/ttc-seq/.test(q) ? (o.seq ? { content: String(o.seq) } : null) : /dialog/.test(q) ? (o.dialog ? {} : null) : /^meta/.test(q) ? null : el()), querySelectorAll: () => [] }, {}));
   if (!o.web) def('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { CapacitorUpdater, App: { getInfo: async () => ({ build: String(o.build) }), addListener() {} } } });
   def('open', (...a) => { opened.push(a[0]); return {}; });
@@ -88,7 +95,7 @@ if (isMainThread) {
   const { state } = await import('../../src/ui/app.js'), L = await import('../../src/net/liveupdate.js'), P = await import('../../src/net/platform.js');
   state.screen = o.screen || 'menu'; state.online = o.online ? {} : null;
   if (o.version !== 'aaaaaaa') { kept.set(KEY + '.live', kept.get(KEY + '.live').replaceAll('"bbbbbbb":', '"dev":')); }   // (this checkout calls itself 'dev')
-  const STEP = { boot: () => L.liveBoot(), ready: () => L.liveReady(), check: () => L.liveCheck(true), off: () => L.setLive({ ios: false }), on: () => L.setLive(null), hide: async () => { L.liveSeen(false); await new Promise(r => setTimeout(r, 30)); }, now: () => L.updateNow(() => {}) };
+  const STEP = { quick: () => { L.LIVE_UP.again = [5, 5, 5]; }, wait: () => new Promise(r => setTimeout(r, 250)), boot: () => L.liveBoot(), ready: () => L.liveReady(), check: () => L.liveCheck(true), off: () => L.setLive({ ios: false }), on: () => L.setLive(null), hide: async () => { L.liveSeen(false); await new Promise(r => setTimeout(r, 30)); }, now: () => L.updateNow(() => {}) };
   const got = [];
   for (const s of o.steps) got.push(await STEP[s]());
   parentPort.postMessage({ got, calls, opened, site: P.inviteSite(), live: JSON.parse(kept.get(KEY + '.live')) });

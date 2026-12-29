@@ -9,6 +9,7 @@ const cap = () => (typeof window !== 'undefined' && window.Capacitor) || null;
 // The platform: 'ios' inside the app, 'web' anywhere else (a browser, the home screen, the tests).
 export const PLATFORM = (() => { try { const c = cap(); return c && c.isNativePlatform && c.isNativePlatform() === true && c.getPlatform() === 'ios' ? 'ios' : 'web'; } catch (e) { return 'web'; } })();
 export const NATIVE = PLATFORM !== 'web';
+export const LIVE_BUILD = (() => { try { return NATIVE && !!document.querySelector('meta[name="ttc-live"]'); } catch (e) { return false; } })();   // (the app running a live update rather than the App Store's own files: scripts/build-app.js)
 export const plugin = name => { const c = NATIVE && cap(); return (c && c.Plugins && c.Plugins[name]) || null; };   // (the app's native plugins: never on the web)
 export const clientInfo = () => ({ v: CLIENT_VERSION, p: PLATFORM });
 // The game's public address (links and invites point here, wherever the game runs): the page's own on the web (staging's

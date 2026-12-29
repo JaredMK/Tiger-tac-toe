@@ -21,9 +21,10 @@ const ROOT = path.join(__dirname, '..');
 const NATIVE_MIN = 2612220000;
 
 // Left out of the update: the unbundled sources (all but src/env.js), the walkthroughs' films (the app fetches each once and
-// keeps it: src/ui/clipdata.js), and pages of the site alone.
+// keeps it: src/ui/clipdata.js), Drop a Pin's photos (three quarters of the file, and on a slow connection the plugin gives up
+// on a big one: December 2026, Jared's phone; the site's are used, src/games/geopin/view.js), and pages of the site alone.
 const KEEP_SRC = 'src/env.js';
-const leftOut = f => (f.startsWith('src/') && f !== KEEP_SRC) || /^assets\/(clips|icon-options|design-review|turn-indicator|app)\//.test(f)
+const leftOut = f => (f.startsWith('src/') && f !== KEEP_SRC) || /^assets\/(clips|geopin|icon-options|design-review|turn-indicator|app)\//.test(f)
   || /^(icons[^/]*|design-review|turn-indicator|support)\.html$/.test(f) || f === 'b/manifest.json' || f.split('/').some(p => p.startsWith('.'));
 function files(dir, base = '') {
   return fs.readdirSync(path.join(dir, base), { withFileTypes: true }).flatMap(e => {
