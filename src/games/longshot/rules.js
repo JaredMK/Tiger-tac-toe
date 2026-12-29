@@ -32,11 +32,16 @@ import { dcos, dsin } from '../tanks/rules.js';
 // steps a flight may take; vmax: the fastest a cat ever goes forward; rest: a landing slower than this slides
 // instead of bouncing; sw, tw: half a spike patch's and half a trampoline's width; kr, br: a keg's and a floating
 // thing's size; ky: a keg's middle above the ground; first, tail: nothing stands this near the start or the finish;
-// near: a replaced thing appears within this far of where the old one stood; min: the least a launch gains.)
-export const LS = { hz: 120, R: 3.5, cy: 5.5, bar: 8, amin: 10, amax: 80, pmin: 20, pmax: 100, cap: 2400, vmax: 68, rest: 9, sw: 5, tw: 6, kr: 4, ky: 4, br: 4.5, first: 18, tail: 10, near: 30, min: 2 };
+// near: a replaced thing appears within this far of where the old one stood; min: the least a launch gains; tmax:
+// the most a trampoline throws a cat up, tvx: the forward speed it adds; kx: the share of a keg's or bomb's kick that
+// goes forward; rv, rup: a rocket's speed forward and upward, rout, rvy: the cat's as it lets go.)
+// (29 December 2026, Jared: "not going fast": the whole flight runs one and a half times as fast as before: every
+// speed times 1.5, gravity and the slide's slowing times 2.25, so a launch flies the very same path in two thirds of
+// the time; `v: 3`.)
+export const LS = { hz: 120, R: 3.5, cy: 5.5, bar: 8, amin: 10, amax: 80, pmin: 20, pmax: 100, cap: 2400, vmax: 102, rest: 13.5, sw: 5, tw: 6, kr: 4, ky: 4, br: 4.5, first: 18, tail: 10, near: 30, min: 2, tmax: 66, kx: 0.5, tvx: 4.5, rv: 108, rup: 13.5, rout: 81, rvy: 21 };
 // The move's moments (ms; a base figure each): the fuse before the shot, the flight at its own time, the stop, the hold.
-export const LST = { pre: 700, stop: 900, win: 1500, hold: 500 };
-export const LS_DEF = { len: 1800, spikes: 26, tramps: 10, kegs: 9, bombs: 15, rockets: 4, speed: 60, gravity: 45, bounce: 55, grip: 80, slide: 45, kegKick: 34, bombKick: 28, tramp: 30, rocketSecs: 4, even: 'on', aimMs: 1700, powMs: 1100,
+export const LST = { pre: 500, stop: 700, win: 1500, hold: 500 };
+export const LS_DEF = { len: 2000, spikes: 20, tramps: 11, kegs: 10, bombs: 17, rockets: 4, speed: 90, gravity: 100, bounce: 55, grip: 80, slide: 100, kegKick: 51, bombKick: 42, tramp: 45, rocketSecs: 3, even: 'on', aimMs: 1700, powMs: 1100,
   aiAng: 4, aiPow: 6, aiAngHard: 2.5, aiPowHard: 3.5, aiAngEasy: 14, aiPowEasy: 22 };
 export function lsCfg(mini) {
   const t = Object.assign({}, LS_DEF, tune(mini));
@@ -54,7 +59,7 @@ export function lsHash(a, b) { let h = (a ^ Math.imul(b + 1, 0x9E3779B1)) | 0; h
 // stands (0 to 1) `ms` after it began; lsSweep the angle and the power at that moment.
 export function lsWave(ms, per) { const f = ((ms / Math.max(1, per)) % 1 + 1) % 1; return f < 0.5 ? 2 * f : 2 - 2 * f; }
 export const lsSweep = (c, ms) => ({ a: Math.round(LS.amin + lsWave(ms, c.aimMs) * (LS.amax - LS.amin)), p: Math.round(LS.pmin + lsWave(ms + c.powMs * 0.3, c.powMs) * (LS.pmax - LS.pmin)) });
-export const stale = mini => mini.v !== 2;                        // (a square from before the bouncier course: dealt again as the record is read, core/records.js)
+export const stale = mini => mini.v !== 3;                        // (a square from before the faster flight: dealt again as the record is read, core/records.js)
 
 // ---- the deal ----
 // The course: the things on the ground one to a stretch (so no two stand nearer than 12), the floating ones likewise.
@@ -74,7 +79,7 @@ function deal(t, r) {
 }
 export function create(type, rng) {
   const t = Object.assign({}, LS_DEF, tuneLive(type)), r = needRng(rng);
-  return { type, v: 2, seed: randInt(r, 0x7fffffff), len: t.len, at: { X: 0, O: 0 }, n: { X: 0, O: 0 }, it: deal(t, r), sp: 0, final: null, last: null };
+  return { type, v: 3, seed: randInt(r, 0x7fffffff), len: t.len, at: { X: 0, O: 0 }, n: { X: 0, O: 0 }, it: deal(t, r), sp: 0, final: null, last: null };
 }
 
 // ---- the flight ----
@@ -93,8 +98,8 @@ export function lsFly(c, it, x0, m, tr) {
     if (path) path.push(x, y);
     if (!over && x >= L) { over = true; note('finish'); }
     if (ride > 0) {                                                // on a rocket: straight ahead, a little upwards
-      x += 72 * dt; y += 9 * dt; ride--;
-      if (!ride) { vx = 54; vy = 14; air = true; note('ride'); }
+      x += LS.rv * dt; y += LS.rup * dt; ride--;
+      if (!ride) { vx = LS.rout; vy = LS.rvy; air = true; note('ride'); }
       continue;
     }
     if (air) { vy -= g; x += vx * dt; y += vy * dt; } else {
@@ -112,8 +117,8 @@ export function lsFly(c, it, x0, m, tr) {
         const dy = y - (k === 'k' ? LS.ky : q[2]), rr = R + (k === 'k' ? LS.kr : LS.br);
         if (dx * dx + dy * dy > rr * rr) continue;
         gone[i] = 1; used.push(i); hits[k]++; hit = true;
-        if (k === 'k') { vx += c.kegKick / 2; vy = vy > c.kegKick ? vy : c.kegKick; air = true; cap(); note('k'); }
-        else if (k === 'b') { vx += c.bombKick / 2; vy = vy > c.bombKick ? vy : c.bombKick; air = true; cap(); note('b'); }
+        if (k === 'k') { vx += c.kegKick * LS.kx; vy = vy > c.kegKick ? vy : c.kegKick; air = true; cap(); note('k'); }
+        else if (k === 'b') { vx += c.bombKick * LS.kx; vy = vy > c.bombKick ? vy : c.bombKick; air = true; cap(); note('b'); }
         else { ride = c.ride; air = true; note('r'); }
       }
     }
@@ -124,8 +129,8 @@ export function lsFly(c, it, x0, m, tr) {
       for (let i = lo; i < it.length; i++) { const q = it[i]; if (q[1] - x > 12) break; if ((q[0] === 's' && Math.abs(x - q[1]) <= LS.sw) || (q[0] === 't' && Math.abs(x - q[1]) <= LS.tw)) { under = q[0]; break; } }
       if (under === 's') { hits.s++; end = 'spike'; note('s'); break; }
       if (under === 't') {
-        const up = air ? Math.max(c.tramp, Math.min(44, -vy)) : c.tramp * 0.8;
-        hits.t++; vy = up; vx += 3; cap(); air = true; note('t', up);
+        const up = air ? Math.max(c.tramp, Math.min(LS.tmax, -vy)) : c.tramp * 0.8;
+        hits.t++; vy = up; vx += LS.tvx; cap(); air = true; note('t', up);
       } else if (air) {
         if (-vy > LS.rest) { note('bounce', -vy); vy = -vy * c.bounce; vx *= c.grip; }
         else { vy = 0; air = false; note('slide'); }
