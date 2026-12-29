@@ -90,7 +90,7 @@ for (const [type, G] of Object.entries(GAMES)) test(`${type}: a stop made stays 
     await p.waitForTimeout(400); await stop();
     const l = await p.evaluate(() => window.state.squares[0].mini.last);
     assert.ok(l, 'one more stop and the move is made'); assert.equal(l[theirs], one.kept.v[ours], 'with the first stop as it was made');
-    await p.waitForFunction(() => window.state.screen === 'board' && !window.state.flash && !window.state.done);
+    await p.waitForFunction(() => window.state.screen === 'board' && !window.state.flash && !window.state.done, null, { timeout: 30000 });   // (a lucky Long Shot throw bounces on for up to about 22 s; 1 in 25 runs past 9)
     // the next turn: a fresh try, the board free
     await p.waitForFunction(() => window.state.turn !== window.state.cpu && window.state.screen === 'board' && !window.state.flash && !window.state.done && !window.state.spot, null, { timeout: 30000 });
     const open = await p.evaluate(t => [0, 4].find(i => !window.state.squares[i].owner && window.state.squares[i].mini.type === t), type);
