@@ -20,10 +20,10 @@ test('longshot: Admin only, skill, shared; its settings; the deal: a course in o
   for (const f of E.gameFields('longshot')) assert.equal(R.LS_DEF[f.k], f.def, `${f.k}: the rules' default is the setting's`);
   for (let g = 0; g < 200; g++) {
     const m = E.newMini('longshot', E.makeRng('d' + g));
-    assert.deepEqual([m.v, m.len, m.at, m.n, m.sp, m.final, m.last], [2, 1800, { X: 0, O: 0 }, { X: 0, O: 0 }, 0, null, null]);
+    assert.deepEqual([m.v, m.len, m.at, m.n, m.sp, m.final, m.last], [3, 2000, { X: 0, O: 0 }, { X: 0, O: 0 }, 0, null, null]);
     assert.ok(Number.isInteger(m.seed));
     const count = k => m.it.filter(q => q[0] === k).length;
-    assert.deepEqual(['s', 't', 'k', 'b', 'r'].map(count), [26, 10, 9, 15, 4]);
+    assert.deepEqual(['s', 't', 'k', 'b', 'r'].map(count), [20, 11, 10, 17, 4]);
     for (let i = 0; i < m.it.length; i++) {
       const q = m.it[i]; assert.ok(Number.isInteger(q[1]) && Number.isInteger(q[2]) && q[1] >= LS.first && q[1] <= m.len - LS.tail, `at ${q[1]}`);
       if (i) assert.ok(q[1] >= m.it[i - 1][1], 'in order along the course');
@@ -39,7 +39,7 @@ test('longshot: the two sweeps: each runs there and back between its ends, both 
   let lo = [99, 999], hi = [0, 0], turned = 0, was = null;
   for (let ms = 0; ms < 6000; ms += 7) { const s = R.lsSweep(c, ms); assert.ok(R.lsOk(s), JSON.stringify(s)); lo = [Math.min(lo[0], s.a), Math.min(lo[1], s.p)]; hi = [Math.max(hi[0], s.a), Math.max(hi[1], s.p)]; if (was && Math.abs(s.a - was.a) > 2) turned++; was = s; }
   assert.deepEqual([lo, hi, turned], [[LS.amin, LS.pmin], [LS.amax, LS.pmax], 0], 'every angle and power can be stopped on, and the barrel never jumps');
-  assert.equal(R.stale({ v: 1 }), true); assert.equal(R.stale(E.newMini('longshot', E.makeRng('st'))), false);
+  assert.equal(R.stale({ v: 2 }), true); assert.equal(R.stale(E.newMini('longshot', E.makeRng('st'))), false);
 });
 
 test('longshot: a move is an angle and a power, whole numbers in range; anything else is refused and changes nothing', () => {
@@ -119,7 +119,7 @@ test('longshot: nothing is hidden and the flash carries the launch with the cour
   const st = E.newMatch(E.makeRng('fl'), { games: ['longshot'] }); st.turn = 'X';
   const mini = st.squares[4].mini; assert.deepEqual(R.publicView(mini), mini);
   assert.ok(E.playMove(st, 4, { a: 40, p: 90 }, E.makeRng('s')).ok);
-  const f = st.flash, l = f.ls; assert.ok(l && l.by === 'X' && l.a === 40 && l.p === 90 && Array.isArray(l.it0) && l.len === 1800);
+  const f = st.flash, l = f.ls; assert.ok(l && l.by === 'X' && l.a === 40 && l.p === 90 && Array.isArray(l.it0) && l.len === 2000);
   const T = R.lsTimes(l); assert.equal(T.fire, R.LST.pre); assert.ok(Math.abs(T.fly - l.n / LS.hz * 1000) < 1e-6); assert.equal(R.flashMs(f), T.end); assert.ok(T.end > T.land);
   assert.equal(R.flashMs({ ls: { by: 'X', claim: 1 } }), 0); assert.equal(R.timeoutClose(mini, 'X'), null);
 });

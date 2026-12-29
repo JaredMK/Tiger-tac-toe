@@ -20,7 +20,7 @@ const draw = (mini, o = {}) => V.screen(state.squares[4], null, o.d || null, min
 
 test('longshot: the screen: two tallies in meters, the course, the reserved line, the one button for the two taps; every control a longshot- act, none a move', () => {
   const mini = fresh(), html = draw(mini);
-  assert.ok(/class="g-lgs pc-X"/.test(html)); assert.equal((html.match(/class="ctal /g) || []).length, 2); assert.ok(html.includes('aria-label="0 of 1800 meters"'));
+  assert.ok(/class="g-lgs pc-X"/.test(html)); assert.equal((html.match(/class="ctal /g) || []).length, 2); assert.ok(html.includes('aria-label="0 of 2000 meters"'));
   assert.ok(html.includes('<div class="lgsfield live"><canvas class="lgscv"')); assert.ok(html.includes('<p class="lgsline"></p>'), 'the line keeps its room, empty');
   assert.deepEqual([...html.matchAll(/data-act="([^"]+)"/g)].map(m => m[1]), ['longshot-tap']);
   assert.ok(!/data-m=/.test(html) && !/data-act="move"/.test(html), 'two taps: no control is a move'); assert.ok(!/disabled/.test(html));
@@ -65,7 +65,7 @@ test('longshot: the miniature: a picture of the course with both cats, each one\
   const mini = fresh(), html = V.miniature(mini, false);
   assert.ok(/<svg class="tlgs"/.test(html) && html.includes('class="tlgsh X"') && html.includes('class="tlgsh O"') && html.includes('class="tlgsf"'));
   assert.equal((html.match(/--w:0\.0%/g) || []).length, 2);
-  mini.at.X = 900; mini.at.O = 1900; const h2 = V.miniature(mini, true); assert.ok(h2.includes('--w:50.0%') && h2.includes('--w:100.0%'));
+  mini.at.X = 1000; mini.at.O = 2100; const h2 = V.miniature(mini, true); assert.ok(h2.includes('--w:50.0%') && h2.includes('--w:100.0%'));
   assert.ok(!/<text|undefined|NaN/.test(html + h2));
 });
 

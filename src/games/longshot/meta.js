@@ -1,7 +1,7 @@
 // Long Shot: its names, its "?" explainer, its icon, its release default and its settings (December 2026).
 export const info = { name: 'Long Shot', hint: 'Launch your cat down the course. Bombs and trampolines send it farther, spikes stop it' };
 export const release = 'admin';   // the default (the admin's dashboard can change it)
-export const minVersion = '1.70.0';   // the oldest client version that has this game (core/client.js)
+export const minVersion = '1.77.0';   // the oldest client version that has this game (core/client.js; 1.77.0: the faster flight)
 export const category = 'skill';   // the game's kind, shown in its "?" explainer: 'luck', 'skill' or 'brain'
 export const placeholder = false;   // never on a new state's placeholder board (games/index.js PLACE_TYPES): the seeded deals stay as they were
 export const explainer = { name: 'Long Shot', play: 'Your cannon swings up and down while the power meter runs up and down. Tap once to stop the angle. Tap again to stop the power and launch your cat. Powder kegs, sky bombs, rockets and trampolines send it farther. Spikes stop it. Your next launch starts where your cat stopped.', win: 'Be the first to get your cat past the finish line, {len} m away.' };
@@ -13,22 +13,22 @@ export const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // the angle (degrees) and on the power (points), a normal spread each, by level.
 // Tuned by tests/sim/longshot.sim.js (see its header for the numbers).
 export const TUNE = [
-  { k: 'len', label: 'Course length (m)', def: 1800, min: 200, max: 3000, step: 50, group: 'Board' },
-  { k: 'spikes', label: 'Spike patches on the course', def: 26, min: 0, max: 30, step: 1, group: 'Board' },
-  { k: 'tramps', label: 'Trampolines on the course', def: 10, min: 0, max: 30, step: 1, group: 'Board' },
-  { k: 'kegs', label: 'Powder kegs on the course', def: 9, min: 0, max: 30, step: 1, group: 'Board' },
-  { k: 'bombs', label: 'Sky bombs over the course', def: 15, min: 0, max: 30, step: 1, group: 'Board' },
+  { k: 'len', label: 'Course length (m)', def: 2000, min: 200, max: 6000, step: 50, group: 'Board' },
+  { k: 'spikes', label: 'Spike patches on the course', def: 20, min: 0, max: 30, step: 1, group: 'Board' },
+  { k: 'tramps', label: 'Trampolines on the course', def: 11, min: 0, max: 30, step: 1, group: 'Board' },
+  { k: 'kegs', label: 'Powder kegs on the course', def: 10, min: 0, max: 30, step: 1, group: 'Board' },
+  { k: 'bombs', label: 'Sky bombs over the course', def: 17, min: 0, max: 30, step: 1, group: 'Board' },
   { k: 'rockets', label: 'Rockets over the course', def: 4, min: 0, max: 30, step: 1, group: 'Board' },
   { k: 'even', label: 'Equal turns: the other player gets one launch to answer', def: 'on', opts: ['off', 'on'], group: 'Rules' },
-  { k: 'speed', label: 'A full-power shot\'s speed', def: 60, min: 40, max: 90, step: 1, group: 'Rules' },
-  { k: 'gravity', label: 'Gravity', def: 45, min: 30, max: 100, step: 1, group: 'Rules' },
+  { k: 'speed', label: 'A full-power shot\'s speed', def: 90, min: 40, max: 150, step: 1, group: 'Rules' },
+  { k: 'gravity', label: 'Gravity', def: 100, min: 30, max: 250, step: 1, group: 'Rules' },
   { k: 'bounce', label: 'A bounce keeps this much height (%)', def: 55, min: 0, max: 80, step: 5, group: 'Rules' },
   { k: 'grip', label: 'A bounce keeps this much forward speed (%)', def: 80, min: 30, max: 100, step: 5, group: 'Rules' },
-  { k: 'slide', label: 'How fast a slide slows down', def: 45, min: 10, max: 120, step: 5, group: 'Rules' },
-  { k: 'kegKick', label: 'Powder keg: how hard it blasts', def: 34, min: 5, max: 60, step: 1, group: 'Rules' },
-  { k: 'bombKick', label: 'Sky bomb: how hard it kicks', def: 28, min: 5, max: 60, step: 1, group: 'Rules' },
-  { k: 'tramp', label: 'Trampoline: the least it throws a cat up', def: 30, min: 10, max: 48, step: 1, group: 'Rules' },
-  { k: 'rocketSecs', label: 'Rocket: how long the ride lasts (tenths of a second)', def: 4, min: 2, max: 20, step: 1, group: 'Rules' },
+  { k: 'slide', label: 'How fast a slide slows down', def: 100, min: 10, max: 250, step: 5, group: 'Rules' },
+  { k: 'kegKick', label: 'Powder keg: how hard it blasts', def: 51, min: 5, max: 120, step: 1, group: 'Rules' },
+  { k: 'bombKick', label: 'Sky bomb: how hard it kicks', def: 42, min: 5, max: 120, step: 1, group: 'Rules' },
+  { k: 'tramp', label: 'Trampoline: the least it throws a cat up', def: 45, min: 10, max: 100, step: 1, group: 'Rules' },
+  { k: 'rocketSecs', label: 'Rocket: how long the ride lasts (tenths of a second)', def: 3, min: 1, max: 20, step: 1, group: 'Rules' },
   { k: 'aimMs', label: 'Angle sweep: time up and back down (ms)', def: 1700, min: 600, max: 4000, step: 50, group: 'Timing' },
   { k: 'powMs', label: 'Power meter: time up and back down (ms)', def: 1100, min: 400, max: 4000, step: 50, group: 'Timing' },
   { k: 'aiAng', label: 'Angle error (degrees)', def: 4, min: 0, max: 30, step: 0.25, group: 'Computer: Normal' },

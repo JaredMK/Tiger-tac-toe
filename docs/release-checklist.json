@@ -684,10 +684,11 @@
         {
           "id": "your-long-shot",
           "title": "Long Shot (cat cannon game)",
-          "steps": "Turn it on in Admin, Test play or a match. Launch a few times on your iPhone: the barrel and the power meter both move, tap once to stop the angle and again to stop the power and launch. Judge whether the two taps feel right and how fast the sweeps are, how the cat's flight looks and sounds, and whether 1,800 m (about 5 launches) is the right length. Finish a square.",
+          "steps": "Turn it on in Admin, Test play or a match. Launch a few times on your iPhone: the barrel and the power meter both move, tap once to stop the angle and again to stop the power and launch. Judge whether the two taps feel right and how fast the sweeps are, how the cat's flight looks and sounds, and whether the cat is small enough and the flight fast enough, and whether 2,000 m (about 4 launches) is the right length. Finish a square.",
           "covers": [
             "long-shot-new-game",
-            "long-shot-cat-two-taps"
+            "long-shot-cat-two-taps",
+            "long-shot-fast-small-cat"
           ]
         },
         {
@@ -5121,6 +5122,17 @@
             "on": "2026-12-29",
             "how": "Automatic tests, and a square won with one tile open in a browser at a phone's size. The admin page's own field was not saved by hand."
           }
+        },
+        {
+          "id": "long-shot-fast-small-cat",
+          "title": "Long Shot: smaller cat, wider view, faster flight",
+          "steps": [
+            "Open Long Shot (Admin only) and launch. The cat is small, and you can see the spikes, kegs and bombs coming before it reaches them.",
+            "The flight is quick: the cat crosses the screen in about a second at full speed, and most launches are over in about 4 seconds.",
+            "Judge on your iPhone whether it now feels fast and fun, and whether the cat is the right size.",
+            "Finish a square: the course is 2,000 m, about 4 launches each."
+          ],
+          "who": "you"
         }
       ]
     }

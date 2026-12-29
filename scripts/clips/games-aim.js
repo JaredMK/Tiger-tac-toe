@@ -254,7 +254,8 @@ export const SCRIPTS = {
         await stop(h, meets(t => lsSweep(c, t - a().t0).p, h.clock() + 600, mv.p, 0)); h.hide();
         if (first) { await h.wait(1300); h.cue(); }
       };
-      h.cue(); await h.wait(700); await shoot(far(h.mini(), f => f.hits.k + f.hits.b + f.hits.r + f.hits.t >= 2 && f.n > 300 && f.n < 840), true); await h.mine(); await h.wait(300);
+      h.cue(); await h.wait(700); const met = f => f.hits.k + f.hits.b + f.hits.r + f.hits.t; let one; try { one = far(h.mini(), f => met(f) >= 2 && f.n > 200 && f.n < 840); } catch (e) { one = far(h.mini(), f => met(f) >= 1 && f.n > 150 && f.n < 1000); }
+      await shoot(one, true); await h.mine(); await h.wait(300);
       await later(h, m => { m.at = { X: m.len - 75, O: m.len - 260 }; m.n = { X: 3, O: 4 }; }, 900); await shoot(far(h.mini(), f => f.over && f.n < 560)); await h.won();
     },
   },
