@@ -1,7 +1,17 @@
 'use strict';
 // Long Shot: the computer against itself (`npm run sim -- longshot`). The numbers this file prints are in its last
 // lines of comment; the first test holds the defaults to the targets (first mover 45-60%, 3 to 6 turns each).
-// What the numbers say (26 December 2026, the bouncier course: 1,800 m, 26 spike patches, 10 trampolines, 9 kegs,
+// 29 December 2026 (Jared: the cat massive, "not going fast"): the flight runs one and a half times as fast (every
+// speed times 1.5, gravity and the slide times 2.25: the same paths in two thirds of the time), 20 spike patches, 11
+// trampolines, 10 kegs, 17 sky bombs, 4 rockets on 2,000 m:
+//   Normal v Normal 3.8 turns each (median 4), the first mover 56%; equal turns off 65%.
+//   A person's launch (an angle about 40 give or take 7, a power about 86 give or take 9): a mean of about 410 m, a
+//   median of about 290 (one in ten under 100 m, one in ten over 910 m), 3.7 things met, a flight of 4.1 s (one in
+//   ten over 11 s), 77 m a second on the way, 64% ending on spikes (76% before).
+//   Hard beats Normal 69%, Normal beats Easy 74%; Hard v Hard 3.1 turns each (median 3).
+//   Tried and dropped: higher kicks for bigger arcs (one launch in twenty flew the full 20 s), air drag (the cat
+//   bounced on the spot: 5 s for 120 m).
+// The numbers before that (26 December 2026, the bouncier course: 1,800 m, 26 spike patches, 10 trampolines, 9 kegs,
 // 15 sky bombs, 4 rockets, a full shot at 60, a bounce keeping 55% of its height and 80% of its speed, equal turns on):
 //   Normal v Normal: about 4.0 turns each (median 4), the first mover 53-56%.
 //   Equal turns off: the first to launch wins about 64%: why it is on by default.

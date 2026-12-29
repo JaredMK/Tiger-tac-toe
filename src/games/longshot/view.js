@@ -37,7 +37,7 @@ export const replay = { synth: () => [] };                         // the two st
 // comic word's time on show; stuck: a launch sent and never answered is let go; gap: a second tap this soon after the
 // first is the same tap; dial: the angle dial's radius, meters; run: someone else's barrel and meter take this long to
 // reach where they were stopped; pop: a stopped sweep's pop.)
-export const LSV = { wide: 70, close: 60, far: 230, top: 20, back: 15, lead: 0.3, ground: 13, zoom: 600, big: 1.55, kick: 260, word: 760, stuck: 8000, gap: 140, dial: 17, run: 420, pop: 260 };
+export const LSV = { wide: 84, close: 98, far: 300, top: 24, back: 15, lead: 0.3, ground: 13, zoom: 600, big: 1.15, kick: 260, word: 760, stuck: 8000, gap: 140, dial: 17, run: 320, pop: 260 };
 let aim = null;                                                    // this phone's launch in the making: { sq, key (ui/stops.js), pr (its practice), p, t0 (the sweeps began), a (the angle once stopped, else null), t1 (when), pw, sent }
 const aimWas = { X: null, O: null };                               // each player's last launch made on this phone: its replay shows it as it was stopped
 let src = null, hooked = false, cam = null;
@@ -239,7 +239,7 @@ const go = stage('canvas.lgscv', (c, W, H, now) => {
   const u = W / cam.vw, gy = H - LSV.ground * u, X = x => (x - cam.x) * u, Y = y => gy - y * u, lw = Math.max(1.5, u * 0.5);
   // what has happened by now, and the shake of a blast
   const evs = fired ? fl.ev.filter(e => e[0] <= st) : [], since = e => t - (T.fire + e[0] / LS.hz * 1000);
-  let shake = 0, flashA = 0; for (const e of evs) { const big = e[1] === 'k' || e[1] === 'b', amt = big ? 2.4 : e[1] === 's' ? 1.8 : e[1] === 't' ? 0.9 : e[1] === 'bounce' && e[4] > 20 ? 0.7 : 0; if (!amt) continue; const d = since(e); if (d < 300) shake = Math.max(shake, (1 - d / 300) * amt * u); if (big && d < 110) flashA = Math.max(flashA, 0.5 * (1 - d / 110)); }
+  let shake = 0, flashA = 0; for (const e of evs) { const big = e[1] === 'k' || e[1] === 'b', amt = big ? 2.4 : e[1] === 's' ? 1.8 : e[1] === 't' ? 0.9 : e[1] === 'bounce' && e[4] > 30 ? 0.7 : 0; if (!amt) continue; const d = since(e); if (d < 300) shake = Math.max(shake, (1 - d / 300) * amt * u); if (big && d < 110) flashA = Math.max(flashA, 0.5 * (1 - d / 110)); }
   if (fired && t - T.fire < 220) shake = Math.max(shake, (1 - (t - T.fire) / 220) * 1.6 * u);
   c.save(); c.clearRect(0, 0, W, H);
   // the sky, its clouds, the far hills
@@ -317,11 +317,11 @@ const go = stage('canvas.lgscv', (c, W, H, now) => {
   if (fired) {
     const r = LS.R * u * LSV.big, end = st >= fl.n, last = evs[evs.length - 1], riding = evs.reduce((on, e) => (e[1] === 'r' ? true : e[1] === 'ride' ? false : on), false) && !end;
     const g2 = placeAt(fl, st + 2), vx = (g2[0] - g[0]) * LS.hz / 2, vy = (g2[1] - g[1]) * LS.hz / 2, sp = Math.sqrt(vx * vx + vy * vy), air = g[1] > LS.R + 0.3;
-    if (!end && sp > 34) { const k = Math.min(1, (sp - 34) / 22); c.save(); c.strokeStyle = P.paper; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const ph = ((now / (260 - i * 9) + i * 0.37) % 1), ly = ((i * 0.618 + 0.11) % 1) * (gy - 26) + 34, len = (22 + (i % 3) * 16) * (0.6 + k), lx = W + len - ph * (W + 2 * len); c.globalAlpha = 0.5 * k; c.lineWidth = 2 + (i % 2); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + len, ly); c.stroke(); } c.restore(); }
+    if (!end && sp > 45) { const k = Math.min(1, (sp - 45) / 30); c.save(); c.strokeStyle = P.paper; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const ph = ((now / (260 - i * 9) + i * 0.37) % 1), ly = ((i * 0.618 + 0.11) % 1) * (gy - 26) + 34, len = (22 + (i % 3) * 16) * (0.6 + k), lx = W + len - ph * (W + 2 * len); c.globalAlpha = 0.5 * k; c.lineWidth = 2 + (i % 2); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + len, ly); c.stroke(); } c.restore(); }
     if (!end) for (let k = 1; k <= 9; k++) { const q = placeAt(fl, st - k * 4); if (st - k * 4 < 0) break; c.globalAlpha = 0.55 - k * 0.055; c.fillStyle = k % 2 ? P.paper : (by === 'O' ? P.O : P.X); c.beginPath(); c.arc(X(q[0]), Y(q[1]), (1.9 - k * 0.15) * u, 0, 7); c.fill(); }
     c.globalAlpha = 1;
     let sq = 0; for (const e of evs) if (e[1] === 'bounce' || e[1] === 't') { const d = since(e); if (d < 170) sq = Math.max(sq, 1 - d / 170); }
-    const px = X(g[0]), py = Y(g[1]), va = Math.atan2(-vy, vx), stretch = air ? Math.min(0.22, sp / 280) : 0, hurt = last && (last[1] === 'k' || last[1] === 'b') && since(last) < 380;
+    const px = X(g[0]), py = Y(g[1]), va = Math.atan2(-vy, vx), stretch = air ? Math.min(0.24, sp / 380) : 0, hurt = last && (last[1] === 'k' || last[1] === 'b') && since(last) < 380;
     if (air && !end && g[1] > 7) { const k = Math.min(1, (g[1] - 7) / 30); c.globalAlpha = 0.28 * (1 - k * 0.6); c.fillStyle = P.ink; c.beginPath(); c.ellipse(px, gy + 0.6 * u, r * (1 - k * 0.5), r * 0.22 * (1 - k * 0.5), 0, 0, 7); c.fill(); c.globalAlpha = 1; }   // its shadow on the ground
     if (riding) { rocket(c, P, u * 1.25, px - 1.5 * u, py + 3.4 * u, now, 0, true); cat(c, P, px, py - 1.8 * u, r, by, 0.2 + Math.sin(now / 60) * 0.05, 0, 'glad'); }
     else if (end && s.end === 'spike') cat(c, P, px, py - 1.6 * u, r, by, Math.PI + 0.25, 0, 'ouch');
@@ -340,7 +340,7 @@ const go = stage('canvas.lgscv', (c, W, H, now) => {
       }
       if (e[1] === 't' && d < 380) { const k = d / 380; c.save(); c.globalAlpha = 1 - k; c.strokeStyle = P.paper; c.lineWidth = Math.max(2, 0.7 * u); for (const rr of [5 + 9 * k, 2 + 6 * k]) { c.beginPath(); c.ellipse(ex, gy - 3.6 * u, rr * u, rr * 0.3 * u, 0, 0, 7); c.stroke(); } c.restore(); }
       if (e[1] === 's' && d < 520) { const k = d / 520, tt = d / 1000; c.save(); c.globalAlpha = 1 - k; c.fillStyle = mixCol(P.glass, P.ink, 0.4); c.strokeStyle = P.ink; c.lineWidth = 1; for (let i = 0; i < 7; i++) { const an = 0.5 + i * 0.36, v = (12 + (i * 5) % 9) * u; c.beginPath(); c.ellipse(ex + Math.cos(an) * v * tt, ey - Math.sin(an) * v * tt + 40 * u * tt * tt, 0.9 * u, 0.5 * u, an, 0, 7); c.fill(); c.stroke(); } c.restore(); }   // tufts of fur
-      if ((e[1] === 'bounce' && e[4] > 13 || e[1] === 'stop' || e[1] === 'slide') && d < 300) { const k = d / 300; c.globalAlpha = 0.7 * (1 - k); c.fillStyle = P.paper; for (const sx of [-1, 1]) { c.beginPath(); c.arc(ex + sx * (1.5 + 4 * k) * u, gy - (0.8 + 1.5 * k) * u, (1.1 + k) * u, 0, 7); c.fill(); } c.globalAlpha = 1; }
+      if ((e[1] === 'bounce' && e[4] > 20 || e[1] === 'stop' || e[1] === 'slide') && d < 300) { const k = d / 300; c.globalAlpha = 0.7 * (1 - k); c.fillStyle = P.paper; for (const sx of [-1, 1]) { c.beginPath(); c.arc(ex + sx * (1.5 + 4 * k) * u, gy - (0.8 + 1.5 * k) * u, (1.1 + k) * u, 0, 7); c.fill(); } c.globalAlpha = 1; }
       if (e[1] === 'finish' && d < 1400) { const cols = [P.sea, P.green, P.pink, P.purple, P.paper, P.teal]; for (let k = 0; k < 26; k++) { const an = (k * 2.399) % (Math.PI), v = (16 + (k * 7) % 11) * u, tt = d / 1000, dxp = Math.cos(an) * v * tt * (k % 2 ? 1 : -1) * 0.8, dyp = -Math.sin(an) * v * tt * 1.6 + 30 * u * tt * tt; c.globalAlpha = Math.max(0, 1 - d / 1400); c.fillStyle = cols[k % cols.length]; c.fillRect(X(L) + dxp, gy - 22 * u + dyp, 1.3 * u, 0.9 * u); } c.globalAlpha = 1; }
       if (WORDS[e[1]] && d < LSV.word) word(c, P, WORDS[e[1]], Math.max(54, Math.min(W - 54, ex - 3 * u)), Math.max(70, ey - 15 * u), Math.max(18, 4.4 * u), d / LSV.word, e[0] % 2 ? 0.1 : -0.12);
     }
@@ -429,7 +429,7 @@ export function sounds(f, add, won, mini, last) {
   add('lsFuse', 0); add('lsFire', T.fire, 0.9 + l.p / 500); add('lsMeow', T.fire + 90, 0.9 + l.p / 400);
   for (const e of fl.ev) {
     const k = e[1];
-    if (k === 'bounce') { if (e[4] > 11 && bounces++ < 8) add('lsBounce', at(e), Math.max(0.8, Math.min(1.4, 1.5 - e[4] / 60))); }
+    if (k === 'bounce') { if (e[4] > 16 && bounces++ < 8) add('lsBounce', at(e), Math.max(0.8, Math.min(1.4, 1.5 - e[4] / 90))); }
     else if (k === 't') add('lsBoing', at(e)); else if (k === 'k') add('lsBoom', at(e)); else if (k === 'b') add('lsBang', at(e)); else if (k === 'r') add('lsRocket', at(e));
     else if (k === 's') add('lsSpike', at(e)); else if (k === 'stop') add('lsStop', at(e)); else if (k === 'finish') add('lsCheer', at(e));
   }
