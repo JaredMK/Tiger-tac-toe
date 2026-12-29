@@ -4,8 +4,8 @@
 // purpose (about 8/6/4/2), so counting what is left matters. A move is a guess, the color's number (0 to 4, one still
 // in the machine); then one gumball comes out, drawn evenly from those left with the move's rng (the server's online:
 // nothing is drawn before the move, so nothing needs hiding) and is gone for both. A right guess scores what its color
-// was worth when guessed (`gumWorth`, by how many of each are left: the most of all as many points as there are colors
-// in the mix, each next one less, the fewest 1; colors tied are worth the same); first to `points` takes the square
+// was worth when guessed (`gumWorth`, by how many of each are left: the fewest of all as many points as there are
+// colors in the mix, each next one less, the most 1; colors tied are worth the same); first to `points` takes the square
 // (v 2, 28 December 2026; a square from before, v 1: a point a right guess, first to its `goal`). A machine run empty fills again with a new mix. "Go again
 // on success" (off by default): a right guess keeps the turn.
 // `mini.balls` are the gumballs left, each its color, in the order they lie in the globe (the view's spots, from the
@@ -20,7 +20,7 @@ export const GUM_COLORS = ['pink', 'blue', 'green', 'purple', 'white'];   // (no
 // (`cheer`), chews (`chew`), blows a bubble (`blow`) that pops (`pop`); a wrong one: a shrug (`shrug`); a refill pours
 // in (`fill`); then the result is held.
 export const GUMT = { coin: 380, crank: 420, out: 1000, tray: 1550, cheer: 380, chew: 620, blow: 720, pop: 240, shrug: 650, fill: 600, hold: 480, win: 500 };
-const cfgOf = t => ({ n: Math.max(6, Math.min(30, Math.round(Number(t.balls) || 20))), k: Math.max(2, Math.min(5, Math.round(Number(t.colors) || 4))), goal: Math.max(1, Math.round(Number(t.points) || 7)) });
+const cfgOf = t => ({ n: Math.max(6, Math.min(30, Math.round(Number(t.balls) || 20))), k: Math.max(2, Math.min(5, Math.round(Number(t.colors) || 4))), goal: Math.max(1, Math.round(Number(t.points) || 5)) });
 const old = mini => (mini.v || 1) < 2;
 export const gumCfg = mini => { const c = cfgOf(tune(mini)); if (old(mini)) c.goal = Math.max(1, Math.round(Number((mini.tune || {}).goal) || 2)); return c; };
 // A machine's fill: n gumballs in k of the five colors, the shares a ramp (k : k-1 : ... : 1, each jittered two fifths of
@@ -40,11 +40,12 @@ export function gumFill(n, k, rng) {
 }
 // How many of each color are left ([pink, blue, green, purple, white]).
 export const gumLeft = mini => { const c = [0, 0, 0, 0, 0]; for (const b of mini.balls) c[b]++; return c; };
-// What a right guess of each color scores now (0: none left): the color there is most of the number of colors in the mix,
-// each next smaller count one less, the smallest count 1; the same count, the same points; one count alone: the top.
+// What a right guess of each color scores now (0: none left): the color there is least of the number of colors in the
+// mix, each next larger count one less, the largest count 1; the same count, the same points; all tied: the top; one color
+// alone, a sure guess: 1.
 export function gumWorth(mini) {
-  const left = gumLeft(mini), top = mini.pal.length, sizes = [...new Set(left.filter(Boolean))].sort((a, b) => b - a);
-  return left.map(n => (!n ? 0 : old(mini) ? 1 : n === sizes[0] ? top : n === sizes[sizes.length - 1] ? 1 : Math.max(1, top - sizes.indexOf(n))));
+  const left = gumLeft(mini), top = mini.pal.length, sizes = [...new Set(left.filter(Boolean))].sort((a, b) => a - b), one = left.filter(Boolean).length < 2;
+  return left.map(n => (!n ? 0 : old(mini) || one ? 1 : n === sizes[0] ? top : n === sizes[sizes.length - 1] ? 1 : Math.max(1, top - sizes.indexOf(n))));
 }
 export function create(type, rng) {
   const c = cfgOf(tuneLive(type)), f = gumFill(c.n, c.k, rng);
