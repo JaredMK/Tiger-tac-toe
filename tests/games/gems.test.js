@@ -26,6 +26,7 @@ test('gems: Admin only, brain; a 7x7 board of six kinds, 32 to win, nothing hidd
   assert.ok(/^[0-5]{49}$/.test(m.b));
   assert.equal(E.secretOf(m), null);
   assert.deepEqual(R.gemsCfg(m).target, 32);
+  withTune({ target: 150 }, () => assert.equal(R.gemsCfg(E.newMini('gems', E.makeRng('far'))).target, 150, 'Points to win goes past 80'));
   assert.equal(JSON.stringify(E.publicMini(m)), JSON.stringify(Object.assign({}, m, { tune: undefined })), 'the public view is the whole square: nothing to hide');
   assert.equal(R.timeoutClose(m, 'X'), null);
   assert.ok(!/slot|jackpot|bet|casino|bejewel|candy/i.test(JSON.stringify([M.info, M.explainer])));
