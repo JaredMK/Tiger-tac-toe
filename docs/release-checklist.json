@@ -5080,6 +5080,33 @@
             "on": "2026-12-29",
             "how": "Played against the computer in a browser at two phone sizes, with pictures looked at. Not tried on a real phone."
           }
+        },
+        {
+          "id": "shut-one-die-caption",
+          "title": "Shut the Box: the how-to-play film explains the one die",
+          "steps": [
+            "Open Shut the Box and tap Learn to play: step 3 says \"Once your open tiles add up to 6 or less, you roll just one die.\", over a single die about to be rolled."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Looked at in a browser at a phone's size. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "shut-tiles-to-win",
+          "title": "Shut the Box: choose how many tiles win",
+          "steps": [
+            "On the admin page, open Games, Shut the Box, set \"Tiles to shut to win\" to 5 and Save. Start a new square: 5 dots a player, and the box closes and is won at the fifth tile, whichever is left.",
+            "Learn to play then says \"Shut any 5 of your 6 tiles first.\" in words, with no film. Set it back to 6: all tiles again, and the film is back."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests, and a square won with one tile open in a browser at a phone's size. The admin page's own field was not saved by hand."
+          }
         }
       ]
     }

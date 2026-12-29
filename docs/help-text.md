@@ -1240,11 +1240,12 @@ Walkthrough 3: Reach the target first to win.
 ## Shut the Box [shut]
 Category: More luck
 Play: Roll, then flip down open tiles that add up to the roll. Roll one die once your tiles add up to {oneDie} or less. No way to make it? Your turn ends.{goAgain}
-Win: Shut all your tiles first.
-Lineup card: Roll, then flip down tiles that add up to the roll. Shut all your tiles first.
+Win: Shut {needText} first.
+Lineup card: Roll, then flip down tiles that add up to the roll. First to shut their box wins.
 Walkthrough 1: Tap Roll.
 Walkthrough 2: Tap open tiles that add up to your roll.
-Walkthrough 3: Shut all your tiles first to win.
+Walkthrough 3: Once your open tiles add up to 6 or less, you roll just one die.
+Walkthrough 4: Shut all your tiles first to win.
 
 ## Sky Hop [skyhop]
 Category: More skill

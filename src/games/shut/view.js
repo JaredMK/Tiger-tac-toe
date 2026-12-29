@@ -1,5 +1,5 @@
 // Shut the Box: the screen, the miniature, the move's words and sounds, and the inputs.
-import { SHUT, shutCfg, shutDice, shutN, shutSum, shutTimes, shutWays } from './rules.js';
+import { SHUT, shutCfg, shutDice, shutDone, shutN, shutNeed, shutSum, shutTimes, shutWays } from './rules.js';
 import { SND } from '../../audio/sound.js';
 import { attemptMove } from '../../net/moves.js';
 import { N, mv, state, waitLine, zoomedType } from '../../ui/app.js';
@@ -32,7 +32,7 @@ export function shutCan(up, total, sel) {
 // the tiles' data-act: a replayed press is shown on the first control with its act and value, ui/replay.js repMark.)
 function rail(mini, p, o) {
   const up = mini.up[p], s = o.s, tim = shutTimes(s), flipNow = s && s.kind === 'flip' && o.by === p ? s.tiles : [];
-  const shut = !up.some(Boolean);
+  const shut = shutDone(mini, up);
   const tiles = up.map((u, k) => {
     const n = k + 1, fl = flipNow.indexOf(n), on = o.sel.includes(n);
     const t = fl >= 0 ? tim.flipAt(fl) : null;
@@ -47,13 +47,13 @@ function rail(mini, p, o) {
 }
 function shutTable(mini, a, o) {
   const s = a && a.shut ? a.shut : null, held = !s && o.done && o.done.type === 'shut' && o.done.shut ? o.done.shut : null;   // the move playing; else the move made here, still on show
-  const by = s ? a.by : held ? o.done.by : null, sq = o.zoom, n = shutN(mini), turn = o.turn, cfg = shutCfg(mini);
+  const by = s ? a.by : held ? o.done.by : null, sq = o.zoom, n = shutNeed(mini), turn = o.turn, cfg = shutCfg(mini);
   const roll = mini.roll, mineRoll = roll && roll.by === turn && !o.view && !o.locked;
   const sel = mineRoll ? picked(mini, sq) : [];
   const tim = shutTimes(s), tumble = !!(s && s.kind === 'roll');
-  // the tallies: a pip a tile shut, each filling as its tile meets the box
+  // the tallies: a pip a tile shut, as many as win, each filling as its tile meets the box
   const tal = p => {
-    const dn = mini.up[p].filter(u => !u).length, m = s && s.kind === 'flip' && by === p ? s.tiles.length : 0;
+    const all = mini.up[p].filter(u => !u).length, dn = Math.min(n, all), m = s && s.kind === 'flip' && by === p ? Math.max(0, s.tiles.length - (all - dn)) : 0;
     return arcTally(p, o, `<span class="pips" aria-label="${dn} of ${n}">${Array.from({ length: n }, (_, k) => `<i ${lateAt(k < dn ? 'on' : '', k < dn && k >= dn - m ? tim.flipAt(k - (dn - m)) + SHUT.flipMs * SHUT_T.clack : null, 'fillin')}></i>`).join('')}</span>`);
   };
   // the tiles a pick can take: this phone's mover picking now; while their roll plays, the same lit as the dice land

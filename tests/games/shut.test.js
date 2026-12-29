@@ -17,9 +17,9 @@ test('shut: each player their own box of tiles 1 to 6, all open; nothing hidden;
   assert.equal(m.roll, null);
   assert.deepEqual(Object.keys(E.publicMini(m)).sort(), ['roll', 'rolls', 'type', 'up']);
   E.setTune('shut', { tiles: 8, oneDie: 9 });
-  try { const t = E.newMini('shut', E.makeRng('s2')); assert.equal(t.up.X.length, 8); assert.deepEqual(R.shutCfg(t), { tiles: 8, oneDie: 9 }); } finally { E.setTune('shut', null); }
+  try { const t = E.newMini('shut', E.makeRng('s2')); assert.equal(t.up.X.length, 8); assert.deepEqual(R.shutCfg(t), { tiles: 8, need: 6, oneDie: 9 }); } finally { E.setTune('shut', null); }
   const meta = require('../../src/games/shut/meta.js');
-  assert.deepEqual([meta.category, meta.release, meta.minVersion, meta.TUNE[0].k, meta.TUNE[0].def], ['luck', 'admin', '1.14.0', 'again', 'off']);
+  assert.deepEqual([meta.category, meta.release, meta.minVersion, meta.TUNE[0].k, meta.TUNE[0].def], ['luck', 'admin', '1.76.0', 'again', 'off']);
 });
 
 test('shut: Roll, then tiles that add up to it; the turn held between the two; the flip ends the turn (go again off)', () => {
@@ -48,6 +48,30 @@ test('shut: a roll no tiles make ends the turn with no change; one die once the 
   const t = fresh(); t.up.O = [true, false, false, false, false, false];   // a 1 left: only a die of 1 makes it
   assert.equal(R.shutDice(t.up.O, R.shutCfg(t)), 1);
   assert.equal(R.shutDice(fresh().up.X, R.shutCfg(t)), 2);
+});
+
+test('shut: tiles to shut to win: 5 of 6 wins with any one left open; 6 (the default) needs them all; the computer takes the win', () => {
+  const near = () => { const m = E.newMini('shut', E.makeRng('nd')); m.up.X = [true, false, true, false, false, false]; m.roll = { by: 'X', d: [3] }; return m; };
+  assert.equal(E.applyMove(near(), 'X', [3], dice(1)).outcome, 'continue');
+  E.setTune('shut', { need: 5 });
+  try {
+    for (const level of ['normal', 'hard']) {
+      const m = near(), pm = E.publicMini(m);
+      assert.equal(A.needs(pm, 'X'), 2, 'a 1, a 3 or a 4 on one die');
+      const b = A.best(pm, 'X', E.makeRng('n'), {}, { level });
+      assert.deepEqual([b.move, b.q], [[3], 1]);
+      const r = E.applyMove(m, 'X', b.move, dice(1));
+      assert.deepEqual([r.outcome, r.note, m.up.X], ['win', 'shut', [true, false, false, false, false, false]]);
+      assert.equal(A.needs(E.publicMini(m), 'X'), 0);
+    }
+    const w = E.newMini('shut', E.makeRng('nw')); w.up.X = [true, true, true, false, false, true]; w.roll = { by: 'X', d: [1, 5] };
+    assert.deepEqual(A.best(E.publicMini(w), 'X', E.makeRng('n'), {}, { level: 'normal' }).move, [1, 2, 3], 'the flip that wins, not the fewest tiles');
+  } finally { E.setTune('shut', null); }
+  E.setTune('shut', { tiles: 4 });
+  try { assert.equal(R.shutNeed(E.newMini('shut', E.makeRng('n4'))), 4, 'never more than the box has'); } finally { E.setTune('shut', null); }
+  const meta = require('../../src/games/shut/meta.js');
+  assert.equal(meta.explainVars({ need: 5, tiles: 6 }).needText, 'any 5 of your 6 tiles'); assert.equal(meta.explainVars({ need: 6, tiles: 6 }).needText, 'all your tiles');
+  assert.deepEqual([[6, 6, 6], [5, 6, 6], [6, 6, 5]].map(([need, tiles, oneDie]) => meta.clipIf({ need, tiles, oneDie })), [true, false, false], 'the film only where it is true');
 });
 
 test('shut: Go again on success: on, a flip keeps the turn (roll again); off by default', () => {
