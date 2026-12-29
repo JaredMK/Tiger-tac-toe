@@ -1097,22 +1097,21 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
   .luflip.on .lub { opacity: 1; }   /* (the back fades in over the front, which stays put: never the page showing through between the two) */
 }
 @media (prefers-reduced-motion: reduce) { .lupage, .lusoonc, .lunowc, .cc .menu-top .lucard .lunew { animation: none; } }
-/* Thumbs up or down (29 December 2026; ui/rate.js): a strip under each game in rotation, joined to its card; plain until
-   picked (up green, down ink: red and yellow are the players'). Playtest on the card's back stays above it. */
+/* Thumbs up or down (29 December 2026; ui/rate.js): two small grey icons at the foot of each card in rotation, on the
+   card's own white with no lines or boxes (Jared: the first ones, a boxed strip of 44px, made every card a fifth taller
+   and too showy). Picked: up filled green, down filled ink (red and yellow are the players'). Each takes taps on its half
+   of the card, a little past the row above and below. Playtest on the card's back stays above it. */
 .lunowc.rated { grid-template-rows: 1fr auto; }
-.lunowc.rated .luflip:has(+ .luplay) .lub { padding-bottom: 58px; }
-.lunowc.rated > .luplay.btn { bottom: 56px; }
-.lurate { display: grid; grid-template-columns: 1fr 1fr; margin-top: -3px; border: 3px solid var(--ink); background: #fff; }
-.lurate > button { display: grid; place-items: center; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.lurate > button + button { border-left: 2px solid var(--ink); }
-.lurate svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.lunowc.rated > .luplay.btn { bottom: 31px; }
+.lurate { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 25px; box-sizing: border-box; margin-top: -3px; padding-bottom: 4px; border: 3px solid var(--ink); border-top: 0; background: #fff; }
+.lurate > button { position: relative; display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0 15px; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lurate > button::before { content: ''; position: absolute; inset: -8px 0 -13px; }
+.lurate > .dn { justify-content: flex-start; }
+.lurate svg { width: 18px; height: 18px; fill: none; stroke: #8a827a; stroke-width: 2; stroke-linejoin: round; }
 .lurate .dn svg { transform: rotate(180deg); }
-.lurate > [aria-pressed="true"] { background: var(--green); }
-.lurate > .dn[aria-pressed="true"] { background: var(--ink); }
-.lurate > [aria-pressed="true"] svg { fill: #fff; }
-.lurate > .dn[aria-pressed="true"] svg { stroke: #fff; }
-.lurate > button:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
-.lurate > .dn[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+.lurate > [aria-pressed="true"] svg { fill: var(--green); stroke: var(--green); }
+.lurate > .dn[aria-pressed="true"] svg { fill: var(--ink); stroke: var(--ink); }
+.lurate > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .lurate > .pop svg { animation: ratepop .3s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes ratepop { from { scale: .6; } }
 .ratebar { position: fixed; z-index: 40; left: calc(12px + var(--sal, 0px)); right: calc(12px + var(--sar, 0px)); bottom: calc(14px + var(--sab, 0px)); max-width: 460px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px;
