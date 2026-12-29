@@ -4,7 +4,7 @@ import { busyNow } from './busy.js';
 import { flipNewsCard, newsDone, openNewsHistory, refreshNewsHistory } from './news.js';
 import { startChaos } from '../core/chaos.js';
 import { settleTurn } from '../core/board.js';
-import { restrictGames, freshGames } from '../core/games.js';
+import { restrictGames, freshGames, clearOut } from '../core/games.js';
 import { levelOf } from '../core/aiw.js';
 import { DEMO } from './demo.js';
 import { NAME_MAX, dealable, normCpu, normLocal, normSetup, seatLocal, startCpu, startMatch } from '../core/match.js';
@@ -24,7 +24,7 @@ import { activeElsewhere, searchBot, cancelSearch, closeIntro, findAgain, isMM, 
 import { attemptMove, dbOpen, setTapEl, showNotice, tapEl } from '../net/moves.js';
 import { chatOn, chatOpen } from '../net/chat.js';
 import { reactCooling, rx, sendReact } from '../net/reactions.js';
-import { friendPick, isVault, pickOk, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
+import { friendPick, isVault, nowReleases, outLineup, pickOk, releaseAt, rematchPick, scMode, scPicked, setMode, visibleTypes } from '../net/releases.js';
 import {
   dbSetup, hostRoom, isHost, joinCode, joinName, joinRoom, leaveLobby, leaveLoses,
   applyMatch, blocked, leaveRoom, lockMine, presenting, mySide, pinned, remoteTurn, quitMatch, rematchCancel, rematchOnline, room, setJoinCode, setJoinInvite, setJoinName, inviteKeep, linkJoin,
@@ -179,7 +179,7 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
   // The first match: the starter's nine, topped up from the rest where one of them cannot be dealt here (not released
   // yet as this page has it, off on this platform), never a game twice (ui/rotation.js fillNine). Its rematches: every
   // game this player may play, as Play Computer deals (November 2026: a tester's rematches were the same nine each time).
-  s.games = Object.fromEntries(TYPES.map(t => [t, coach ? STARTER.includes(t) : true]));
+  s.games = Object.fromEntries(TYPES.map(t => [t, coach ? STARTER.includes(t) : !isVault(t)]));
   s.vsCpu = { pick: 'X', level: 'easy' };
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
@@ -199,7 +199,7 @@ export function playStarter(coach, then, quiet) {   // (quiet: no side reveal: t
 export function playComputer(then) {
   const name = (loggedIn() ? acct.profile.username : '') || 'You';
   setMode('classic');
-  const s = state.setup, vis = visibleTypes(), keep = freshGames(s, vis.filter(t => !isVault(t)), releaseAt, Date.now()).games;   // (an out-of-lineup game: off until picked)
+  const s = state.setup, vis = visibleTypes(), keep = freshGames(clearOut(s, nowReleases(), outLineup), vis.filter(t => !isVault(t)), releaseAt, Date.now()).games;   // (an out-of-lineup game: off until picked)
   s.games = restrictGames(Object.assign({}, keep), vis);       // never a game this player may not see (on a copy: the checklist keeps the rest as it was)
   prepDeal(state);                                            // (the games dealt here lately last: ui/rotation.js)
   let ok; try { ok = startCpu(state, RNG, name); } finally { s.games = keep; }

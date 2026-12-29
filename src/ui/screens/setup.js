@@ -2,7 +2,7 @@
 import { scTypes } from '../../core/chaos.js';
 import { SUPER_CHAOS_ENABLED } from '../../core/config.js';
 import { premStar } from '../config.js';
-import { PICK_MIN, restrictGames, freshGames } from '../../core/games.js';
+import { PICK_MIN, restrictGames, freshGames, clearOut } from '../../core/games.js';
 import { CPU_NAME, NAME_MAX, dealable, normCpu, normLocal } from '../../core/match.js';
 import { LEVELS, LEVEL_NAME } from '../../core/aiw.js';
 import { TPL_NAME_MAX, acct, deleteTemplate, loggedIn, renameTemplate, saveTemplate, templateList, templates } from '../../net/accounts.js';
@@ -11,7 +11,7 @@ import { other } from '../../core/util.js';
 import { GAMES, INFO, NO_SAME_PHONE, SC_ONLY, TYPES } from '../../games/index.js';
 import { connected } from '../../net/connect.js';
 import { noticeSeq } from '../../net/moves.js';
-import { chaosBadge, chaosVisible, friendOff, friendOn, friendTypes, isVault, releaseAt, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
+import { chaosBadge, chaosVisible, friendOff, friendOn, friendTypes, isVault, nowReleases, outLineup, releaseAt, scPicked, testBadge, visibleTypes } from '../../net/releases.js';
 import { dbSetup, isHost, net, starting } from '../../net/room.js';
 import { advOpen, app, esc, save, state } from '../app.js';
 import { CHEV, ICONS, gameIcon, toon, toonT } from '../art.js';
@@ -57,7 +57,7 @@ function timerRows(cur) {
 export function renderSetup() {
   const s = state.setup;
   if (!isHost() && s.vs !== 'cpu' && s.vs !== 'same') s.vs = 'cpu';   // (Play Computer or Same phone, restored December 2026)
-  if (!isHost() && s.vs === 'cpu') freshGames(s, visibleTypes().filter(t => !isVault(t)), releaseAt, Date.now());   // (a game released since the checklist last offered it: on)
+  if (!isHost() && s.vs === 'cpu') freshGames(clearOut(s, nowReleases(), outLineup), visibleTypes().filter(t => !isVault(t)), releaseAt, Date.now());   // (a game released since the checklist last offered it: on)
   const G = gmap(), VT = setupTypes(), on = VT.filter(t => G[t]).length;   // (an admin-only game does not exist here for anyone but the admin)
   const host = isHost();
   const sc = chaosSetup();

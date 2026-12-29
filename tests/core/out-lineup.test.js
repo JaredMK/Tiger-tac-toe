@@ -27,3 +27,25 @@ test('out of lineup: vaultOn, vaultTypes, outLineupWrite and the lineup section'
   assert.ok(L.now.includes('c4') && !L.now.includes('ttt'));
   assert.deepEqual(lineup({ ttt: false }, 'web', () => true, '').out, [], 'no record: no section');
 });
+
+test('Play Computer: a game that leaves the lineup is turned off once; ticked after that it stays', async () => {
+  const { clearOut } = await import('../../src/core/games.js');
+  const s = { games: { ttt: true, c4: true } }, rel = { ttt: false, c4: true };
+  clearOut(s, rel, { ttt: 5 });
+  assert.deepEqual(s.games, { ttt: false, c4: true });
+  s.games.ttt = true;
+  assert.equal(clearOut(s, rel, { ttt: 5 }).games.ttt, true, 'the player ticked it: kept');
+  assert.equal(clearOut(s, rel, { ttt: 9 }).games.ttt, false, 'back and gone again: off again');
+});
+
+test('a challenge or a code made before a game left the lineup never deals it, and still has nine games', async () => {
+  const { pickNow } = await import('../../src/core/games.js');
+  const nine = ['c4', 'bingo', 'war', 'hex', 'pig', 'bs', 'hangman', 'wordle', 'ttt'], avail = nine.concat('gems', 'golf');
+  const rel = Object.fromEntries(avail.map(t => [t, !['ttt', 'golf'].includes(t)])), out = { ttt: 100 };
+  const now = pickNow(nine, nine, avail, rel, out, 50, () => 0);
+  assert.ok(!now.includes('ttt') && !now.includes('golf') && now.includes('gems'), 'the one that left out, a lineup game in');
+  assert.equal(now.length, 9);
+  assert.equal(pickNow(nine.slice(0, 8), nine, avail, rel, out, 50, () => 0).length, 9, 'a player who may not play it at all: nine too');
+  assert.deepEqual(pickNow([], ['golf'], avail, rel, {}, 50, () => 0), [], 'nothing left the lineup: never topped up');
+  assert.deepEqual(pickNow(nine, nine, avail, rel, out, 150, () => 0).slice().sort(), nine.slice().sort(), 'picked after it left: meant');
+});

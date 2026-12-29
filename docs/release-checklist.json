@@ -5004,6 +5004,21 @@
             "on": "2026-12-28",
             "how": "A test plays the throw in a phone-sized browser at three sizes and with the accuracy circle off. Not tried on a real phone."
           }
+        },
+        {
+          "id": "rematch-current-lineup",
+          "title": "Rematches use today's lineup",
+          "steps": [
+            "Open a finished daily game from before December 28, or one that had Apple Pick in it, and tap Rematch.",
+            "Once it starts, Apple Pick is not on the board, and no square turns into it after a draw. Paint Mix can come up.",
+            "Start Play Computer: Apple Pick is off in the Mini-games list unless you tick it yourself."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests of the rematch list for the admin, a Premium member and a free player, and of challenges sent before a game left. Not played online between two real phones."
+          }
         }
       ]
     }
