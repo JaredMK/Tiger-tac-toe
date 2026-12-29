@@ -20,7 +20,8 @@ export function checkRating(d, types) {
   return out;
 }
 
-// Every player's ratings counted: { [type]: { up, down, why: { id: n }, notes: [{ uid, g, at, why, note }] newest first } }.
+// Every player's ratings counted: { [type]: { up, down, why: { id: n }, by: [{ uid, g, h, at, v, why, note }]
+// who gave each one, thumbs down first, then newest first } }.
 // The owner's own are left out unless mine; a guest's rating gives way to one for the same game by an account on the same
 // device (someone who rated, then made an account and rated again, counts once).
 export function rateTally(rates, { mine = false } = {}) {
@@ -33,12 +34,12 @@ export function rateTally(rates, { mine = false } = {}) {
   const out = {};
   for (const { uid, type, r } of rows) {
     if (r.g && r.h && held.has(r.h + '|' + type)) continue;
-    const x = out[type] = out[type] || { up: 0, down: 0, why: {}, notes: [] };
+    const x = out[type] = out[type] || { up: 0, down: 0, why: {}, by: [] };
+    x.by.push({ uid, g: !!r.g, h: r.h || '', at: Number(r.at) || 0, v: r.v, why: r.why || '', note: r.note || '' });
     if (r.v === 1) { x.up++; continue; }
     x.down++;
     for (const id of String(r.why || '').split(',')) if (WHY_IDS.includes(id)) x.why[id] = (x.why[id] || 0) + 1;
-    if (r.why || r.note) x.notes.push({ uid, g: !!r.g, at: Number(r.at) || 0, why: r.why || '', note: r.note || '' });
   }
-  for (const x of Object.values(out)) x.notes.sort((a, b) => b.at - a.at);
+  for (const x of Object.values(out)) x.by.sort((a, b) => a.v - b.v || b.at - a.at);
   return out;
 }

@@ -309,7 +309,13 @@ function votesView() {
   if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
   return LINEUP_HISTORY_LINK + VOTES.votesPage(vt.data, votesOpts());
 }
-const votesOpts = () => ({ now: Date.now(), names: GAMES, mine: filters.mine === true, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg, here: protHere, icon: gameIcon, statusBadge: t => badge(...STATUS_BADGE[statusOf(t)]) });
+// Who gave a rating, as the admin's Players knows them: an account, or a guest by their device (the account since signed in on it, if any).
+function raterOf(n) {
+  if (!model) return null;
+  const d = n.g && n.h && model.devs.get(n.h);
+  return model.people.get(n.g ? (d ? d.pid : 'd:' + n.h) : 'u:' + n.uid) || null;
+}
+const votesOpts = () => ({ person: raterOf, now: Date.now(), names: GAMES, mine: filters.mine === true, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg, here: protHere, icon: gameIcon, statusBadge: t => badge(...STATUS_BADGE[statusOf(t)]) });
 // Protected (29 December 2026, Jared): the last three votes brought it in or kept it, so it is not to be put up to leave.
 const protHere = t => ['released', 'ready'].includes(statusOf(t));
 const protBadge = t => {
@@ -482,9 +488,9 @@ async function vtNames(data, wk) {
   if (vt.data !== data) return;
   for (const w of Object.keys(data.ballots)) VOTES.syncVoteResults(app, w, data, GAMES, Date.now());   // (a voter of both weeks is read once)
 }
-// Who wrote each comment on a game (gameRates, core/ratings.js): accounts only, each read once.
+// Who rated each game (gameRates, core/ratings.js): the accounts' usernames, each read once.
 async function vtRaters(data) {
-  const M = fb.dbM, uids = VOTES.commenters(data && data.rates);
+  const M = fb.dbM, uids = VOTES.raterIds(data && data.rates);
   if (!uids.length) return;
   await Promise.all(uids.map(async uid => { data.raters[uid] = await M.get(M.ref(fb.db, `users/${uid}/username`)).then(s => s.val(), () => null); }));
   if (vt.data === data) rateDraw();

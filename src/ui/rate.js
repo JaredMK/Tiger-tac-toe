@@ -79,7 +79,7 @@ function openWhy(t) {
     const ok = await sendWhy(t, [...picked], note);
     if (dlg !== me) return;                                     // (closed while it went)
     busy = false;
-    if (ok) card.innerHTML = '<h2>Thanks</h2><p>We read every one of these.</p><div class="row"><button class="btn go" data-rd="close">Close</button></div>';
+    if (ok) card.innerHTML = '<h2>Thanks</h2><div class="row"><button class="btn go" data-rd="close">Close</button></div>';
     else show('Not sent. Check your connection and try again.');
   });
 }

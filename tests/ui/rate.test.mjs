@@ -35,7 +35,9 @@ test('the admin\'s Player ratings: least liked first, comments escaped, unread s
   const html = V.ratingsCard(data, o);
   assert.ok(html.indexOf('Four in a Row') < html.indexOf('War'));
   assert.match(html, /50% like it/); assert.match(html, /100% like it/);
-  assert.match(html, /&lt;b&gt;no <span class="note">Ann · /); assert.match(html, /Takes too long \(1\)/);
+  assert.match(html, /👎 <b>Ann<\/b> &lt;b&gt;no <span class="note">/); assert.match(html, /👍 <b>Player<\/b> <span class="note">/, 'a plain thumb says who too');
+  const linked = V.ratingsCard({ raters: {}, rates: { g: { war: { v: 1, at: 1, g: true, h: 'ab12' } } } }, { ...o, person: n => ({ id: 'd:' + n.h, name: 'Guest <ab12' }) });
+  assert.match(linked, /<a href="#players\/d%3Aab12">Guest &lt;ab12<\/a>/, 'a guest by their device, linked and escaped'); assert.match(html, /Takes too long \(1\)/);
   assert.match(V.ratingsCard({ rates: undefined }, o), /unavailable/);
   assert.match(V.ratingsCard({ rates: {} }, o), /No ratings from players yet/);
   assert.doesNotMatch(html, /id="rateMine"[^>]*checked/); assert.match(html, /id="rateMine"/);

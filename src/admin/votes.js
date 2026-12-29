@@ -65,9 +65,9 @@ export function protectedWarning(types, prot, names) {
 }
 
 // Player ratings (29 December 2026, Jared: to help pick the votes): the thumbs from the Game lineup, the least liked first
-// (by thumbs down less thumbs up), each with its reasons and comments. Include my devices, the pages' own filter,
+// (by thumbs down less thumbs up), each with its reasons and who rated it, comments too. Include my devices, the pages' own filter,
 // counts the owner's too. data.rates undefined: not read.
-export const commenters = rates => [...new Set(Object.values(rateTally(rates, { mine: true })).flatMap(x => x.notes.filter(n => !n.g).map(n => n.uid)))];
+export const raterIds = rates => [...new Set(Object.values(rateTally(rates, { mine: true })).flatMap(x => x.by.filter(n => !n.g).map(n => n.uid)))];
 export function ratingsCard(data, o) {
   const head = `<h2>Player ratings</h2><label class="sw"><input type="checkbox" id="rateMine" data-gf="mine"${o.mine ? ' checked' : ''}> Include my devices</label>`;
   if (!data || data.rates === undefined) return head + '<p class="note bad">Ratings unavailable. Refresh to retry.</p>';
@@ -76,9 +76,13 @@ export function ratingsCard(data, o) {
   if (!list.length) return head + `<p class="note">No ratings ${o.mine ? '' : 'from players '}yet. They rate games in the Game lineup.</p>`;
   const row = t => {
     const x = tally[t], why = RATE_WHY.filter(([id]) => x.why[id]).sort((a, b) => x.why[b[0]] - x.why[a[0]]).map(([id, w]) => `${w} (${x.why[id]})`).join(', ');
-    const notes = x.notes.filter(n => n.note), who = n => (n.g ? 'Guest' : (data.raters && data.raters[n.uid]) || 'Player');
+    const notes = x.by.filter(n => n.note).length;
+    const who = n => {                                           // (Jared: "I want to be able to see who gave the feedback too"; o.person: their page here, a guest's by their device)
+      const p = o.person && o.person(n), name = (!n.g && data.raters && data.raters[n.uid]) || (p && p.name) || (n.g ? 'Guest' : 'Player');
+      return p ? `<a href="#players/${encodeURIComponent(p.id)}">${esc(name)}</a>` : esc(name);
+    };
     return `<li><div class="rthead"><a href="#games/${esc(t)}"><b>${esc(names[t])}</b></a>${o.released(t) ? '' : '<span class="note">not in the lineup</span>'}<span class="rtn"><span>👍 <b>${x.up}</b></span><span>👎 <b>${x.down}</b></span><span class="note">${Math.round(100 * x.up / (x.up + x.down))}% like it</span></span></div>
-      ${why ? `<div class="note">${esc(why)}</div>` : ''}${notes.length ? `<details data-rt="${esc(t)}"><summary>${notes.length} comment${notes.length === 1 ? '' : 's'}</summary><ul>${notes.map(n => `<li>${esc(n.note)} <span class="note">${esc(who(n))} · ${esc(day(n.at))}${n.why ? ' · ' + esc(whyWords(n.why).join(', ')) : ''}</span></li>`).join('')}</ul></details>` : ''}</li>`;
+      ${why ? `<div class="note">${esc(why)}</div>` : ''}<details data-rt="${esc(t)}"><summary>Who rated it (${x.by.length})${notes ? ` · ${notes} comment${notes === 1 ? '' : 's'}` : ''}</summary><ul>${x.by.map(n => `<li>${n.v > 0 ? '👍' : '👎'} <b>${who(n)}</b>${n.note ? ' ' + esc(n.note) : ''} <span class="note">${esc(day(n.at))}${n.why ? ' · ' + esc(whyWords(n.why).join(', ')) : ''}</span></li>`).join('')}</ul></details></li>`;
   };
   return `${head}<p class="note">Thumbs up and down from the Game lineup, least liked first.</p><ul class="rtlist">${list.map(row).join('')}</ul>`;
 }

@@ -5201,6 +5201,33 @@
             "On a slow connection it may take a second try, which the app now makes by itself while it stays open."
           ],
           "who": "you"
+        },
+        {
+          "id": "lineup-feedback-just-thanks",
+          "title": "Game lineup: feedback ends with just \"Thanks\"",
+          "steps": [
+            "In Game lineup, tap a thumbs down, then Tell us, pick a reason and tap Send: the card says only \"Thanks\", with a Close button."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Looked at in a browser at a phone's size, with the send to the server simulated. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "admin-who-rated",
+          "title": "Admin: see who rated each game",
+          "steps": [
+            "On the admin page, Schedule & votes, Player ratings: open Who rated it under a game. Everyone who gave it a thumb is listed, with any reasons and comment, thumbs down first.",
+            "Tap a name: it opens that player's page. A player without an account shows as a guest, by their device."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests, and the admin page in a browser with made-up players."
+          }
         }
       ]
     }

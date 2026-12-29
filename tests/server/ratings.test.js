@@ -31,6 +31,7 @@ test('the count: the owner left out, a guest who made an account counted once', 
     g2: { c4: { v: -1, at: 9, h: 'd2', g: true, why: 'luck,long' } }, me: { c4: { v: 1, at: 2, own: true } }, bad: { c4: { v: 'x' } },
   });
   assert.deepEqual([t.c4.up, t.c4.down, t.c4.why], [0, 2, { luck: 2, long: 1 }]);
-  assert.deepEqual(t.c4.notes.map(n => n.uid), ['g2', 'u1'], 'newest first');
+  assert.deepEqual(t.c4.by.map(n => n.uid), ['g2', 'u1'], 'who, newest first');
+  assert.deepEqual(t.war.by.map(n => [n.uid, n.v, n.g, n.h]), [['g1', 1, true, 'd1']], 'a plain thumb has its player too');
   assert.equal(t.war.up, 1);
 });
