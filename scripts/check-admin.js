@@ -178,9 +178,13 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
     await p.click('[data-act="refresh"]'); await p.waitForTimeout(1500); await p.waitForSelector('#rateCard details');
     await p.click('#rateCard summary'); await p.waitForTimeout(300);
     { const w = await p.textContent('#rateCard'); check(w.includes('It is always a draw') && w.includes('Rater_One') && w.includes('Too much luck (1)') && w.includes('0% like it'), 'Schedule & votes: the players’ ratings, with who said what'); }
+    await put('gameRates/meown', { pig: { v: -1, at: Date.now(), own: true } }); await p.click('[data-act="refresh"]'); await p.waitForTimeout(1500); await p.waitForSelector('#rateMine');
+    const before = await p.textContent('#rateCard'); await p.selectOption(`#v-leavea-${next}`, 'ttt'); await p.click('#rateMine'); await p.waitForTimeout(200);
+    const after = await p.textContent('#rateCard');
+    check(!before.includes('Risky Rolls') && after.includes('Risky Rolls') && await p.inputValue(`#v-leavea-${next}`) === 'ttt', 'Include my devices counts mine, and an unsaved pick stays');
     if (SHOTS) for (const w of [1280, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.locator('#rateCard').screenshot({ path: `${SHOTS}/ratings-${w}.png` }); }
     await p.setViewportSize({ width: 1280, height: 900 });
-    await p.waitForSelector(`#vn-${next}`);
+    await p.click('#rateMine'); await p.selectOption(`#v-leavea-${next}`, ''); await p.waitForSelector(`#vn-${next}`);
     await p.fill(`#vn-${next}`, 'Two quick games this time'); await p.selectOption(`#vcadd-${next}`, 'psoccer'); await p.selectOption(`#vcadd-${next}`, 'ttt'); await p.fill(`#vcn-psoccer-${next}`, 'Try it on the phone first');
     await p.waitForTimeout(1500);
     const kept = await get(`admin/voteNotes/${next}`);

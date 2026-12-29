@@ -38,6 +38,8 @@ test('the admin\'s Player ratings: least liked first, comments escaped, unread s
   assert.match(html, /&lt;b&gt;no <span class="note">Ann · /); assert.match(html, /Takes too long \(1\)/);
   assert.match(V.ratingsCard({ rates: undefined }, o), /unavailable/);
   assert.match(V.ratingsCard({ rates: {} }, o), /No ratings from players yet/);
-  assert.match(html, /Your own, not counted:<\/b> 👎 War</);
-  assert.match(V.ratingsCard({ rates: { me: { c4: { v: 1, at: 1, own: true, note: '<i>' } } } }, o), /No ratings from players yet.*👍 Four in a Row \(&lt;i&gt;\)/s);
+  assert.doesNotMatch(html, /id="rateMine"[^>]*checked/); assert.match(html, /id="rateMine"/);
+  const mine = V.ratingsCard(data, { ...o, mine: true });
+  assert.match(mine, /id="rateMine"[^>]*checked/); assert.match(mine, /War<[\s\S]*?👎 <b>1<\/b>/, 'my devices counted when ticked');
+  assert.doesNotMatch(html, /👎 <b>1<\/b>[\s\S]*👎 <b>1<\/b>/);
 });

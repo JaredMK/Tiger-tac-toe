@@ -33,9 +33,11 @@ let scopeNow = null;                                                        // t
 function rebuild() { model = P && raw ? P.X.build(raw, Date.now()) : null; scopeNow = null; }
 function scopeOf() { if (!scopeNow && model) { filters = P.X.normFilters(filters); scopeNow = P.X.scope(model, filters); } return scopeNow; }
 function setFilter(k, v) {
-  filters = P.X.normFilters(Object.assign({}, filters, { [k]: v }));
+  filters = Object.assign({}, filters, { [k]: v });
+  if (P) filters = P.X.normFilters(filters);
   try { localStorage.setItem(FILTER_KEY, JSON.stringify(filters)); } catch (e) { /* this visit only */ }
-  scopeNow = null; render();
+  scopeNow = null;
+  if (k === 'mine' && route()[0] === 'votes') rateDraw(); else render();   // (Schedule & votes: the ratings alone, so an unsaved vote's picks stay)
 }
 const tstate = (id, def) => { if (!tstates.has(id)) tstates.set(id, P.T.newState(def)); return tstates.get(id); };
 let playerReports = {};                                    // playerReports/{id}: a player reported by another (functions/index.js reportPlayer), the latest 500
@@ -307,7 +309,7 @@ function votesView() {
   if (!vt.data) return LINEUP_HISTORY_LINK + '<div class="card"><p>Loading…</p></div>';
   return LINEUP_HISTORY_LINK + VOTES.votesPage(vt.data, votesOpts());
 }
-const votesOpts = () => ({ now: Date.now(), names: GAMES, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg, here: protHere, icon: gameIcon, statusBadge: t => badge(...STATUS_BADGE[statusOf(t)]) });
+const votesOpts = () => ({ now: Date.now(), names: GAMES, mine: filters.mine === true, released: isReleased, depri: depriOf, status: statusOf, msg: vt.msg, here: protHere, icon: gameIcon, statusBadge: t => badge(...STATUS_BADGE[statusOf(t)]) });
 // Protected (29 December 2026, Jared): the last three votes brought it in or kept it, so it is not to be put up to leave.
 const protHere = t => ['released', 'ready'].includes(statusOf(t));
 const protBadge = t => {
@@ -485,10 +487,14 @@ async function vtRaters(data) {
   const M = fb.dbM, uids = VOTES.commenters(data && data.rates);
   if (!uids.length) return;
   await Promise.all(uids.map(async uid => { data.raters[uid] = await M.get(M.ref(fb.db, `users/${uid}/username`)).then(s => s.val(), () => null); }));
-  if (vt.data !== data) return;
+  if (vt.data === data) rateDraw();
+}
+function rateDraw() {
   const card = app.querySelector('#rateCard'), open = card ? [...card.querySelectorAll('details[open]')].map(d => d.dataset.rt) : [];
-  if (!card) return;
-  card.innerHTML = VOTES.ratingsCard(data, votesOpts());
+  if (!card || !vt.data) return;
+  const focus = document.activeElement && document.activeElement.id === 'rateMine';
+  card.innerHTML = VOTES.ratingsCard(vt.data, votesOpts());
+  if (focus) card.querySelector('#rateMine')?.focus({ preventScroll: true });
   for (const d of card.querySelectorAll('details')) d.open = open.includes(d.dataset.rt);
 }
 async function vtSched() {
