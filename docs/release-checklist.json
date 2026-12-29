@@ -5066,6 +5066,20 @@
             "on": "2026-12-29",
             "how": "Automatic tests, and the admin page used in a real browser against a test database at computer and phone widths. Not tried on a real phone."
           }
+        },
+        {
+          "id": "hibachi-tap-markers",
+          "title": "Hibachi Chef: markers show where to tap",
+          "steps": [
+            "Open Hibachi Chef on your turn: a marker in your color bobs over every standing diner, and the line below says Tap a diner to throw.",
+            "Tap a diner: the markers go while the throw plays and through the other player's turn, then come back over the diners still standing."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Played against the computer in a browser at two phone sizes, with pictures looked at. Not tried on a real phone."
+          }
         }
       ]
     }

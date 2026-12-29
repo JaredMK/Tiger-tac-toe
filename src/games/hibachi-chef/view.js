@@ -5,7 +5,8 @@
 // catch it (a chomp), smile and sit down behind the counter for good with a napkin in the thrower's color and their
 // token over the seat (HBT.sit); anyone else, and the shrimp bounces off the target and away (HBT.bounce) while the
 // diner who did open stays open-mouthed, ringed, until the result clears. Every moment is timed from the move's event
-// (the scene's --t0/--fly/--t: the stylesheet's [hibachi-chef] block). Words only in the reserved line.
+// (the scene's --t0/--fly/--t: the stylesheet's [hibachi-chef] block). On the player's turn a marker in
+// their color bobs over every standing diner (.hbhere) and the line says to tap one. Words only in the reserved line.
 // The miniature: the row of heads (a seated diner a disc in their feeder's color with the drawn mark), the chef's hat
 // behind the grill, and each player's catches as pips.
 import { HBT, hbCfg, hbLand, hbStanding } from './rules.js';
@@ -40,10 +41,13 @@ const CHEF = `<svg class="hbchefsvg" viewBox="0 0 120 96" aria-hidden="true">
 <circle class="hbeye" cx="54" cy="51" r="2.200"/><circle class="hbeye" cx="66" cy="51" r="2.200"/><path class="hbmouth" d="M54 58c4 3 8 3 12 0"/>
 </svg>`;
 const GRILL = `<svg class="hbgrillsvg" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><rect class="hbgbase" x="2" y="12" width="196" height="26" rx="6"/><rect class="hbgtop" x="8" y="4" width="184" height="16" rx="5"/><path class="hbgshine" d="M22 9h46M84 9h14"/><path class="hbsteam" d="M52 2c-3-4 3-6 0-10M100 2c-3-4 3-6 0-10M148 2c-3-4 3-6 0-10"/></svg>`;
+// The marker over each standing diner while it is this player's turn to throw (in their color): tap one of these.
+const HERE = '<svg class="hbhere" viewBox="0 0 28 24" aria-hidden="true"><path d="M5 3h18a2 2 0 0 1 1.700 3L15.700 20.500a2 2 0 0 1-3.400 0L3.300 6A2 2 0 0 1 5 3z"/></svg>';
 const xOf = (i, n) => ((i + 0.5) * 100 / n).toFixed(2);
 export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, turn, g) {
   const c = hbCfg(mini), s = a && a.hb ? a.hb : null, o = { view, locked, turn }, n = mini.seat.length, land = hbLand();
   const rest = !s && (view || d) && mini.last ? mini.last : null, l = s || rest, by = s ? s.by : turn;
+  const ask = !s && !view && !locked;   // (this player's throw, nothing playing: the markers and the line say where to tap)
   const tal = p => arcTally(p, o, pips(p, mini.score[p], c.goal, !!(s && s.hit && s.by === p), land + 200));
   const one = (who, i) => {
     const sat = who != null, now = !!(s && s.hit && s.at === i), op = !!(s && !s.hit && s.open === i), dodge = !!(s && !s.hit && s.at === i);
@@ -51,10 +55,10 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     const label = `Diner ${i + 1}, ${sat ? `seated, fed by ${who}` : op ? 'mouth open' : 'standing'}`;
     const inner = `${diner(i)}${sat ? tok(who, 'hbwho') : ''}`;
     return sat || view ? `<div class="${cls}" role="img" aria-label="${label}">${inner}</div>`
-      : `<button class="${cls} ${turn}" data-act="move" ${mv(i)} aria-label="${label}: throw here"${locked ? ' disabled' : ''}>${inner}</button>`;
+      : `<button class="${cls} ${turn}" data-act="move" ${mv(i)} aria-label="${label}: throw here"${locked ? ' disabled' : ''}>${inner}${ask ? HERE : ''}</button>`;
   };
   const food = s ? `<i class="hbfood go ${s.hit ? 'hit' : 'miss'}" style="--tx:${xOf(s.at, n)}%;--dx:${s.at < n / 2 ? 9 : -9}cqw">${SHRIMP}</i>` : '';
-  const words = l ? (l.hit ? 'Caught!' : 'Miss!') : '';
+  const words = l ? (l.hit ? 'Caught!' : 'Miss!') : ask ? 'Tap a diner to throw' : '';
   const line = s ? `<p ${lateAt('hbline ' + (s.hit ? 'ok' : 'no'), land)} role="status">${words}</p>` : `<p class="hbline${l ? (l.hit ? ' ok' : ' no') : ''}">${words}</p>`;
   return `<div class="g-hb pc-${by}"><div class="ctals${c.goal > 5 ? ' two' : ''}">${tal('X')}${tal('O')}</div>
     <div class="hbscene${s ? ' throw' : ''}" style="--n:${n};--t0:${HBT.flick}ms;--fly:${HBT.fly}ms;--t:${land}ms;--sit:${HBT.sit}ms;--bnc:${HBT.bounce}ms"><div class="hbrow">${mini.seat.map(one).join('')}</div><div class="hbcounter"></div><div class="hbchef">${CHEF}</div><div class="hbgrill">${GRILL}</div>${food}</div>${line}</div>`;

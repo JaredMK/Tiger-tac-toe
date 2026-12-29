@@ -8380,13 +8380,17 @@ button.jgcell { cursor: pointer; touch-action: none; }
 .g-hb.pc-O { --pc: var(--o); }
 .g-hb > * { flex: none; }
 .hbscene { position: relative; flex: 1 1 0; min-height: 150px; container-type: size; border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); background: var(--wall); overflow: hidden;
-  --fh: min(46cqh, calc(140cqw / var(--n, 5))); --my: calc(52cqh - .5 * var(--fh)); --sx: calc(50cqw + 16cqh); --sy: 68cqh; }
+  --fh: min(37cqh, calc(140cqw / var(--n, 5))); --my: calc(52cqh - .5 * var(--fh)); --sx: calc(50cqw + 16cqh); --sy: 68cqh; }
 .hbscene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9cqh; border-bottom: 3px solid var(--ink); background: repeating-linear-gradient(90deg, var(--felt-blue) 0 calc(25cqw - 3px), var(--ink) calc(25cqw - 3px) 25cqw); }   /* a shop curtain along the top of the wall */
 .hbrow { position: absolute; left: 0; right: 0; top: 6cqh; height: 46cqh; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); overflow: hidden; }
 .hbd { position: relative; min-width: 0; height: 100%; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
 .hbfig { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--fh); display: block; overflow: visible; transition: none; }
 button.hbd:not(:disabled):active .hbfig { transform: scale(.93); transform-origin: 50% 100%; }
 button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px; }
+/* this player's throw: a marker in their color bobs over every standing diner (above the head: --fh leaves it room) */
+.hbhere { position: absolute; left: 50%; bottom: calc(var(--fh) + 1cqh); width: auto; height: clamp(11px, 6cqh, 30px); translate: -50% 0; display: block; overflow: visible; pointer-events: none; animation: hbhere 1s ease-in-out infinite alternate; }
+.hbhere path { fill: var(--pc); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+@keyframes hbhere { from { transform: translateY(-15%); } to { transform: translateY(15%); } }
 .hbbody { fill: var(--sea); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .hbd.c1 .hbbody { fill: var(--purple); } .hbd.c2 .hbbody { fill: var(--green); } .hbd.c3 .hbbody { fill: var(--wood-2); } .hbd.c4 .hbbody { fill: var(--felt-pink); }
 .hbhead { fill: var(--cream); stroke: var(--ink); stroke-width: 3; }
@@ -8455,7 +8459,7 @@ button.hbd:focus-visible { outline: 3px solid var(--paper); outline-offset: -3px
 .thbc { fill: var(--wood); stroke: var(--ink); stroke-width: 2; } .thbt { fill: #fff; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .thbg { fill: var(--muted); stroke: var(--ink); stroke-width: 2; } .thbs { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
-  .hbd.sat.fresh .hbf0, .hbd.sat.fresh .hbf1, .hbd.sat.fresh .hbf2, .hbd.sat.fresh .hbbib, .hbd.sat.fresh .hbfig, .hbd.sat.fresh .hbwho, .hbd.op .hbf0, .hbd.op .hbf1, .hbd.op::before, .hbd.dodge .hbfig, .hbscene.throw .hbarm, .hbfood.go, .hbfood.go .hbshr { animation: none; }
+  .hbhere, .hbd.sat.fresh .hbf0, .hbd.sat.fresh .hbf1, .hbd.sat.fresh .hbf2, .hbd.sat.fresh .hbbib, .hbd.sat.fresh .hbfig, .hbd.sat.fresh .hbwho, .hbd.op .hbf0, .hbd.op .hbf1, .hbd.op::before, .hbd.dodge .hbfig, .hbscene.throw .hbarm, .hbfood.go, .hbfood.go .hbshr { animation: none; }
   .hbd.op .hbf0 { opacity: 0; } .hbd.op .hbf1 { opacity: 1; }
 }
 /* [/hibachi-chef] */
