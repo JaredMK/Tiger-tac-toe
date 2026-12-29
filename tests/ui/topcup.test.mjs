@@ -20,6 +20,7 @@ const V = await import('../../src/games/topcup/view.js');
 const R = await import('../../src/games/topcup/rules.js');
 GAMES.topcup.view = V;
 
+E.setTune('topcup', { move: 'on' });                              // (moving cups, off by default, is drawn here too; its off case below)
 function match(o = {}) {
   Object.assign(state, E.newMatch(E.makeRng('tc-ui'), { games: ['topcup'], vs: 'cpu' }), { screen: 'mini', zoom: 4, cpu: 'O', sc: null, flash: null, done: null, spot: null, winner: null, online: null, turn: 'X', lock: null, practice: null });
   state.setup.vs = 'cpu'; state.setup.names = { X: 'Xena', O: 'Computer' };

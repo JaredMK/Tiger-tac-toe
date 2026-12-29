@@ -15,7 +15,7 @@ test('topcup: Admin only, brain, shared; the deal: nine empty spots, two cups of
   assert.deepEqual([M.release, M.category, M.format, M.placeholder], ['admin', 'brain', 'shared', false]);
   assert.ok(E.cmpVersion(M.minVersion, E.CLIENT_VERSION) <= 0);
   const m = E.newMini('topcup', rng());
-  assert.deepEqual([m.sizes, m.cells, m.hand, m.cap, m.lift, m.peek], [3, EMPTY, { X: [2, 2, 2], O: [2, 2, 2] }, 12, true, false]);
+  assert.deepEqual([m.sizes, m.cells, m.hand, m.cap, m.lift, m.peek], [3, EMPTY, { X: [2, 2, 2], O: [2, 2, 2] }, 12, false, false]);
   assert.deepEqual(E.publicMini(m).cells, m.cells); assert.equal(E.secretOf(m), null);
   assert.equal(R.tcMoves(m, 'X').length, 27, 'three sizes onto nine spots');
   assert.ok(!/gobbl/i.test(JSON.stringify(M)), 'never the name of the game it is like');
@@ -72,7 +72,7 @@ test('topcup: the flash carries the move alone; the sizes and counts settings de
   assert.ok(r.ok); assert.deepEqual(st.flash.tc, { by: st.flash.by, s: 2, f: null, to: 4, cov: null, rev: null, line: null, w: null });
   assert.ok(R.flashMs(st.flash) >= R.TCT.drop);
   E.setTune('topcup', { sizes: 4, each: 1, move: 'off', maxTurns: 8, peek: 'on' });
-  try { const m = E.newMini('topcup', rng()); assert.deepEqual([m.sizes, m.hand.X, m.cap, m.lift, m.peek], [4, [1, 1, 1, 1], 8, false, true]); } finally { E.setTune('topcup', null); }
+  try { const m = E.newMini('topcup', rng()); assert.deepEqual([m.sizes, m.hand.X, m.cap, m.lift, m.peek], [4, [1, 1, 1, 1], 8, false, true]); E.setTune('topcup', { move: 'on' }); assert.equal(E.newMini('topcup', rng()).lift, true); } finally { E.setTune('topcup', null); }
 });
 
 test('topcup: the computer takes a line, blocks one, never hands one over; every level plays whole squares to an end', () => {
@@ -88,4 +88,32 @@ test('topcup: the computer takes a line, blocks one, never hands one over; every
     assert.ok(out, 'ended'); assert.ok(m.turns.X <= m.cap && m.turns.O <= m.cap);
   }
   const pm = E.publicMini(E.newMini('topcup', rng())); assert.ok(A.needs(pm, 'X') >= 1);
+});
+
+// Two turns in a row must not guarantee the square (28 December 2026, Jared). Nothing is by chance and a player has six
+// cups, so the default deal is searched to its end: from every pair of opening cups by X, with O to move, X cannot
+// force a line. With moving on (the old default) two big cups could.
+test('topcup: two turns in a row never force the square: every pair of first cups searched to the end', () => {
+  const m0 = E.newMini('topcup', rng()), o = p => (p === 'X' ? 'O' : 'X'), memo = new Map();
+  const SYM = [0, 1, 2, 3, 4, 5, 6, 7].map(t => Array.from({ length: 9 }, (_, i) => { let r = Math.floor(i / 3), c = i % 3; if (t & 1) r = 2 - r; if (t & 2) c = 2 - c; if (t & 4) [r, c] = [c, r]; return r * 3 + c; }));
+  const key = (cells, p) => p + SYM.map(s => s.map(i => cells[i]).join(',')).sort()[0];   // (the hands follow from the board: cups never leave it)
+  const next = (pos, p) => R.tcMoves(pos, p).map(m => R.tcTry(pos, p, m)).map(r => ({ w: r.w, pos: { sizes: 3, lift: false, cells: r.cells, hand: r.hand } }));
+  const forces = (pos, p) => {                                    // X takes the square whatever O does
+    const k = key(pos.cells, p); if (memo.has(k)) return memo.get(k);
+    const ns = next(pos, p); let v;
+    if (!ns.length) v = R.tcMoves(pos, o(p)).length ? forces(pos, o(p)) : false;
+    else if (ns.some(n => n.w === p)) v = p === 'X';
+    else v = p === 'X' ? ns.some(n => forces(n.pos, 'O')) : ns.every(n => forces(n.pos, 'X'));
+    memo.set(k, v); return v;
+  };
+  let pairs = 0;
+  for (const a of next(m0, 'X')) for (const b of next(a.pos, 'X')) { pairs++; assert.equal(forces(b.pos, 'O'), false, b.pos.cells.join(' ')); }
+  assert.ok(pairs > 500);
+});
+
+test('topcup: a player with no cup that fits is passed over; neither able to is a draw', () => {
+  const m = board(['O3', 'X3', 'O3', 'O2', 'X3', 'X2', 'X2', 'O2', '-'], { hand: { X: [1, 0, 0], O: [0, 0, 0] }, lift: false });
+  assert.deepEqual([R.canMove(m, 'X'), R.canMove(m, 'O')], [true, false]);
+  const st = E.newMatch(E.makeRng('tcs'), { games: ['topcup'] }); Object.assign(st.squares[4].mini, m); st.turn = 'X';
+  assert.ok(E.playMove(st, 4, { s: 1, to: 8 }, rng()).ok); assert.equal(st.flash.kind, 'draw');
 });

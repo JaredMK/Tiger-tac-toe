@@ -2,11 +2,11 @@
 // Three in a row with cups that nest. One shared board of nine spots; each player has cups in `sizes` sizes, `each` of
 // every size (`hand[p][s - 1]`: how many of size s are still off the board). A spot is a stack (`cells[i]`: '-' empty,
 // else its cups bottom first, two characters a cup: owner and size, 'X1O3'); only its top cup counts and shows.
-// A move puts one cup down: a new one from the hand, `{ s, to }`, or (the setting `move`, on) one of the mover's own
+// A move puts one cup down: a new one from the hand, `{ s, to }`, or (the setting `move`, off by default) one of the mover's own
 // top cups from another spot, `{ f, to }`; onto an empty spot or over any smaller cup, either player's. Lifting a
 // cup uncovers what it stood over. After the move: three of the mover's cups on top in a row takes the square; else
 // three of the other player's (a lift that uncovered them) hands it to them (`winner`, note 'gift'). A square not won
-// once both have made `maxTurns` moves is a draw. Nothing by chance; the stacks ride the public state (the screen
+// once both have made `maxTurns` moves, or once neither has a cup that fits (`canMove`), is a draw. Nothing by chance; the stacks ride the public state (the screen
 // shows only the tops unless `peek` is on: remembering what is underneath is the player's own work).
 import { needRng } from '../../core/random.js';
 import { tuneLive } from '../../core/tune.js';
@@ -16,7 +16,7 @@ export const TC_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], 
 const other = p => (p === 'X' ? 'O' : 'X');
 export function create(type, rng) {
   const t = tuneLive(type), sizes = Math.max(2, Math.min(4, Math.round(Number(t.sizes) || 3))), each = Math.max(1, Math.min(3, Math.round(Number(t.each) || 2)));
-  return { type, v: 1, sizes, cells: Array(9).fill('-'), hand: { X: Array(sizes).fill(each), O: Array(sizes).fill(each) }, turns: { X: 0, O: 0 }, cap: Math.max(4, Math.round(Number(t.maxTurns) || 12)), lift: t.move !== 'off', peek: t.peek === 'on', last: null };
+  return { type, v: 1, sizes, cells: Array(9).fill('-'), hand: { X: Array(sizes).fill(each), O: Array(sizes).fill(each) }, turns: { X: 0, O: 0 }, cap: Math.max(4, Math.round(Number(t.maxTurns) || 12)), lift: t.move === 'on', peek: t.peek === 'on', last: null };
 }
 // A spot's top cup: { p, s }, or null for an empty spot.
 export function tcTop(cell) { return !cell || cell === '-' ? null : { p: cell[cell.length - 2], s: Number(cell[cell.length - 1]) }; }
@@ -28,6 +28,8 @@ export function tcMoves(mini, p) {
   if (mini.lift !== false) for (let f = 0; f < 9; f++) { const t = tcTop(mini.cells[f]); if (!t || t.p !== p) continue; for (let i = 0; i < 9; i++) if (i !== f && fits(mini.cells[i], t.s)) out.push({ f, to: i }); }
   return out;
 }
+// A player with no cup that fits can't play here (core/minis.js canMove): the other plays on alone, and with neither able to the square is a draw.
+export function canMove(mini, p) { return tcMoves(mini, p).length > 0; }
 // The line p holds with its top cups (its three spots), or null.
 export function tcLine(cells, p) { for (const l of TC_LINES) if (l.every(i => { const t = tcTop(cells[i]); return t && t.p === p; })) return l; return null; }
 // A move made on a copy of the spots and hands (the rules', the computer's and the view's): null when it is not legal.

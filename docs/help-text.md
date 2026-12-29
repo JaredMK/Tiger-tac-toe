@@ -1432,7 +1432,7 @@ Walkthrough 3: Closer scores more. Reach the target first to win.
 ## Top Cup [topcup]
 Category: More brain
 Play: Put a cup on an empty spot, or over any smaller cup, yours or theirs. Only the top cup counts.{liftText}
-Win: Get three of your cups on top in a row.{giftText} No winner after {maxTurns} moves each is a draw.
+Win: Get three of your cups on top in a row.{giftText} {drawText}
 Lineup card: Three in a row with nesting cups. Cover their small cups with your bigger ones and line up three on top.
 Walkthrough 1: Pick a cup and put it on a spot.
 Walkthrough 2: A bigger cup covers a smaller one, even theirs.

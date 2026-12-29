@@ -61,7 +61,8 @@ export function screen(sq, f, d, mini, view, locked, a, anim, won, wk, fresh, tu
     return can ? `<button class="tcuh ${who}${pk === 's' + sz ? ' on' : ''}" data-act="tcu-pick" data-s="${sz}" aria-pressed="${pk === 's' + sz}" aria-label="${sizeName(sz, n)} cup, ${c} left">${body}</button>` : `<div class="tcuh ${who} off${c ? '' : ' none'}" role="img" aria-label="${sizeName(sz, n)} cup, ${c} left">${body}</div>`;
   }).join('');
   const say = s ? (s.w && s.w !== s.by ? ['Uncovered a line!', 'no'] : s.cov && s.cov[0] !== s.by ? ['Covered!', 'ok'] : null) : null;
-  const line = say ? `<p ${lateAt('tculine ' + say[1], T)} role="status">${say[0]}</p>` : '<p class="tculine"></p>';
+  const stuck = live && !s && !all.length;                         // (none of the mover's cups fits: rules.js canMove)
+  const line = stuck ? '<p class="tculine" role="status">None of your cups fit here</p>' : say ? `<p ${lateAt('tculine ' + say[1], T)} role="status">${say[0]}</p>` : '<p class="tculine"></p>';
   return `<div class="g-tcu pc-${who}"><div class="ctals two">${arcTally('X', o, left('X'))}${arcTally('O', o, left('O'))}</div><div class="tcubox"><div class="tcugrid">${Array.from({ length: 9 }, (_, i) => spot(i)).join('')}</div></div>${line}<div class="tcutray" style="--n:${n}">${tray}</div></div>`;
 }
 // The miniature: the tray from above, each spot's top cup a disc in its owner's color, bigger by size, with their mark.

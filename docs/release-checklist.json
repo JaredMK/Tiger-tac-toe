@@ -5004,6 +5004,21 @@
             "on": "2026-12-28",
             "how": "A test plays the throw in a phone-sized browser at three sizes and with the accuracy circle off. Not tried on a real phone."
           }
+        },
+        {
+          "id": "top-cup-no-forced-win",
+          "title": "Top Cup: two turns in a row no longer win the square",
+          "steps": [
+            "Open Top Cup (Testing only). Put a cup down: it stays there. Tapping a cup already on the board does nothing.",
+            "Take two turns in a row there, then try to win while the other player keeps blocking. It can always be blocked.",
+            "Fill the board until none of your cups fit: it says \"None of your cups fit here\". When neither player has a cup that fits, it is a draw and the square starts over."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-28",
+            "how": "A test tries every pair of first cups and every answer to the end of the square: none is a sure win. Not played on a real phone or online between two people."
+          }
         }
       ]
     }

@@ -141,7 +141,7 @@ export const COMEBACKS = {
   "thinice":[41,300],
   "timeline":[21,300],
   "tippytray":[24,300],
-  "topcup":[38,300],
+  "topcup":[58,274],
   "toss":[28,300],
   "trail":[49,300],
   "treasure":[57,208],
