@@ -16,11 +16,11 @@ test('gumball: Admin only, luck, one shared machine, 1.74.0; 20 gumballs in 4 co
   assert.deepEqual([M.release, M.category, M.minVersion, M.placeholder, M.superChaos, M.format, M.luckSkill], ['admin', 'luck', '1.74.0', false, false, 'shared', 2]);
   assert.deepEqual(M.AI_LEVELS, { miss: { easy: 60 } });
   assert.ok(E.cmpVersion(E.CLIENT_VERSION, '1.74.0') >= 0); assert.ok(E.TYPES.includes('gumball') && E.TEST_TYPES.includes('gumball')); assert.ok(!E.FIND_MATCH_HOLD.includes('gumball'));
-  assert.deepEqual(M.TUNE.map(f => [f.k, f.def]), [['balls', 20], ['colors', 4], ['points', 7], ['again', 'off']]);
+  assert.deepEqual(M.TUNE.map(f => [f.k, f.def]), [['balls', 20], ['colors', 4], ['points', 5], ['again', 'off']]);
   assert.deepEqual(R.GUM_COLORS, ['pink', 'blue', 'green', 'purple', 'white'], 'candy colors: never the players\' red or yellow');
   const m = mini();
   assert.deepEqual([m.balls.length, m.pal.length, m.got, m.fills, m.last], [20, 4, { X: 0, O: 0 }, 1, null]);
-  assert.deepEqual(R.gumCfg(m), { n: 20, k: 4, goal: 7 });
+  assert.deepEqual(R.gumCfg(m), { n: 20, k: 4, goal: 5 });
   for (const [balls, colors] of [[12, 3], [16, 5], [24, 5]]) { const k = mini(1, { balls, colors }); assert.equal(k.balls.length, balls); assert.equal(k.pal.length, colors); }
 });
 test('gumball: a fill is uneven on purpose (about 8/6/4/2), every color of the mix in it, and differs square to square', () => {
@@ -60,21 +60,21 @@ test('gumball: a guess that is no color, or a color with none left, is refused a
   assert.deepEqual(E.applyMove(m, 'X', absent, E.makeRng('b')), { ok: false, reason: 'none' });
   assert.deepEqual(m, was); assert.equal(R.timeoutClose(m, 'X'), null);
 });
-test('gumball: what each color is worth: the most the number of colors, each next one less, the fewest 1; the same count, the same points; as the gumballs go it follows', () => {
+test('gumball: what each color is worth: the fewest the number of colors, each next one less, the most 1; the same count, the same points; as the gumballs go it follows', () => {
   const of = (cnt, k) => { const m = mini(); m.pal = Array.from({ length: k || cnt.length }, (_, i) => i); m.balls = cnt.flatMap((n, c) => Array(n).fill(c)); return R.gumWorth(m).slice(0, cnt.length); };
-  assert.deepEqual(of([8, 6, 4, 2]), [4, 3, 2, 1]); assert.deepEqual(of([2, 6, 4]), [1, 3, 2]); assert.deepEqual(of([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
-  assert.deepEqual(of([7, 7, 4, 2]), [4, 4, 3, 1]); assert.deepEqual(of([8, 5, 5, 2]), [4, 3, 3, 1]); assert.deepEqual(of([8, 6, 2, 2]), [4, 3, 1, 1]);
-  assert.deepEqual(of([5, 0, 3, 1]), [4, 0, 3, 1], 'a color gone: none, the rest by their counts'); assert.deepEqual(of([0, 0, 3, 0]), [0, 0, 4, 0]); assert.deepEqual(of([4, 4, 4]), [3, 3, 3]);
-  const m = mini(); m.pal = [0, 1, 2]; m.balls = [0, 0, 0, 1, 1, 2]; assert.deepEqual(R.gumWorth(m), [3, 2, 1, 0, 0]);
-  E.applyMove(m, 'X', 1, pick(m, 0)); E.applyMove(m, 'O', 1, pick(m, 0)); assert.deepEqual(R.gumWorth(m), [1, 3, 1, 0, 0], 'blue leads now');
-  E.applyMove(m, 'X', 1, pick(m, where(m, 1))); assert.deepEqual([m.last.pts, m.got.X], [3, 3], 'scored at what it was worth when guessed');
+  assert.deepEqual(of([8, 6, 4, 2]), [1, 2, 3, 4]); assert.deepEqual(of([2, 6, 4]), [3, 1, 2]); assert.deepEqual(of([1, 2, 3, 4, 5]), [5, 4, 3, 2, 1]);
+  assert.deepEqual(of([7, 7, 4, 2]), [1, 1, 3, 4]); assert.deepEqual(of([8, 5, 5, 2]), [1, 3, 3, 4]); assert.deepEqual(of([8, 6, 2, 2]), [1, 3, 4, 4]);
+  assert.deepEqual(of([5, 0, 3, 1]), [1, 0, 3, 4], 'a color gone: none, the rest by their counts'); assert.deepEqual(of([0, 0, 3, 0]), [0, 0, 1, 0], 'a sure guess: 1'); assert.deepEqual(of([4, 4, 4]), [3, 3, 3]);
+  const m = mini(); m.pal = [0, 1, 2]; m.balls = [0, 0, 0, 1, 1, 2]; assert.deepEqual(R.gumWorth(m), [1, 2, 3, 0, 0]);
+  E.applyMove(m, 'X', 1, pick(m, 0)); E.applyMove(m, 'O', 1, pick(m, 0)); assert.deepEqual(R.gumWorth(m), [3, 1, 3, 0, 0], 'blue is the most now');
+  E.applyMove(m, 'X', 1, pick(m, where(m, 1))); assert.deepEqual([m.last.pts, m.got.X], [1, 1], 'scored at what it was worth when guessed');
 });
 test('gumball: first to the points goal takes the square, past it or on it; the goal is the setting', () => {
-  const m = mini(); m.got = { X: 6, O: 6 };
+  const m = mini(); m.got = { X: 4, O: 4 };
   const miss = clone(m), other = [0, 1, 2, 3, 4].find(c => c !== miss.balls[3] && miss.balls.includes(c));
-  assert.equal(E.applyMove(miss, 'O', other, pick(miss, 3)).outcome, 'continue'); assert.equal(miss.got.O, 6);
+  assert.equal(E.applyMove(miss, 'O', other, pick(miss, 3)).outcome, 'continue'); assert.equal(miss.got.O, 4);
   const w = R.gumWorth(m)[m.balls[3]], r = E.applyMove(m, 'O', m.balls[3], pick(m, 3));
-  assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'won', undefined]); assert.deepEqual(m.got, { X: 6, O: 6 + w });
+  assert.deepEqual([r.outcome, r.note, r.winner], ['win', 'won', undefined]); assert.deepEqual(m.got, { X: 4, O: 4 + w });
   const g12 = mini(1, { points: 12 }), top = R.gumWorth(g12).indexOf(4); g12.got.X = 7;
   assert.equal(E.applyMove(g12, 'X', top, pick(g12, where(g12, top))).outcome, 'continue'); assert.equal(g12.got.X, 11);
   const g1 = mini(1, { points: 1 }); assert.equal(E.applyMove(g1, 'X', g1.balls[0], pick(g1, 0)).outcome, 'win');
@@ -98,7 +98,7 @@ test('gumball: a machine run empty fills again with a new mix (the square not wo
   const r = E.applyMove(m, 'X', wrongless, E.makeRng('refill'));
   assert.deepEqual([r.outcome, r.note], ['continue', 'right']); assert.equal(m.last.refill, true); assert.equal(m.last.n, 1); assert.equal(m.balls.length, 20); assert.equal(m.fills, 2); assert.equal(m.pal.length, 4);
   assert.deepEqual(R.gumLeft(m).map((v, c) => v > 0 === m.pal.includes(c)), [true, true, true, true, true]);
-  const w = mini(); w.balls = [w.pal[1]]; w.got.O = 6;
+  const w = mini(); w.balls = [w.pal[1]]; w.got.O = 4;
   const rw = E.applyMove(w, 'O', w.pal[1], E.makeRng('last'));
   assert.equal(rw.outcome, 'win'); assert.equal(w.balls.length, 0); assert.equal(w.last.refill, undefined);
   const small = mini(3, { balls: 12, points: 16 }), rng = E.makeRng('long'); let p = 'X', done = false, fills = 1;   // a long square on a small machine: it refills and still ends
@@ -125,20 +125,23 @@ test('gumball: nothing is hidden (the gumball is drawn at the move); the flash c
   assert.equal(R.gumMs({ hit: false }), T.tray + T.shrug); assert.equal(R.gumMs({ hit: false, refill: true }), T.tray + Math.max(T.shrug, T.fill)); assert.equal(R.gumMs(null), 0);
   assert.ok(T.coin <= T.crank && T.crank < T.out && T.out < T.tray);
 });
-test('gumball: the computer: Normal and Hard guess the color there is most of (a tie: either); Easy guesses any color left more often than not; always legal', () => {
-  const m = mini(); m.balls = [0, 0, 0, 0, 0, 1, 1, 3, 3, 3]; m.pal = [0, 1, 3];
-  for (const level of ['normal', 'hard']) for (let i = 0; i < 40; i++) assert.equal(E.localBest(E.publicMini(m, 'O'), 'O', E.makeRng('ai' + level + i), {}, { level, until: () => 5 }).move, 0);
-  const tie = clone(m); tie.balls = [0, 0, 0, 3, 3, 3, 1]; const seen = new Set();
+test('gumball: the computer: Normal and Hard weigh the chance against the points (the quickest way to the goal; a tie: either); Easy guesses any color left more often than not; always legal', () => {
+  const m = mini(); m.pal = [0, 1, 3]; m.balls = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 3];   // (6 for 1 point, 4 for 2, 2 for 3)
+  const at = (got, level, k) => { const c = clone(m); c.pal = [0, 1, 3]; c.got.O = got; return E.localBest(E.publicMini(c, 'O'), 'O', E.makeRng('ai' + level + k), {}, { level, until: () => 5 }).move; };
+  for (const level of ['normal', 'hard']) for (let i = 0; i < 20; i++) { assert.equal(at(4, level, i), 0, 'a point to go: the likeliest'); assert.equal(at(3, level, i), 1, 'two to go: the middle one'); }
+  const tie = clone(m); tie.got.X = 4; tie.balls = [0, 0, 0, 3, 3, 3, 1]; const seen = new Set();
   for (let i = 0; i < 60; i++) seen.add(A.best(tie, 'X', E.makeRng('t' + i), {}, { level: 'normal' }).move);
   assert.deepEqual([...seen].sort(), [0, 3]);
-  let off = 0; for (let i = 0; i < 400; i++) { const b = E.localBest(E.publicMini(m, 'X'), 'X', E.makeRng('easy' + i), {}, { level: 'easy', until: null }); assert.ok([0, 1, 3].includes(b.move)); assert.ok(E.applyMove(clone(m), 'X', b.move, E.makeRng('z')).ok); if (b.move !== 0) off++; }
+  const near = clone(m); near.got.X = 4; let off = 0; for (let i = 0; i < 400; i++) { const b = E.localBest(E.publicMini(near, 'X'), 'X', E.makeRng('easy' + i), {}, { level: 'easy', until: null }); assert.ok([0, 1, 3].includes(b.move)); assert.ok(E.applyMove(clone(near), 'X', b.move, E.makeRng('z')).ok); if (b.move !== 0) off++; }
   assert.ok(off > 100 && off < 240, `Easy off the best color ${off} of 400 (60% of its guesses any color left)`);
   for (const level of ['easy', 'normal', 'hard']) for (let g = 0; g < 30; g++) { const k = mini(g, g % 2 ? { colors: 5, balls: 12 } : null); for (const p of ['X', 'O']) { const b = E.localBest(E.publicMini(k, p), p, E.makeRng('l' + g), {}, { level, until: () => 5 }); assert.ok(E.applyMove(clone(k), p, b.move, E.makeRng('z')).ok); assert.ok(b.q >= 0 && b.q <= 1); } }
 });
-test('gumball: the computer\'s figures: needs is the turns to its points at the best color\'s share, q the chance this guess takes the square', () => {
-  const m = mini(); m.balls = [0, 0, 0, 0, 0, 1, 1, 3, 3, 3]; m.pal = [0, 1, 2, 3];
-  assert.equal(A.needs(m, 'X'), 4); assert.equal(A.best(m, 'X', E.makeRng('q')).q, 0);
-  m.got.X = 4; assert.equal(A.needs(m, 'X'), 2); assert.equal(A.best(m, 'X', E.makeRng('q')).q, 0.5); assert.equal(A.needs(m, 'O'), 4);
-  const on = mini(1, { again: 'on' }); on.balls = m.balls.slice(); on.pal = m.pal.slice();
-  assert.equal(A.best(on, 'X', E.makeRng('q')).q, 0.25); assert.equal(A.needs(on, 'X'), 3); assert.ok(A.needs(on, 'X') < A.needs(mini(), 'X') + 2);
+test('gumball: the computer\'s figures: needs is the turns to be expected to the goal, q the chance this turn takes the square', () => {
+  const m = mini(); m.pal = [0, 1, 3]; m.balls = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 3];
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a}, not ${b}`);
+  m.got.X = 4; near(A.needs(m, 'X'), 2); near(A.best(m, 'X', E.makeRng('q')).q, 0.5);
+  m.got.X = 3; near(A.needs(m, 'X'), 3); near(A.best(m, 'X', E.makeRng('q')).q, 4 / 12);
+  assert.ok(A.needs(m, 'O') > 5); assert.equal(A.best(m, 'O', E.makeRng('q')).q, 0, 'five points: never in one guess');
+  const on = mini(1, { again: 'on' }); on.balls = m.balls.slice(); on.pal = m.pal.slice(); on.got.X = 4;
+  near(A.needs(on, 'X'), 2); near(A.best(on, 'X', E.makeRng('q')).q, 0.5); on.got.X = 0; assert.ok(A.best(on, 'X', E.makeRng('q')).q > 0); assert.ok(A.needs(on, 'X') < A.needs(m, 'O'));
 });

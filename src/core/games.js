@@ -132,6 +132,27 @@ export function releaseAtWrite(before, after, now) {
 export function outAt(t, out) { const v = out && typeof out === 'object' ? Number(out[t]) : NaN; return v > 0 ? v : 0; }
 export function vaultOn(t, releases, out) { return outAt(t, out) > 0 && TYPES.includes(t) && !SC_ONLY.includes(t) && !isReleased(t, releases) && !soonFlag(t, releases) && !depriOn(t, releases); }
 export const vaultTypes = (releases, out) => TYPES.filter(t => vaultOn(t, releases, out));
+// Play Computer's checklist when a game leaves the lineup (29 December 2026, Jared): it was ticked as a released game, so a
+// member or the admin went on being dealt it. The first time the checklist meets a game as out of the lineup (setup.gout:
+// the moment it left, by type) it is turned off; ticked after that, it is the player's own pick and stays.
+export function clearOut(setup, releases, out) {
+  if (!setup || !setup.games || typeof setup.games !== 'object') return setup;
+  const had = setup.gout && typeof setup.gout === 'object' ? setup.gout : {}, gout = {};
+  for (const t of vaultTypes(releases, out)) { gout[t] = outAt(t, out); if (had[t] !== gout[t]) setup.games[t] = false; }
+  setup.gout = gout;
+  return setup;
+}
+// The mini-games picked at `since` (`picked`: a challenge sent, a code made) as a match may deal them now, `types` being
+// those of them the two may play: less any that has left the lineup since, and, where that leaves fewer than nine, topped up
+// from the lineup games in `avail`, so no game is dealt twice. (An out-of-lineup game picked after it left was meant, and stays.)
+export function pickNow(types, picked, avail, releases, out, since, rng) {
+  const left = t => vaultOn(t, releases, out) && outAt(t, out) > since;
+  if (!picked.some(left)) return types;
+  const kept = types.filter(t => !left(t));
+  const rest = avail.filter(t => isReleased(t, releases) && !kept.includes(t));
+  while (kept.length < PICK_MIN && rest.length) kept.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
+  return TYPES.filter(t => kept.includes(t));
+}
 // What outLineup/{type} becomes when releases/{type} changes from `before` to `after` (undefined: leave it): the moment a
 // released game turned off, or null once it is released again. `cur` is what it holds: 0 is the admin's word that the game
 // is not going out of the lineup (un-released as Testing or Ready for release), written just before the switch.

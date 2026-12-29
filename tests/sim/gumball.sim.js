@@ -1,12 +1,12 @@
 'use strict';
 // Simulations: Gumball Guess. Slow, so never part of npm test:
 // npm run sim -- gumball
-// 28 December 2026: a right guess scores by how many of its color are left, first to `points` 7. The most common color
-// is also worth the most, so guessing it is always best and only the top color's points set the length: 4 colors, 20
-// gumballs to 5-8 as the old goal 2 below, to 9-12 as goal 3; 3 colors, 12 gumballs (the owner's saved settings) to 7-9
-// as goal 3 (3.98 turns, first mover 58.5%).
+// 28 December 2026: a right guess scores by how few of its color are left (the rarest the most), first to `points` 5.
+// 4,000 squares: 4 colors, 20 gumballs: to 4 4.0 turns each, to 5 5.1 (median 4.5), first mover 55.0%, to 7 7.2;
+// 3 colors, 12 gumballs (the owner's saved settings): to 4 4.0, to 5 5.0 (median 5), first mover 56.4%, to 7 7.0.
+// The figures below this are from before (a right guess one point, first to `goal`).
 // The computer against itself on tests/sim/duel.js (the targets: a median of 3 to 6 turns each, the first mover 45 to
-// 60% of the decided squares). Normal and Hard play the same (the color there is most of: the best guess there is);
+// 60% of the decided squares). Normal and Hard play the same;
 // Easy guesses any color left 60% of the time. December 2026, 4,000 squares each:
 //   goal 2, 4 colors, 20 gumballs (the defaults, the owner's "first to 2"): 3.07 turns each (median 3), the winner's
 //     3.35 (median 3), first mover 56.5%
@@ -25,13 +25,13 @@ const E = require('../engine.js');
 const M = require('../../src/games/gumball/meta.js');
 const { duel, line } = require('./duel.js');
 
-test('gumball: the defaults (20 gumballs, 4 colors, first to 7 points): a median of 3 to 6 turns each, the first mover 45 to 60% of the decided squares', () => {
+test('gumball: the defaults (20 gumballs, 4 colors, first to 5 points): a median of 3 to 6 turns each, the first mover 45 to 60% of the decided squares', () => {
   const r = duel('gumball', 'normal', 'normal', 4000);
-  console.log(line('to 7, 4 colors, 20 gumballs', r));
+  console.log(line('to 5, 4 colors, 20 gumballs', r));
   assert.equal(r.open, 0); assert.equal(r.draws, 0); assert.ok(r.eachMed >= 3 && r.eachMed <= 6, `median ${r.eachMed}`); assert.ok(r.first >= 0.45 && r.first <= 0.6, `first mover ${(100 * r.first).toFixed(1)}%`);
 });
 test('gumball: the goal, the colors and the gumballs; go again; the levels (reported)', () => {
-  for (const points of [7, 10]) for (const colors of [3, 4, 5]) for (const balls of [12, 20]) console.log(line(`to ${points}, ${colors} colors, ${balls} gumballs`, duel('gumball', 'normal', 'normal', 4000, { points, colors, balls })));
+  for (const points of [4, 7]) for (const colors of [3, 4, 5]) for (const balls of [12, 20]) console.log(line(`to ${points}, ${colors} colors, ${balls} gumballs`, duel('gumball', 'normal', 'normal', 4000, { points, colors, balls })));
   console.log(line('go again on', duel('gumball', 'normal', 'normal', 4000, { again: 'on' })));
   console.log(line('easy v easy', duel('gumball', 'easy', 'easy', 4000)));
   console.log(line('hard v hard', duel('gumball', 'hard', 'hard', 4000)));

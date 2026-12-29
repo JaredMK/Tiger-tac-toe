@@ -89,3 +89,22 @@ test('setups: a member sees out-of-lineup games in their own group, off until pi
   assert.ok(!R.friendPick().includes('ttt'), 'premium gone: gone from the set');
   R.setPremiumLive(false);
 });
+
+test('a rematch never deals a game that left the lineup, for the admin and a member, unless it is picked', () => {
+  R.setPremiumLive(true);
+  const pool = R.friendTypes().filter(t => !['ttt', 'gems'].includes(t)).slice(0, 9), all = ['ttt', ...pool];
+  R.setReleases({ ...Object.fromEntries(pool.map(t => [t, true])), gems: true, ttt: false });
+  R.setReleaseAt({ gems: 5 });
+  for (const who of ['member', 'admin']) {
+    if (who === 'member') A.acct.premium = A.premiumOf({ on: true, via: 'admin', at: 5 }); else { A.acct.premium = null; A.acct.admin = true; }
+    state.setup.foff = []; state.setup.fon = [];
+    assert.deepEqual(R.rematchPick(all), [...pool, 'gems'], who + ': the one that left is out, the one that came in is in');
+    assert.deepEqual(R.rematchPick(['ttt', ...pool.slice(0, 8)]), [...pool.slice(0, 8), 'gems'], who + ': still nine');
+    state.setup.foff = ['gems'];
+    assert.equal(R.rematchPick(['ttt', ...pool.slice(0, 8)]), null, who + ': eight left: the friend set');
+    state.setup.fon = ['ttt'];
+    assert.deepEqual(R.rematchPick(all), all, who + ': picked among the out-of-lineup games: kept');
+  }
+  A.acct.premium = null; A.acct.admin = false; state.setup.foff = []; state.setup.fon = [];
+  R.setPremiumLive(false);
+});

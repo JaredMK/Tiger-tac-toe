@@ -3292,6 +3292,29 @@ test('accessories (premium): a member dresses up while premium; anyone signed in
   assert.equal((await m.read(`gear/${m.uid}`)).head, 'tophat', 'saved for renewal');
 });
 
+test('a game that leaves the lineup: a member\'s waiting daily challenge and code made before it left never deal it; one picked after it left does', async () => {
+  const rel0 = await get('releases'), rel = E.releasedTypes(rel0 || {}), nine = rel.slice(0, 9), gone = nine[0], prem = await get('features/premium');
+  const seen = async (path, ok, what) => { for (let i = 0; i < 100; i++) { if (ok(await get(path))) return; await new Promise(r => setTimeout(r, 100)); } assert.fail(`${what}: ${path} is ${JSON.stringify(await get(path))}`); };
+  const gamesOf = async id => JSON.parse((await get(`games/${id}/pub`)).state).games;
+  const a = await player('Lv_Ann'), b = await player('Lv_Bob'), h = await player('Lv_Host'), g = await player('Lv_Gst');
+  await put('features/premium', true);
+  for (const p of [a, h]) await put(`premium/${p.uid}`, { on: true, via: 'admin', at: 5 });
+  const r = await a.call('challengeSend', { uid: b.uid, kind: 'daily', pick: nine.join(' ') });
+  const o = await h.call('openRoom', { name: 'Lv_Host', side: 'X', kind: 'daily', setup: { hostPick: 'random' }, pick: nine.join(' ') });
+  assert.ok(r.ok && o.ok, JSON.stringify([r, o]));
+  try {
+    await put(`releases/${gone}`, false); await seen(`outLineup/${gone}`, v => v > 0, 'stamped as it left');
+    const ok = await b.call('challengeRespond', { id: r.id, accept: true }), j = await g.call('joinRoom', { code: o.code, name: 'Lv_Gst' });
+    assert.ok(ok.ok && j.ok, JSON.stringify([ok, j]));
+    for (const id of [ok.game, j.game]) { const l = await gamesOf(id); assert.ok(!l.includes(gone), 'not dealt'); assert.equal(l.length, 9, 'topped up to nine'); }
+    const r2 = await a.call('challengeSend', { uid: b.uid, kind: 'daily', pick: nine.join(' ') });
+    const ok2 = await b.call('challengeRespond', { id: r2.id, accept: true });
+    assert.ok((await gamesOf(ok2.game)).includes(gone), 'picked by a member after it left: dealt');
+  } finally {
+    await put('releases', rel0); await put('features/premium', prem);
+    await new Promise(r3 => setTimeout(r3, 1500)); await put('outLineup', null);
+  }
+});
 test('outfit challenges: the admin counts who wears what in production, totals alone; what a player keeps is theirs to read and nobody\'s to write', async () => {
   const peer = async (method, path, body) => { const r = await fetch(`http://${DB_HOST}/${path}.json?ns=${PROJECT}-peer-default-rtdb`, { method, headers: { Authorization: 'Bearer owner' }, body: body === undefined ? undefined : JSON.stringify(body) }); if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`); return r.json(); };
   await peer('PUT', 'gear', { secretUid1: { head: 'tophat', feet: 'boots' }, secretUid2: { head: 'tophat' } });

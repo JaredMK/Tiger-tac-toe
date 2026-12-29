@@ -846,7 +846,7 @@ const photosHad = async (id, uid) => {
   return uids.includes(uid) ? (await wordsLately(uids)).p : null;
 };
 async function makeGame(key, id, X, O, opts) {
-  const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, vault: daily.vault || null, code: null } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
+  const bot = opts && opts.bot, daily = opts && opts.daily, friend = (opts && opts.friend) || (daily ? { setup: daily.games ? { games: daily.games } : {}, admin: !!daily.admin, vault: daily.vault || null, code: null, since: daily.since } : null);   // (daily.games: a challenge's or a code's picked mini-games, true or false by type)   // (a daily game: as a friend room's match, with no room: every game both have, released or the admin's, none held back)
   const live = await liveTimer();                                // every live game's clock: 5 minutes each, +5 s a move, no options (December 2026)
   const Q = daily ? { mode: 'daily', chaos: false, timer: SOC.DAILY_TIMER } : friend ? { mode: 'friend', chaos: !!friend.setup.chaos, timer: testHeld(friend.setup) ? testRoomTimer(friend.setup, !!friend.admin, live) : live } : Object.assign({}, R.QUEUES[key], R.QUEUES[key] && !R.QUEUES[key].chaos ? { timer: live } : {}), t = now();   // (the clock: a code, core/timer.js timerSpec)
   const rng = seedRng();
@@ -874,7 +874,8 @@ async function makeGame(key, id, X, O, opts) {
     scPack(node, g, t);
   } else {
     avail = friend ? E.TYPES.filter(g => allowed.includes(g)) : both(E.findMatchTypes(E.releasedTypes(rel)));   // (what this match could have had: the setup's exclusions are the rest of the room's)
-    const types = friend ? avail.filter(on) : avail;
+    let types = friend ? avail.filter(on) : avail;
+    if (friend && friend.setup.games && friend.since > 0) types = E.pickNow(types, E.TYPES.filter(on), avail, rel, (await db.ref('outLineup').get()).val() || {}, friend.since, rng);   // (picked before a game left the lineup, a rematch asked for or a code made: that game never dealt)
     if (!Array.isArray(types) || !types.length) return false;    // (nothing both clients have and may play: no match)
     rec = E.newOnlineMatch({ names: { X: X.e.name, O: O.e.name }, games: Object.fromEntries(E.TYPES.map(g => [g, types.includes(g)])), timer: Q.timer }, rng, id, 0, skip);   // released games only, whoever is playing
     if (!rec) return false;
@@ -2243,7 +2244,7 @@ async function autoStart(code) {
   if (!lock.committed) return { ok: true, started: false };
   const h = room.players[hs], g = room.players[gs];
   if ((await dailyRunning(h.uid)) >= SOC.DAILY_MAX || (await dailyRunning(g.uid)) >= SOC.DAILY_MAX) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'dmax' }; }
-  const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games, { names: { [h.uid]: h.name, [g.uid]: g.name } });   // (the host's picked mini-games, as the room holds them)
+  const gid = await startDaily(h.uid, h.client, g.uid, g.client, 'code', room.setup && room.setup.games, { names: { [h.uid]: h.name, [g.uid]: g.name }, since: room.created });   // (the host's picked mini-games, as the room holds them)
   if (!gid) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }
   await db.ref().update({ [`rooms/${code}/status`]: 'playing', [`rooms/${code}/game`]: gid, [`rooms/${code}/starting`]: null,
     [`users/${h.uid}/inv/${crypto.createHash('sha256').update(g.uid).digest('hex').slice(0, 16)}`]: true });   // (inv: each different friend who joined from this player's invite, no account ID kept: the outfit challenges, src/ui/gearlocks.js)
@@ -2267,7 +2268,7 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
   const made = {};
   const seek = how === 'random' && out && out.seek;
   const vault = pick ? await vaultOf(aUid, admin) : [];          // (a premium chooser's out-of-lineup games: a challenge's or a code's)
-  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek, vault, chooser: how === 'random' ? null : aUid }, made }))) return null;
+  if (!(await makeGame(null, gid, X, O, { daily: { admin, games: pick, seek, vault, since: out && out.since, chooser: how === 'random' ? null : aUid }, made }))) return null;
   if (out) out.sides = { [X.uid]: 'X', [O.uid]: 'O' };
   try {                                                           // (the reminder and the push together, from what was made: December 2026)
     const st = made.state, first = made.pub.players[st.turn];
@@ -2376,7 +2377,7 @@ async function startRoomFor(code, uid, client) {
     const at = s => ({ uid: seats.players[s].uid, account: !!named[s === 'X' ? 0 : 1], e: { name: roomName(named[s === 'X' ? 0 : 1] || seats.players[s].name, s), client: seats.players[s].client } });   // (a username, always, for a player with one)
     const id = db.ref('games').push().key;
     const vault = await vaultOf(room.host, admin);               // (a premium host's out-of-lineup games)
-    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, host: room.host, setup: room.setup || {}, admin, vault, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
+    const ok = await makeGame(null, id, at('X'), at('O'), { friend: { code, host: room.host, setup: room.setup || {}, admin, vault, since: room.created, prev: rematch && room.game ? room.game : null } });   // (prev: a rematch's match, on the new row: rematch rates)
     if (!ok) { await db.ref(`rooms/${code}/starting`).remove(); return { ok: false, reason: 'games' }; }   // (no game left to deal: the setup refused)
     const sr = room.series || {}, decided = Object.entries(sr).some(([k, v]) => k !== 'n' && v >= 2);   // (a best-of-3 decided, or a first match: a new series)
     const up = { [`rooms/${code}/game`]: id, [`rooms/${code}/status`]: 'playing', [`rooms/${code}/rematch`]: null, [`rooms/${code}/left`]: null, [`rooms/${code}/starting`]: null, [`rooms/${code}/players/${side}/client`]: client };
@@ -2876,7 +2877,7 @@ async function respondChallenge(req) {
     if (E.cmpVersion(client.v, SOC.DAILY_MIN_CLIENT) < 0) { await db.ref(`challengesOut/${from}/${id}/status`).set('pending'); return { ok: false, reason: 'update' }; }   // (an older page: put back for a newer one)
     if (!daily0) { if ((await dailyRunning(uid)) >= SOC.DAILY_MAX || (await dailyRunning(from)) >= SOC.DAILY_MAX) return fail('dmax'); }
     else if (runMe >= SOC.DAILY_MAX || runThem >= SOC.DAILY_MAX) return fail('dmax');
-    const made = {};
+    const made = { since: out.at };
     const gid = await startDaily(from, out.client || client, uid, client, 'accepted', out.games ? E.pickMap(E.pickedTypes(out.games, E.TYPES), E.TYPES) : null, made);   // (the challenger is told there: accepted, and whose move)
     if (!gid) return fail('games');
     await db.ref().update({ [`challengesOut/${from}/${id}/status`]: 'accepted', [`challengesOut/${from}/${id}/game`]: gid, [`challenges/${uid}/${id}`]: null });

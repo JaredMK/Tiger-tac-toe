@@ -4976,11 +4976,11 @@
         },
         {
           "id": "gumball-points-by-color",
-          "title": "Gumball Guess: points by how many of a color are left",
+          "title": "Gumball Guess: rarer colors are worth more points",
           "steps": [
             "Open Gumball Guess (Testing only). Each color button shows how many are left and, under that, its points.",
-            "The color with the most left is worth the most (3 points with 3 colors), the next one less, the fewest 1. Colors with the same count are worth the same.",
-            "Guess right: the line says the points, like Green! 3 points!, and your score goes up by that many. First to 7 points wins.",
+            "The color with the fewest left is worth the most (3 points with 3 colors), the next one less, the color with the most left 1. Colors with the same count are worth the same.",
+            "Guess right: the line says the points, like Green! 3 points!, and your score goes up by that many. First to 5 points wins.",
             "As gumballs come out and the order changes, the points on the buttons change too."
           ],
           "who": "claude",
@@ -5003,6 +5003,21 @@
             "status": "checked",
             "on": "2026-12-28",
             "how": "A test plays the throw in a phone-sized browser at three sizes and with the accuracy circle off. Not tried on a real phone."
+          }
+        },
+        {
+          "id": "rematch-current-lineup",
+          "title": "Rematches use today's lineup",
+          "steps": [
+            "Open a finished daily game from before December 28, or one that had Apple Pick in it, and tap Rematch.",
+            "Once it starts, Apple Pick is not on the board, and no square turns into it after a draw. Paint Mix can come up.",
+            "Start Play Computer: Apple Pick is off in the Mini-games list unless you tick it yourself."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-29",
+            "how": "Automatic tests of the rematch list for the admin, a Premium member and a free player, and of challenges sent before a game left. Not played online between two real phones."
           }
         },
         {

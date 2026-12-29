@@ -89,9 +89,15 @@ export const friendOn = setup => new Set(setup && Array.isArray(setup.fon) ? set
 export function friendPick(same) { const off = friendOff(state.setup), on = friendOn(state.setup); return friendTypes(same).filter(t => (isVault(t) ? on.has(t) : !off.has(t))); }
 // A rematch's mini-games: the finished match's own list, plus every released game added to the lineup since release moments
 // were kept (releaseAt) that it lacks, unless this player turned it off (December 2026, Jared: a new game counts as ticked
-// for rematches). A list too short to deal from, or none: null, so the friend picker's set is used.
-export const rematchPick = games => (Array.isArray(games) && games.length >= PICK_MIN
-  ? games.concat(friendPick().filter(t => releaseAt[t] && isReleased(t, releases) && !games.includes(t))) : null);
+// for rematches), less every game that has left the lineup (29 December 2026, Jared: a member's or the admin's rematch kept
+// dealing Apple Pick), unless this player has it picked among the out-of-lineup games (setup.fon). A list too short to deal
+// from, before or after, or none: null, so the friend picker's set is used.
+export function rematchPick(games) {
+  if (!Array.isArray(games) || games.length < PICK_MIN) return null;
+  const on = friendOn(state.setup), kept = games.filter(t => !isVault(t) || on.has(t));
+  const list = kept.concat(friendPick().filter(t => releaseAt[t] && isReleased(t, releases) && !kept.includes(t)));
+  return list.length >= PICK_MIN ? list : null;
+}
 export const pickOk = same => friendPick(same).length >= PICK_MIN;
 export const testBadge = t => (isVault(t) ? premStar('vlt') : !isReleased(t, releases) ? '<i class="tst">Testing</i>' : platformOff(t, releases, PLATFORM) ? `<i class="tst">Off on ${PLATFORM === 'ios' ? 'iOS' : PLATFORM}</i>` : '');   // (only the admin ever sees one)
 // Super Chaos (simultaneous rounds) is off everywhere for now, admins included (core/config.js SUPER_CHAOS_ENABLED):
