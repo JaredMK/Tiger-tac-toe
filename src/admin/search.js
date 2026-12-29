@@ -31,7 +31,7 @@ export const SYNONYMS = {
   'who can use staging': 'allowlist tester',
   'minimum app version': 'platforms clients version minimum update ios web',
   'super chaos mode': 'chaos mode',
-  'schedule & votes': 'weekly votes vote premium in out release dates leaving removal lineup voting closes winners go live current votes protected immune notes considering candidates playtest',
+  'schedule & votes': 'weekly votes vote premium in out release dates leaving removal lineup voting closes winners go live current votes protected immune notes considering candidates playtest player ratings thumbs up down likes dislikes comments',
   'game text': 'words explainer blurb help copy rules',
   'staging vs production': 'compare environments copy diff envs',
   'all games': 'games mini-games release settings tuning',

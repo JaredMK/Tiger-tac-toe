@@ -8,6 +8,7 @@
 // notes and the games being considered for it (admin/voteNotes/{wk} { text, games: { [type]: { at, n } } }, the admin's alone).
 import { voteSched, voteTimes, votePhase, votePlan, voteWeeks, weekAdd, VOTE_DAYS, VOTE_KINDS, weekOk, dayHour } from '../core/votes.js';
 import { lbWeek } from '../core/leaderboard.js';
+import { RATE_WHY, rateTally, whyWords } from '../core/ratings.js';
 
 export const WEEKS_AHEAD = 6;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -61,6 +62,24 @@ export function protectedCard(prot, names, here = () => true) {
 export function protectedWarning(types, prot, names) {
   const hit = types.filter(t => prot[t]);
   return hit.length ? `Protected: ${hit.map(t => `${esc(names[t] || t)} (${esc(protectWhy(prot[t]))})`).join('; ')}.` : '';
+}
+
+// Player ratings (29 December 2026, Jared: to help pick the votes): the thumbs from the Game lineup, the least liked first
+// (by thumbs down less thumbs up), each with its reasons and comments. The admin's own left out. data.rates undefined: not read.
+export const commenters = rates => [...new Set(Object.values(rateTally(rates)).flatMap(x => x.notes.filter(n => !n.g).map(n => n.uid)))];
+export function ratingsCard(data, o) {
+  const head = '<h2>Player ratings</h2>';
+  if (!data || data.rates === undefined) return head + '<p class="note bad">Ratings unavailable. Refresh to retry.</p>';
+  const tally = rateTally(data.rates), names = o.names;
+  const list = Object.keys(tally).filter(t => names[t]).sort((a, b) => (tally[b].down - tally[b].up) - (tally[a].down - tally[a].up) || tally[b].down - tally[a].down || String(names[a]).localeCompare(String(names[b])));
+  if (!list.length) return head + '<p class="note">No ratings yet. Players rate games in the Game lineup.</p>';
+  const row = t => {
+    const x = tally[t], why = RATE_WHY.filter(([id]) => x.why[id]).sort((a, b) => x.why[b[0]] - x.why[a[0]]).map(([id, w]) => `${w} (${x.why[id]})`).join(', ');
+    const notes = x.notes.filter(n => n.note), who = n => (n.g ? 'Guest' : (data.raters && data.raters[n.uid]) || 'Player');
+    return `<li><div class="rthead"><a href="#games/${esc(t)}"><b>${esc(names[t])}</b></a>${o.released(t) ? '' : '<span class="note">not in the lineup</span>'}<span class="rtn"><span>👍 <b>${x.up}</b></span><span>👎 <b>${x.down}</b></span><span class="note">${Math.round(100 * x.up / (x.up + x.down))}% like it</span></span></div>
+      ${why ? `<div class="note">${esc(why)}</div>` : ''}${notes.length ? `<details data-rt="${esc(t)}"><summary>${notes.length} comment${notes.length === 1 ? '' : 's'}</summary><ul>${notes.map(n => `<li>${esc(n.note)} <span class="note">${esc(who(n))} · ${esc(day(n.at))}${n.why ? ' · ' + esc(whyWords(n.why).join(', ')) : ''}</span></li>`).join('')}</ul></details>` : ''}</li>`;
+  };
+  return `${head}<p class="note">Thumbs up and down from the Game lineup, least liked first. Yours are left out.</p><ul class="rtlist">${list.map(row).join('')}</ul>`;
 }
 
 // A week's notes and the games being considered for it. o adds: icon(t), statusBadge(t).
@@ -209,5 +228,5 @@ export function votesPage(data, o) {
   }).join('');
   const current = `<div class="card" data-vcurrent="${weeks[1]}" aria-live="polite">${currentVotes(weeks[1], data, names, now)}</div>`;
   const guard = `<div class="card" id="protCard">${protectedCard(protectedGames(data || {}, now), names, o.here)}</div>`;
-  return `${current}${guard}${sched}<h2 class="vh">Weeks</h2><p class="note">Pick two games for each vote. Coming in: games not in the lineup, the ones Ready for release first. Leaving: games in the lineup. Plan as many weeks ahead as you like; a week with nothing picked has no vote. Notes and games to consider are yours alone and save by themselves.</p>${rows}`;
+  return `${current}${guard}<div class="card" id="rateCard">${ratingsCard(data, o)}</div>${sched}<h2 class="vh">Weeks</h2><p class="note">Pick two games for each vote. Coming in: games not in the lineup, the ones Ready for release first. Leaving: games in the lineup. Plan as many weeks ahead as you like; a week with nothing picked has no vote. Notes and games to consider are yours alone and save by themselves.</p>${rows}`;
 }

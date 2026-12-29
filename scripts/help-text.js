@@ -12,7 +12,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 const DOC = 'docs/help-text.md';
 const RATING = 'src/ui/screens/rating-chart.js';
-const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', FOUND = 'src/ui/foundask.js', PERKSJS = 'src/ui/perks.js', UNLOCKED = 'src/ui/unlocked.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
+const CLIPTEXT = 'src/ui/cliptext.js', GOLFV = 'src/games/golf/view.js', ONBOARD = 'src/ui/onboard.js', LINEUP = 'src/ui/lineup.js', RATEJS = 'src/ui/rate.js', GAMESCORE = 'src/core/games.js', ASK = 'src/ui/acctask.js', FOUND = 'src/ui/foundask.js', PERKSJS = 'src/ui/perks.js', UNLOCKED = 'src/ui/unlocked.js', EXPLAINER = 'src/ui/explainer.js', ACCOUNT = 'src/ui/screens/account.js', ENVJS = 'src/env.js', SHELL = 'index.html';
 
 /* ----- reading and writing JS string literals ----- */
 const isQuote = c => c === "'" || c === '"' || c === '`';
@@ -203,7 +203,7 @@ function loadModel(read, oldTypes) {
     fld('Title, word 1', region(LINEUP, /<h1 class="lutitle ccpunch"><span>([^<]*)<\/span>/, 'tpl')),
     fld('Title, word 2', region(LINEUP, /<h1 class="lutitle ccpunch"><span>[^<]*<\/span> <span>([^<]*)<\/span>/, 'tpl')),
     fld('Coming soon', region(LINEUP, /\? `<h2 class="cap luh">([^<]*)<\/h2><ul class="lusoonl">/, 'tpl')),
-    fld('In rotation', region(LINEUP, /<h2 class="cap luh">([^<]*)<\/h2><ul class="lunowl">/, 'tpl')),
+    fld('In rotation', region(LINEUP, /<h2 class="cap luh">([^<]*)<\/h2><p class="luoutn">\$\{RATE_WORDS\.hint\}<\/p><ul class="lunowl">/, 'tpl')),
     fld('Playtest button', region(LINEUP, /class="btn luplay"[^\n]+?><b>([^<]*)<\/b><\/button>/, 'tpl')),
     fld('Sticker no date', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n  if \(!x \|\| x\.days < 0\) return '([^']*)';/, 'sq')),
     fld('Sticker today', region(GAMESCORE, /export function soonSticker[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 0\) return '([^']*)';/, 'sq')),
@@ -214,6 +214,9 @@ function loadModel(read, oldTypes) {
     fld('Leaving tomorrow', region(GAMESCORE, /export function leavingSticker[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n  if \(x\.days === 1\) return '([^']*)';/, 'sq')),
     fld('Card back, luck end', after(LINEUP, /const LU_WORDS = \{ luck: /)),
     fld('Card back, skill end', after(LINEUP, /const LU_WORDS = \{ luck: '[^']*', skill: /)),
+    fld('Rate the games', after(RATEJS, /RATE_WORDS = \{ hint: /)),
+    fld('Rate the games: bar', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: /)),
+    fld('Rate the games: bar button', after(RATEJS, /RATE_WORDS = \{ hint: '[^']*', thanks: '[^']*', tell: /)),
     fld('Out of lineup', after(LINEUP, /export const OUT_WORDS = \{ head: /)),
     fld('Out of lineup note', after(LINEUP, /export const OUT_WORDS = \{ head: '[^']*', note: /)),
   ]);

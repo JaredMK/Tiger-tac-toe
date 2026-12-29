@@ -173,6 +173,14 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
     check(await p.locator('a.grow[href="#games/ttt"] .badge.prot').count() === 1, 'All games: a game voted to stay is tagged Protected');
     await go('#votes'); await p.waitForSelector(`#vn-${next}`);
     check((await p.textContent('#protCard')).includes('voted to stay'), 'Schedule & votes: the protected games, and why');
+    await put('gameRates/rater1', { ttt: { v: -1, at: Date.now(), why: 'luck', note: 'It is always a draw' }, c4: { v: 1, at: Date.now() } });
+    await put('users/rater1/username', 'Rater_One');
+    await p.click('[data-act="refresh"]'); await p.waitForTimeout(1500); await p.waitForSelector('#rateCard details');
+    await p.click('#rateCard summary'); await p.waitForTimeout(300);
+    { const w = await p.textContent('#rateCard'); check(w.includes('It is always a draw') && w.includes('Rater_One') && w.includes('Too much luck (1)') && w.includes('0% like it'), 'Schedule & votes: the players’ ratings, with who said what'); }
+    if (SHOTS) for (const w of [1280, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.locator('#rateCard').screenshot({ path: `${SHOTS}/ratings-${w}.png` }); }
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await p.waitForSelector(`#vn-${next}`);
     await p.fill(`#vn-${next}`, 'Two quick games this time'); await p.selectOption(`#vcadd-${next}`, 'psoccer'); await p.selectOption(`#vcadd-${next}`, 'ttt'); await p.fill(`#vcn-psoccer-${next}`, 'Try it on the phone first');
     await p.waitForTimeout(1500);
     const kept = await get(`admin/voteNotes/${next}`);

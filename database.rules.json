@@ -238,6 +238,7 @@
     },
     "voteTally": { ".read": true },
     "voteDone": { ".read": true },
+    "gameRates": { ".read": "auth != null && auth.token.admin === true", "$uid": { ".read": "auth != null && auth.uid === $uid" } },
     "voteBallot": { ".read": "auth != null && auth.token.admin === true", "$wk": { "$uid": { ".read": "auth != null && auth.uid === $uid" } } },
     "gear": {
       "$uid": {

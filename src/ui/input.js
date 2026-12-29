@@ -34,6 +34,7 @@ import { stopPinned } from './stops.js';
 import { attemptIn } from './underway.js';
 import { liveSquare, liveUnwatch, liveWatch, setWatch } from '../net/live.js';
 import { flipCard, lineupCanPlay, lineupOpen, setLineupOpen } from './lineup.js';
+import { tapRate } from './rate.js';
 import { castVote, voteNow } from '../net/votes.js';
 import { setVotesOpen, votesOpen, voteTipDone } from './votes.js';
 import { founderDone, setPerksOpen } from './perks.js';
@@ -615,6 +616,8 @@ export function init() {
       SND.play('tap'); premiumAction(act, el.dataset.plan);
     } else if (act === 'prem-no') {
       SND.play('tap'); premiumAskClose();
+    } else if (act === 'rate') {                 // a lineup game's thumb up or down (ui/rate.js)
+      tapRate(el);
     } else if (act === 'lineup-try') {
       practiceStart(el.dataset.t, 'lineup');
     } else if (act === 'lineup-out') {            // an out-of-lineup game's Playtest: a premium member's practice; anyone else: Go premium (ui/premium.js)

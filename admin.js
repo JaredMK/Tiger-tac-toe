@@ -408,8 +408,8 @@ function vtStop() {
 async function vtLoad() {
   const active = vt.active = [], M = fb.dbM;
   const g = p => M.get(M.ref(fb.db, p)).then(s => s.val());
-  let sched, plans, done, notes;
-  try { [sched, plans, done, notes] = await Promise.all([g('config/votes'), g('votes'), g('voteDone'), g('admin/voteNotes').then(v => v || {}).catch(() => undefined)]); }
+  let sched, plans, done, notes, rates;
+  try { [sched, plans, done, notes, rates] = await Promise.all([g('config/votes'), g('votes'), g('voteDone'), g('admin/voteNotes').then(v => v || {}).catch(() => undefined), g('gameRates').then(v => v || {}).catch(() => undefined)]); }
   catch {
     if (vt.active === active) { vt.msg.loadFailed = true; render(); }
     return;
@@ -417,7 +417,8 @@ async function vtLoad() {
   if (vt.active !== active) return; // left or refreshed during the read
   if (notes) for (const p of Object.keys(vn.wait)) vnLay(notes, p, vn.wait[p]);
   ctl.voteDone = done || {};
-  vtWatch({ sched, plans: plans || {}, tallies: {}, done: { ...done }, ballots: {}, voters: {}, notes });
+  vtWatch({ sched, plans: plans || {}, tallies: {}, done: { ...done }, ballots: {}, voters: {}, notes, rates, raters: {} });
+  vtRaters(vt.data);
 }
 // One wake-up at the close, then at the start of the next New York week. Re-arm after a schedule change.
 function vtClock() {
@@ -478,6 +479,17 @@ async function vtNames(data, wk) {
   }));
   if (vt.data !== data) return;
   for (const w of Object.keys(data.ballots)) VOTES.syncVoteResults(app, w, data, GAMES, Date.now());   // (a voter of both weeks is read once)
+}
+// Who wrote each comment on a game (gameRates, core/ratings.js): accounts only, each read once.
+async function vtRaters(data) {
+  const M = fb.dbM, uids = VOTES.commenters(data && data.rates);
+  if (!uids.length) return;
+  await Promise.all(uids.map(async uid => { data.raters[uid] = await M.get(M.ref(fb.db, `users/${uid}/username`)).then(s => s.val(), () => null); }));
+  if (vt.data !== data) return;
+  const card = app.querySelector('#rateCard'), open = card ? [...card.querySelectorAll('details[open]')].map(d => d.dataset.rt) : [];
+  if (!card) return;
+  card.innerHTML = VOTES.ratingsCard(data, votesOpts());
+  for (const d of card.querySelectorAll('details')) d.open = open.includes(d.dataset.rt);
 }
 async function vtSched() {
   const data = vt.data; if (!data) return;

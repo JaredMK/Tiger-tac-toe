@@ -3331,6 +3331,24 @@ test('outfit challenges: the admin counts who wears what in production, totals a
   await peer('PUT', 'gear', null);
 });
 
+test('thumbs on the mini-games: anyone rates, reads their own alone, the admin reads all and writes none', async () => {
+  const p = await player('Rate_One'), q = await player('Rate_Two'), boss = await player('RateBoss');
+  await runScript('make-admin.js', 'RateBoss', 'grant'); await boss.auth.currentUser.getIdToken(true);
+  assert.equal((await p.call('rateGame', { type: 'c4', v: -1, dev: 'dratings0001' })).ok, true);
+  assert.equal((await p.call('rateGame', { type: 'c4', v: -1, why: ['luck'], note: 'meh' })).ok, true);
+  await boss.call('rateGame', { type: 'c4', v: 1 });
+  const mine = await p.read(`gameRates/${p.uid}`);
+  assert.deepEqual([mine.c4.v, mine.c4.why, mine.c4.note, mine.c4.own], [-1, 'luck', 'meh', undefined]);
+  await denied(q.read(`gameRates/${p.uid}`), 'someone else\'s');
+  await denied(q.read('gameRates'), 'nor everyone\'s');
+  await denied(p.write(`gameRates/${p.uid}/c4/v`, 1), 'the server\'s to write');
+  const all = await boss.read('gameRates');
+  assert.equal(all[p.uid].c4.v, -1); assert.equal(all[boss.uid].c4.own, true);
+  await denied(boss.write(`gameRates/${p.uid}/c4/v`, 1), 'nor the admin\'s');
+  await p.call('rateGame', { type: 'c4', v: 0 });
+  assert.equal(await p.read(`gameRates/${p.uid}`), null, 'taken back');
+});
+
 test('weekly votes (premium): a member votes and changes it; a free player cannot; a vote past its time goes live at the sweep', async () => {
   const t = Date.now(), wk = E.lbWeek(t), old = E.weekAdd(wk, -2);
   await put('features/premium', true);

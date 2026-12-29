@@ -593,7 +593,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'gearKeep', 'words']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'gearKeep', 'words', 'gameRates']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`lbRev/${uid}`] = null;
@@ -1880,6 +1880,27 @@ exports.voteCast = onCall(CALL, async req => {
     await db.ref().update(up);
   }
   return { ok: true, wk, kind, type: d.type, was };
+});
+// A mini-game's thumb up or down (src/core/ratings.js), from anyone, a guest too: gameRates/{uid}/{type}, one a player a
+// game, the latest. v 0 takes it back. A thumbs down's reasons and note stay until it changes or new ones come.
+exports.rateGame = onCall(CALL, async req => {
+  const uid = needUid(req), r = E.checkRating(req.data, E.TYPES), t = now();
+  if (!r) throw new HttpsError('invalid-argument', 'Not a rating.');
+  if (!(await rateOk('rateGame', uid, 40))) return { ok: false, reason: 'rate' };
+  const h = S.idOk(req.data.dev) ? S.devHash(req.data.dev) : null;
+  const own = !!(req.auth.token && req.auth.token.admin === true) || (!!h && await ownerDev(h)) || (!isAnon(req) && await ownerUid(uid));
+  await db.ref(`gameRates/${uid}/${r.type}`).transaction(cur => {
+    if (!r.v) return null;
+    const row = { v: r.v, at: t };
+    const why = r.why !== undefined ? r.why : cur && cur.v === r.v ? cur.why : '', note = r.note !== undefined ? r.note : cur && cur.v === r.v ? cur.note : '';
+    if (why) row.why = why;
+    if (note) row.note = note;
+    if (h) row.h = h;
+    if (isAnon(req)) row.g = true;
+    if (own) row.own = true;
+    return row;
+  }, undefined, false);
+  return { ok: true };
 });
 // The sweep's part (every minute): a vote past its close gets its result (voteDone/{wk}: the winners, a level count by a
 // coin), its winners flagged for the lineup (the incoming one Coming soon, the leaving one Leaving soon, both undated: the

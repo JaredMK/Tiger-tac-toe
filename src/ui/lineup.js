@@ -34,6 +34,7 @@ import { softName } from './board.js';
 import { rays } from './comic.js';
 import { KEY, premStar } from './config.js';
 import { fxAttr } from './fx.js';
+import { RATE_WORDS, closeRating, openRatings, rateRow } from './rate.js';
 
 const LU_KEY = KEY + '.lineup';
 const lu = (() => { try { const v = JSON.parse(localStorage.getItem(LU_KEY) || 'null'); if (v && typeof v === 'object' && v.seen && typeof v.seen === 'object') return { seen: v.seen, nw: v.nw && typeof v.nw === 'object' ? v.nw : {} }; } catch (e) { /* none kept */ } return { seen: null, nw: {} }; })();   // (nw: the new releases seen in the lineup, by type: their release moment)
@@ -238,17 +239,17 @@ export function fitLineupBacks(root) {
 // ----- the full-screen lineup -----
 export let lineupOpen = false;
 let openAt = 0;
-export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); freshNow = new Set(); markSeen(); fitWatch(); } else freshNow = new Set(); }
+export function setLineupOpen(v, card = null) { lineupOpen = !!v; flipped = v ? card : null; if (lineupOpen) { openAt = performance.now(); freshNow = new Set(); markSeen(); fitWatch(); openRatings(); } else { freshNow = new Set(); closeRating(); } }
 const name = t => softName(esc(INFO[t].name));
 const soonCard = (t, k) => `<li class="lunowc lusoonc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('s:' + t, t, true, `<span class="lufin"><div class="lusm">${preview(t)}${sticker(t)}</div><b>${name(t)}</b></span>`, backOf(t, true))}${cardPlaytest(t, 'lineup-try')}</li>`;
-const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}</li>`;
+const nowCard = (t, k, leave, fresh = !leave && freshNow.has(t)) => `<li class="lunowc rated${gameArt(t) ? '' : ' mys'}${leave ? ' leaving' : fresh ? ' fresh' : ''}" style="--k:${k}">${card('r:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${leave ? leaveTape(t) : fresh ? newTape() : ''}</div><b>${name(t)}</b></span>`, backOf(t, false, leave, fresh), leave, fresh)}${cardPlaytest(t, 'lineup-try')}${rateRow(t)}</li>`;
 // Out of lineup (December 2026, Jared): the games that were in rotation and left it, seen by everyone, played only by a
 // premium member (its star on the art; its Playtest: a member's practice, anyone else's the Go premium card).
 const PREM_TAG = premStar('luprem');
 const outCard = (t, k) => `<li class="lunowc luoutc${gameArt(t) ? '' : ' mys'}" style="--k:${k}">${card('o:' + t, t, false, `<span class="lufin"><div class="lusm">${preview(t)}${PREM_TAG}</div><b>${name(t)}</b></span>`, backOf(t, false))}${cardPlaytest(t, 'lineup-out', 'o:' + t, TYPES.includes(t) && clientHas(clientInfo(), t))}</li>`;
 export const OUT_WORDS = { head: 'Out of lineup', note: 'Premium members can still play these.' };
 export function renderLineup(screen) {
-  if (screen !== 'menu') { lineupOpen = false; flipped = null; }          // (shut once the menu is left)
+  if (screen !== 'menu') { if (lineupOpen) closeRating(); lineupOpen = false; flipped = null; }          // (shut once the menu is left)
   if (!lineupOpen) return '';
   const L = lineupNow();
   catchUp(L);
@@ -256,7 +257,7 @@ export function renderLineup(screen) {
     <div class="luhead"><h1 class="lutitle ccpunch"><span>Game</span> <span>lineup</span></h1><button class="pn y gdone" data-act="lineup"><b>Done</b></button></div>
     <div class="lubody" data-keep-scroll="lineup">
       ${L.soon.length ? `<h2 class="cap luh">Coming soon</h2><ul class="lusoonl">${L.soon.map((t, k) => soonCard(t, k)).join('')}</ul>` : ''}
-      <h2 class="cap luh">In rotation now</h2><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
+      <h2 class="cap luh">In rotation now</h2><p class="luoutn">${RATE_WORDS.hint}</p><ul class="lunowl">${L.now.map((t, k) => nowCard(t, k + L.soon.length, L.leaving.includes(t))).join('')}</ul>
       ${L.out.length ? `<h2 class="cap luh">${OUT_WORDS.head}</h2><p class="luoutn">${OUT_WORDS.note}</p><ul class="lunowl luoutl">${L.out.map((t, k) => outCard(t, k + L.soon.length + L.now.length)).join('')}</ul>` : ''}
     </div></div>`;
 }
