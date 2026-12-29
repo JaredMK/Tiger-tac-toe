@@ -1109,10 +1109,11 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lurhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
 .lurhead > .luh { flex: none; margin: 0; }
 .lupage .luh ~ .lurhead { margin-top: 24px; } .lupage .lurhead ~ .luh { margin-top: 24px; }
-.luratek { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: 0; max-width: 168px; font: 700 14px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
+.luratek { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: 0; padding: 5px 8px 4px; background: #fff; max-width: 172px; box-sizing: border-box;   /* (a plain white slip, no border: ink on the page's red was hard to read, and the page scrolls to yellow) */
+  font: 700 14px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
 .luratek > span { flex: none; display: flex; gap: 3px; }
 .luratek svg { width: 17px; height: 17px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .luratek svg + svg { transform: rotate(180deg); }
-@media (max-width: 374px) { .luratek { flex-direction: column; align-items: flex-end; gap: 2px; font-size: 13px; text-align: right; text-wrap: balance; } .luratek svg { width: 15px; height: 15px; } }
+@media (max-width: 374px) { .luratek { flex-direction: column; align-items: flex-end; gap: 2px; padding: 4px 6px 3px; font-size: 12px; text-align: right; text-wrap: balance; } .luratek svg { width: 15px; height: 15px; } }
 .lunowc.rated > .luplay.btn { bottom: 31px; }
 .lurate { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 25px; box-sizing: border-box; margin-top: -3px; padding-bottom: 5px; border: 3px solid var(--ink); border-top: 0; background: #fff; }
 .lurate > button { position: relative; display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0 15px; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
