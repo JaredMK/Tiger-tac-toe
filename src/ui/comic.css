@@ -260,7 +260,7 @@ main.scr.cc { overflow: clip; }
 .cc .endboard { flex: none; background: #fff; border: 3px solid var(--ink); padding: 6px; animation-delay: .35s; }
 .cc .win-card .endboard .final, .cc .win-card.mm .endboard .final { width: clamp(96px, calc(19 * var(--u)), 150px); margin: 0; }
 .cc .facts { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.cc .facts .bbadge > span { font-size: 16px; }
+.cc .facts .bbadge > span { font-size: 16px; } .cc .facts :is(.h2h, .fsq, .rate) > span { text-wrap: balance; } .cc .facts .nb { white-space: nowrap; }   /* (a score never splits, nor stands a lone number on its line) */
 .cc .facts .bbadge.wait { opacity: .75; }
 .cc .facts .bbadge.ph { visibility: hidden; }
 .cc .facts.fwait { visibility: hidden; }   /* (all the facts wait until the last has arrived: win.js factsBox) */   /* a fact still on its way keeps its place (ui/screens/win.js ph) */
@@ -1169,6 +1169,30 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
   .cc .win-card:has(.acctask) .endhero .winburst svg { max-height: calc(14 * var(--u)); }
   .cc .acctask { margin-top: 4px; padding: 6px 8px; } .cc .acctask > p { font-size: 15px; margin-bottom: 4px; } .cc .acctask .pn { height: 44px; }
 }
+/* The results tightened a step at a time until they fit the phone (ui/screens/win.js fitEnd). */
+.win-scr.cc[data-fit] .win-card { gap: 9px; }
+.win-scr.cc[data-fit] .endgo { margin-top: 4px; }
+.win-scr.cc[data-fit] .facts { gap: 0; }
+.win-scr.cc[data-fit] .facts .bbadge { min-height: 62px; padding: 14px 24px 11px; }
+.win-scr.cc[data-fit] .facts .bbadge > span { max-width: 98px; font-size: 15px; }
+.win-scr.cc[data-fit] .endhero { width: min(220px, 58vw); }
+.win-scr.cc[data-fit] .endgo .pn.dgback { margin-top: 10px; }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .win-card { gap: 7px; }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .endhero { width: min(180px, 50vw); }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .endhero .winburst svg { max-height: 92px; }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .facts .bbadge { min-height: 56px; padding: 13px 24px 10px; }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .pn.big { min-height: 62px; }
+.win-scr.cc:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .rmline { height: 46px; }
+.win-scr.cc:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .endhero { width: 150px; }
+.win-scr.cc:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .endhero .winburst svg { max-height: 76px; }
+.win-scr.cc:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .endhero .big-g:not(.both) { width: 48px; height: 48px; bottom: -4px; }
+.win-scr.cc:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) .pn.big > b { font-size: 30px; }
+.win-scr.cc:is([data-fit="4"], [data-fit="5"]) .win-card { gap: 5px; }
+.win-scr.cc:is([data-fit="4"], [data-fit="5"]) .endboard { display: none; }   /* (the small Board button shows it) */
+.win-scr.cc:is([data-fit="4"], [data-fit="5"]) .facts { flex: 1 1 auto; flex-flow: row wrap; justify-content: center; }
+.win-scr.cc:is([data-fit="4"], [data-fit="5"]) .facts .bbadge { width: 148px; min-height: 62px; padding: 16px 20px 13px; }
+.win-scr.cc[data-fit="5"] .getapp { display: none; }   /* (the web on the shortest phone alone, with the fullest result) */
+
 
 /* ----- The busy overlay (December 2026, ui/busy.js): signing in, setting up or deleting the account. It covers the whole page
    (safe areas included), takes every tap, and shows a spinner and a short line in an ink-framed card. ----- */

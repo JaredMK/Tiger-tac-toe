@@ -110,6 +110,7 @@ export function headToHead(them, key, res) {
   if (h2h.rec) return h2h.rec;
   return h2h.base && res ? h2hSum(h2h.base, res) : null;
 }
+export function setH2H(them, key, rec) { h2h = { key, them, rec, base: null, baseAt: 0, ended: true }; }   // (the tests)
 // The tally from before the match with its result added (pure).
 export function h2hSum(b, res) {
   return { wins: (b.wins || 0) + (res === 'win' ? 1 : 0), losses: (b.losses || 0) + (res === 'loss' ? 1 : 0), draws: (b.draws || 0) + (res === 'draw' ? 1 : 0) };

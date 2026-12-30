@@ -116,7 +116,7 @@ function h2hBadge() {
   if (!state.online || !room || !room.pub || !room.pub.players) return '';
   const opp = room.pub.players[other(state.online.me)];
   const line = opp && opp.uid ? h2hLine(esc(opp.name), headToHead(opp.uid, String(room.pub.created || '') + ':' + opp.uid, myRes())) : '';
-  return line ? burstBadge(line, 'w h2h', 5) : opp && opp.uid && acct.user && opp.uid !== acct.user.uid ? ph('h2h', 5) : '';
+  return line ? burstBadge(line.replace(/\d+–\d+$/, '<span class="nb">$&</span>'), 'w h2h', 5) : opp && opp.uid && acct.user && opp.uid !== acct.user.uid ? ph('h2h', 5) : '';
 }
 // A fact still on its way (the rating, the head-to-head): an unseen badge holding its place (December 2026, Jared: the late
 // one popped in and the others shuffled round it), filled in where it stands once it arrives.
@@ -249,3 +249,19 @@ function renderDraw(acts) {
   const why = state.winReason === 'both' ? 'Two lines at once' : state.winReason === 'timeout' ? 'Both sat out twice' : 'No line left';
   return endScreen('draw', "It's a draw!", why, acts);
 }
+// The results always fit (30 December 2026, Jared: a rated daily draw, four facts beside the board and Back to Active
+// Games under Rematch, stood taller than the phone, and the burst at the top was cut off under the status bar). As the
+// main menu does (menu.js fitMenu): measured on every draw and on a resize, tightened a step at a time (data-fit 1 to 5,
+// comic.css: the facts, the gaps and the burst smaller; then the facts two by two in the small board's place, which Board
+// still shows; last, the web's app link gone) until the card fits the screen less its safe areas.
+const END_FIT_MAX = 5;
+export function fitEnd(root) {
+  const m = root && root.querySelector && root.querySelector('main.win-scr'), card = m && m.querySelector('.win-card');
+  if (!card) return 0;
+  const over = () => { const cs = getComputedStyle(m); return card.offsetHeight > m.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) + 1; };   // (offsetHeight: a transform mid-entrance never counts)
+  let k = 0;
+  m.removeAttribute('data-fit');
+  while (over() && k < END_FIT_MAX) m.dataset.fit = String(++k);
+  return k;
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { try { fitEnd(document.getElementById('app')); } catch (e) { /* (a nicety) */ } });

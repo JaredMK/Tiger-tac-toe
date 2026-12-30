@@ -44,7 +44,7 @@ import { perksOpen, renderFounder, renderPerks } from './perks.js';
 import { renderUnlocked } from './unlocked.js';
 import { newsMenuShown, newsRedraw, renderNews, renderNewsHistory } from './news.js';
 import { matchStale, renderStale } from './screens/stale.js';
-import { renderWin } from './screens/win.js';
+import { fitEnd, renderWin } from './screens/win.js';
 import { syncChat } from './chat.js';
 import { aimTail, renderHeader, renderReactDock } from './turnbar.js';
 import { reactOn } from '../net/reactions.js';
@@ -149,6 +149,7 @@ function renderNow() {
   try { aimTail(app); } catch (e) { /* (no layout here: the tail at its default) */ }                                             // the turn bubble's tail at the side on the move (ui/turnbar.js)
   if (state.screen === 'friend') tplCue();                    // (the friends list's "N more", as it stands scrolled)
   if (state.screen === 'menu') { try { fitMenu(app); } catch (e) { /* (a nicety: never what breaks a render) */ } }   // the main menu tightened until it fits the screen less its safe areas (ui/screens/menu.js)
+  try { fitEnd(app); } catch (e) { /* (a nicety) */ }         // the results tightened until they fit, the burst whole (ui/screens/win.js)
   try { fitBoardKey(app); } catch (e) { /* (a nicety) */ }    // the board's key: under the foot, or at its left where there is no room (ui/board.js)
   fitLineupArt(app);                                          // the Game lineup's art: each board miniature scaled to its card (ui/lineup.js)
   cardFly();                                                  // cards and tiles a move moves: each from where it was (ui/cardfly.js), before anchorFx sets their time

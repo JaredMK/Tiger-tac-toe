@@ -5255,6 +5255,19 @@
             "on": "2026-12-30",
             "how": "Two phones in a browser on a test server with requests and answers lost on purpose: every message arrived once. The closed app is checked by an automatic test only. Not tried on a real iPhone."
           }
+        },
+        {
+          "id": "result-screen-fits",
+          "title": "Result screen: the burst at the top is never cut off",
+          "steps": [
+            "Finish a daily game against a friend as a draw: the burst at the top (\"It's a tie!\" or another) is whole, below the clock, and every fact and button is on the screen."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-30",
+            "how": "Measured in a browser at seven phone sizes, with the fullest results. Not tried on a real iPhone."
+          }
         }
       ]
     }
