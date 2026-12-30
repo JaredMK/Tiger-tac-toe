@@ -2768,7 +2768,7 @@ exports.chatSend = onCall(Object.assign({}, CALL, { cpu: 1 }), async req => {
   // An app from before the chat would show them nothing: said, rather than sent into silence.
   const seen = dev ? (await db.ref(`devices/${dev}`).get()).val() : null;
   if (seen && seen.p === 'ios' && E.versionOk(seen.cv) && E.cmpVersion(seen.cv, CHAT.MIN_CLIENT) < 0) return { ok: false, reason: 'old' };
-  const ref = db.ref(`chat/${d.game}`), id = ref.push().key, t = now();
+  const ref = db.ref(`chat/${d.game}`), id = SOC.idOk(d.id) ? d.id : ref.push().key, t = now();   // (the phone's own id: a message sent again after a lost answer is not written twice)
   await ref.transaction(cur => CHAT.withMessage(cur, id, { s: side, m: text, t }), undefined, false);
   return { ok: true, id, t, m: text };
 });

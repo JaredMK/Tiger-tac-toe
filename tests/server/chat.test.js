@@ -23,6 +23,10 @@ test('the newest 50 are kept', () => {
   assert.equal(Object.keys(all).length, C.KEEP);
   assert.ok(!all.k9 && all.k10 && all.k59);
 });
+test('a message sent again under its own id is written once', () => {
+  const all = C.withMessage(null, 'k1', { s: 'X', m: 'hi', t: 1 });
+  assert.deepEqual(C.withMessage(all, 'k1', { s: 'X', m: 'hi', t: 9 }), { k1: { s: 'X', m: 'hi', t: 1 } });
+});
 test('a report made in the match carries its last ten, each by whom', () => {
   let all = null;
   for (let i = 0; i < 12; i++) all = C.withMessage(all, 'k' + i, { s: i % 2 ? 'O' : 'X', m: 'm' + i, t: i });

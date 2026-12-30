@@ -85,11 +85,11 @@ async function phone(browser, name) {
   page.on('requestfailed', req => { const t0 = started.get(req); if (t0 == null) return; started.delete(req); calls.push({ fn: req.url().split('/').pop().split('?')[0] + '!failed', ms: Date.now() - t0, at: t0 }); });
   if (process.env.SMOKE_BAD_LINE) {                              // (net/sendmove.js sends it again)
     let n = 0;
-    await page.route('**/us-central1/move', async route => {
+    await page.route(/us-central1\/(move|chatSend)$/, async route => {   // (a chat message the same: net/sendchat.js)
       const d = route.request().method() === 'POST' ? (route.request().postDataJSON() || {}).data || {} : {};
-      if (d.move === undefined) return route.continue();
+      if (d.move === undefined && d.text === undefined) return route.continue();
       const k = n++ % 3;
-      if (k < 2) log(`  bad line: ${name}'s move ${k ? 'lost its answer' : 'never arrived'}`);
+      if (k < 2) log(`  bad line: ${name}'s ${d.text === undefined ? 'move' : 'message'} ${k ? 'lost its answer' : 'never arrived'}`);
       if (k === 0) return route.abort('internetdisconnected');
       if (k === 1) { await route.fetch().catch(() => {}); return route.abort('connectionreset'); }
       return route.continue();
@@ -550,7 +550,7 @@ async function chatFlow(host, guest) {
   }
   await guest.page.setViewportSize(size);
   await say(host, 'go to evil.com');
-  await need(host, () => /Links/.test(document.querySelector('.chnote').textContent) && document.querySelector('.chin').value === 'go to evil.com', 'a link refused, given back');
+  await need(host, () => /Links/.test((document.querySelector('.chfail') || {}).textContent || '') && /go to evil\.com/.test(document.querySelector('.chm.fail').textContent), 'a link refused, kept as not sent');
   await need(host, () => document.querySelector('.chemo').hidden && !document.querySelector('.chemo button') && !document.querySelector('.chform').hidden, 'no emoji buttons beside the message box');
   await shot(host, 't3-chat-refused');
   // The other player on a guest account (the server's 'nobody'): the emojis take the message box's place.

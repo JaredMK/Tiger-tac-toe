@@ -4,7 +4,7 @@
 import { other } from '../core/util.js';
 import { chatEmoji } from '../core/chat-emojis.js';
 import { SND } from '../audio/sound.js';
-import { chat, chatFollow, chatOn, chatOpen, chatSend, TEXT_MAX } from '../net/chat.js';
+import { chat, chatDrop, chatFollow, chatOn, chatOpen, chatSend, TEXT_MAX, whyNot } from '../net/chat.js';
 import { loggedIn } from '../net/accounts.js';
 import { chatEmojiIds, reactCooling, rx, sendReact } from '../net/reactions.js';
 import { mySide } from '../net/room.js';
@@ -44,6 +44,7 @@ function onTap(e) {
   const act = b.dataset.ch;
   if (act === 'emoji') { const id = b.dataset.i; sendReact(id.startsWith('c') ? id : Number(id)); return; }
   SND.play('tap');
+  if (act === 'edit' || act === 'drop') { chatDrop(b.dataset.id, act === 'edit'); if (act === 'edit') $('.chin').focus(); return; }
   if (act === 'mute') { rx.mute = !rx.mute; chatOpen(true); }
   else if (act === 'report') { const uid = sideUid(them); chatOpen(false); if (uid) reportOpen(uid, NT(them), 'chat', null, chat.key); }
   else chatOpen(false);
@@ -73,8 +74,8 @@ function paint() {
   put('.chname', esc(NT(them)));
   put('[data-ch="mute"]', rx.mute ? 'Unmute' : 'Mute');
   $('[data-ch="report"]').hidden = !can;
-  const said = chat.list.filter(x => !rx.mute || x.s === me).concat(chat.out.map(o => Object.assign({ wait: true }, o)));
-  const html = said.map(x => `<p class="chm c-${x.s}${x.s === me ? ' me' : ''}${x.wait ? ' wait' : ''}"><span class="sr">${x.s === me ? 'You' : esc(NT(them))}: </span>${esc(x.m)}</p>`).join('')
+  const said = chat.list.filter(x => !rx.mute || x.s === me).concat(chat.out.map(o => Object.assign({ wait: !o.why && !o.sent }, o)));
+  const html = said.map(x => `<p class="chm c-${x.s}${x.s === me ? ' me' : ''}${x.wait ? ' wait' : ''}${x.why ? ' fail' : ''}"><span class="sr">${x.s === me ? 'You' : esc(NT(them))}: </span>${esc(x.m)}</p>${x.why ? `<div class="chfail"><span>${esc(whyNot(x))}</span>${type ? `<button class="chlink" data-ch="edit" data-id="${esc(x.id)}">Edit</button>` : ''}<button class="chlink" data-ch="drop" data-id="${esc(x.id)}">Delete</button></div>` : ''}`).join('')
     || `<p class="chnone">${rx.mute ? 'Muted for this match.' : 'No messages yet.'}</p>`;
   if (put('.chlist', html)) toEnd();
   const cool = reactCooling();

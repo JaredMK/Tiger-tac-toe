@@ -171,6 +171,8 @@ test('match chat: sent through the server, filtered, refused to strangers and th
     const r = await a.call('chatSend', { game, text: '  good   move ' });
     assert.ok(r.ok && r.m === 'good move');
     assert.equal((await b.read(`chat/${game}`))[r.id].s, 'X');
+    for (let i = 0; i < 2; i++) assert.equal((await a.call('chatSend', { game, text: 'twice', id: 'mtwice00001' })).id, 'mtwice00001');
+    assert.equal(Object.values(await b.read(`chat/${game}`)).filter(x => x.m === 'twice').length, 1, 'sent again: written once');
     assert.equal((await a.call('chatSend', { game, text: 'fuck' })).reason, 'word');
     assert.equal((await a.call('chatSend', { game, text: 'see evil.com' })).reason, 'link');
     await assert.rejects(c.call('chatSend', { game, text: 'hi' }), /Not your game/);
@@ -178,7 +180,7 @@ test('match chat: sent through the server, filtered, refused to strangers and th
     await b.call('chatSend', { game, text: 'thanks' });
     await a.call('reportPlayer', { uid: b.uid, why: 'harassment', where: 'chat', game, block: true });
     const rep = Object.values(await get('playerReports')).find(x => x.who === b.uid);
-    assert.deepEqual(rep.chat.map(x => [x.by, x.m]), [['me', 'good move'], ['them', 'thanks']]);
+    assert.deepEqual(rep.chat.map(x => [x.by, x.m]), [['me', 'good move'], ['me', 'twice'], ['them', 'thanks']]);
     assert.equal((await b.call('chatSend', { game, text: 'hey' })).reason, 'blocked');
     await open(a, guest);
     assert.equal((await a.call('chatSend', { game, text: 'hi' })).reason, 'nobody');

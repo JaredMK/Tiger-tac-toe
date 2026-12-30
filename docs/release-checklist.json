@@ -5241,6 +5241,20 @@
             "on": "2026-12-29",
             "how": "Automatic tests, and the admin page in a browser with made-up players."
           }
+        },
+        {
+          "id": "chat-message-kept-sent",
+          "title": "Match chat: a message you sent never just disappears",
+          "steps": [
+            "In an online match, send a message with airplane mode on, then close the app fully. Turn airplane mode off, open the app and the match: the message is in the chat, and your friend has it once.",
+            "Send a message with a web link in it: it stays in the chat with a dashed outline, \"Not sent\" and the reason, with Edit and Delete. With the chat closed, the chat button shows !."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-30",
+            "how": "Two phones in a browser on a test server with requests and answers lost on purpose: every message arrived once. The closed app is checked by an automatic test only. Not tried on a real iPhone."
+          }
         }
       ]
     }

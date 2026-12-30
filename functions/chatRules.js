@@ -33,8 +33,10 @@ const PHONE = /(?:\d[\s().+-]{0,2}){9,}/;
 // Why a cleaned message is refused, or null.
 const problem = s => (!s ? 'empty' : rude(s) ? 'word' : LINK.test(s) || PHONE.test(s) ? 'link' : null);
 
-// A match's messages (key → { s, m, t }) with one more, the oldest past KEEP dropped.
+// A match's messages (key → { s, m, t }) with one more, the oldest past KEEP dropped. One already there (sent again by a
+// phone that never had its answer: src/net/sendchat.js) stays as it is.
 function withMessage(cur, key, msg) {
+  if (cur && cur[key]) return cur;
   const all = Object.assign({}, cur, { [key]: msg });
   const keys = Object.keys(all).sort((a, b) => (all[a].t || 0) - (all[b].t || 0) || (a < b ? -1 : 1));
   for (const k of keys.slice(0, Math.max(0, keys.length - KEEP))) delete all[k];

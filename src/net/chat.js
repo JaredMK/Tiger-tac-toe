@@ -2,8 +2,8 @@
 // features/textChat is on (net/releases.js textChat); off, only the reactions (net/reactions.js).
 import { other } from '../core/util.js';
 import { SND } from '../audio/sound.js';
-import { call, fb } from './connect.js';
-import { connectQuiet } from './accounts.js';
+import { fb } from './connect.js';
+import { dropUnsent, onChatSend, queueChat, unsent } from './sendchat.js';
 import { isMM } from './matchmaking.js';
 import { mySide } from './room.js';
 import { sideUid } from './pro.js';
@@ -21,17 +21,17 @@ export const TEXT_MAX = 140, TEXT_SHOW_MS = 8000;
 const BUBBLE_MAX = 60, SEEN_MAX = 60;
 export let chat = fresh(null);
 let unsub = null;
-function fresh(key) { return { key, list: [], out: [], ready: false, unread: 0, draft: '', note: '', emojis: false }; }
+function fresh(key) { return { key, list: [], get out() { return key ? unsent(key) : []; }, ready: false, unread: 0, draft: '', note: '', emojis: false }; }
 // Chat in this match: online, the server's own match, against a person (never a bot).
 export const chatOn = () => textChat && reactOn() && isMM() && !!sideUid(other(mySide()));
 
 const WHY = {
-  empty: '', word: "That has a word that isn't allowed.", link: "Links and phone numbers can't be sent.", rate: 'Too many at once. Wait a moment.',
+  late: 'It waited too long for a connection.', word: "That has a word that isn't allowed.", link: "Links and phone numbers can't be sent.", rate: 'Too many at once. Wait a moment.',
   blocked: "This player isn't taking messages.", nobody: "This player is on a guest account, so you can only send emojis.", old: 'Their app needs an update to see messages. Emojis still work.',
   guest: 'Log in to type messages.', off: 'Chat is switched off right now.',
 };
 const EMOJI_ONLY = ['nobody', 'old'];      // (nothing typed can reach them: the panel gives the emojis in place of the message box)
-const OFFLINE = 'Not sent. Check your connection.';
+const OFFLINE = 'Check your connection.';
 
 function readAt(key) { try { return (JSON.parse(localStorage.getItem(KEY + '.chseen')) || {})[key] || 0; } catch (e) { return 0; } }
 function noteRead() {
@@ -58,7 +58,7 @@ export function chatFollow() {
 export function onChat(v) {
   const me = mySide(), had = new Set(chat.list.map(x => x.id)), first = !chat.ready;
   chat.list = Object.entries(v || {}).filter(([, x]) => x && typeof x.m === 'string').map(([id, x]) => ({ id, s: x.s, m: x.m, t: x.t || 0 })).sort((a, b) => a.t - b.t);
-  chat.out = chat.out.filter(o => !chat.list.some(x => x.id === o.id));
+  for (const o of chat.out) if (chat.list.some(x => x.id === o.id)) dropUnsent(o.id);
   chat.ready = true;
   if (rx.tray) noteRead();
   const at = readAt(chat.key), news = rx.mute ? [] : chat.list.filter(x => x.s !== me && x.t > at);
@@ -75,20 +75,31 @@ export function short(m) {
 }
 // The panel opened or shut (its open state is the reactions' tray: one button, one state).
 export function chatOpen(on) { rx.tray = on; if (on) { noteRead(); chat.note = ''; } render(); }
-// Ours: in the list at once, faded until the server has it; refused, it goes back into the box with the reason.
-export async function chatSend(text) {
-  const mine = chat, m = String(text || '').replace(/\s+/g, ' ').trim(), o = { m, s: mySide() };
-  if (!m || !mine.key) return;
-  mine.out.push(o); mine.draft = ''; mine.note = '';
+// Ours: in the list at once, faded until the server has it, sent until it does (net/sendchat.js); refused, it stays there
+// as not sent, with the reason, until it is edited or deleted.
+export function chatSend(text) {
+  const m = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!m || !chat.key || !fb) return Promise.resolve();
+  chat.draft = ''; chat.note = '';
+  const p = queueChat(chat.key, mySide(), m);
   SND.play('pop');
   render();
-  let why = null;
-  try {
-    if (!(await connectQuiet())) throw new Error('offline');
-    const a = await call('chatSend', { game: mine.key, text: m });
-    if (a && a.ok) { o.id = a.id; o.m = a.m; if (mine.list.some(x => x.id === a.id)) mine.out = mine.out.filter(x => x !== o); }
-    else { why = WHY[a && a.reason] || OFFLINE; if (a && EMOJI_ONLY.includes(a.reason)) mine.emojis = true; }
-  } catch (e) { why = OFFLINE; }
-  if (why != null) { mine.out = mine.out.filter(x => x !== o); mine.note = why; if (!mine.draft) mine.draft = m; mine.back = true; }
-  if (chat === mine) render();
+  return p;
 }
+export const whyNot = o => 'Not sent. ' + (WHY[o.why] || OFFLINE);
+// One of ours that was not sent: deleted, or put back in the box to change (never over something being typed there).
+export function chatDrop(id, edit) {
+  const o = chat.out.find(x => x.id === id && x.why);
+  if (!o) return;
+  if (edit && chat.draft.trim()) { chat.note = 'Send or clear what you are typing first.'; render(); return; }
+  dropUnsent(id);
+  chat.note = '';
+  if (edit) { chat.draft = o.m; chat.back = true; }
+  render();
+}
+onChatSend(game => {
+  if (chat.key !== game) return;
+  if (chat.out.some(o => EMOJI_ONLY.includes(o.why))) chat.emojis = true;
+  for (const o of chat.out) if (o.sent && chat.list.some(x => x.id === o.id)) dropUnsent(o.id);
+  render();
+});

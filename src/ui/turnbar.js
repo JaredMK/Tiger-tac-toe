@@ -57,7 +57,10 @@ const CHAT_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v
 export function renderReactDock() {
   if (!reactOn()) return '';
   const cool = reactCooling();
-  if (chatOn()) return `<div class="rxdock"><button class="rbtn" data-act="react-open" aria-label="Chat${chat.unread ? `, ${chat.unread} new` : ''}" aria-expanded="${rx.tray}">${CHAT_ICON}</button>${chat.unread ? `<b class="rxn" aria-hidden="true">${Math.min(chat.unread, 9)}</b>` : ''}</div>`;   // (typed chat on: the button opens the panel, ui/chat.js)
+  if (chatOn()) {   // (typed chat on: the button opens the panel, ui/chat.js; "!": one of ours was not sent)
+    const bad = chat.out.some(o => o.why), n = bad ? '!' : chat.unread ? Math.min(chat.unread, 9) : '';
+    return `<div class="rxdock"><button class="rbtn" data-act="react-open" aria-label="Chat${chat.unread ? `, ${chat.unread} new` : ''}${bad ? ', a message was not sent' : ''}" aria-expanded="${rx.tray}">${CHAT_ICON}</button>${n ? `<b class="rxn" aria-hidden="true">${n}</b>` : ''}</div>`;
+  }
   const tray = rx.tray && !menuOpen ? `<div class="rtray" role="group" aria-label="Send a reaction">${chatEmojiIds.map(i => {
     const [emoji, name] = chatEmoji(i);
     return `<button data-act="react-send" data-i="${esc(i)}" aria-label="${esc(name)}"${cool ? ' disabled' : ''}>${esc(emoji)}</button>`;

@@ -65,12 +65,58 @@ test('a long message is cut at a word in the bubble alone', () => {
   assert.ok(s.endsWith('…') && s.length <= 60 && !/\s…$/.test(s));
   assert.equal(Ch.short('short'), 'short');
 });
-test('our own shows at once; one that cannot be sent comes back to the box with the reason', async () => {
-  const p = Ch.chatSend('  good   move ');
-  assert.deepEqual(Ch.chat.out.map(o => o.m), ['good move']);
+// The server's stand-in: each request answered by `server` (net/connect.js call goes through the SDK's httpsCallable).
+const Out = await import('../../src/net/sendchat.js');
+const asked = [];
+let server = async () => ({ data: { ok: false, reason: 'word' } });
+const online = uid => C.setFb({ uid, db: {}, fns: {}, m: C.fb.m, fnM: { httpsCallable: (f, name) => d => { asked.push({ name, id: d.id, text: d.text, game: d.game }); return server(d); } } });
+const kept = () => JSON.parse([...store].find(([k]) => k.endsWith('.chout'))?.[1] || '[]').map(o => o.m);
+const texts = () => Ch.chat.out.map(o => o.m);
+Out.CHAT_SEND.again.fill(1);
+
+test('one the server refuses stays in the list as not sent, with why, over another match and back, until edited or deleted', async () => {
+  online('me'); enter('g1');
+  const p = Ch.chatSend('  rude   word ');
+  assert.deepEqual([texts(), kept()], [['rude word'], ['rude word']], 'shown and kept at once');
   await p;
+  assert.match(Ch.whyNot(Ch.chat.out[0]), /^Not sent\. .*isn't allowed/);
+  assert.match(renderReactDock(), /a message was not sent[\s\S]*class="rxn"[^>]*>!</);
+  enter('g2'); assert.equal(Ch.chat.out.length, 0);
+  enter('g1'); Ch.chatOpen(true); Ch.chatOpen(false);
+  assert.deepEqual(texts(), ['rude word']);
+  const id = Ch.chat.out[0].id;
+  Ch.chat.draft = 'typing'; Ch.chatDrop(id, true);
+  assert.equal(Ch.chat.draft, 'typing', 'what is being typed is never written over'); assert.equal(Ch.chat.out.length, 1);
+  Ch.chat.draft = ''; Ch.chatDrop(id, true);
+  assert.deepEqual([Ch.chat.draft, Ch.chat.out.length, kept().length], ['rude word', 0, 0]);
+  Ch.chat.draft = '';
+});
+test('a lost request or answer is sent again under the same id, in the order typed, from another match too', async () => {
+  online('me'); enter('g1'); asked.length = 0;
+  let n = 0;
+  server = async d => { if (++n < 4) throw Object.assign(new Error('lost'), { code: 'functions/internal' }); return { data: { ok: true, id: d.id, m: d.text } }; };
+  const p = Ch.chatSend('one'); Ch.chatSend('two');
+  enter('g2');
+  await p;
+  assert.deepEqual(asked.map(a => a.text), ['one', 'one', 'one', 'one', 'two']);
+  assert.equal(new Set(asked.map(a => a.id)).size, 2);
+  assert.ok(asked.every(a => a.game === 'g1'));
+  assert.deepEqual(kept(), []);
+  enter('g1');
+  assert.deepEqual(texts(), ['one', 'two'], 'on screen until the list has them');
+  Ch.onChat(Object.fromEntries(asked.map((a, i) => [a.id, { s: 'X', m: a.text, t: 20 + i }])));
   assert.equal(Ch.chat.out.length, 0);
-  assert.equal(Ch.chat.draft, 'good move');
-  assert.ok(Ch.chat.note);
+  assert.deepEqual(Ch.chat.list.map(x => x.m), ['one', 'two']);
+});
+test('one the app was closed on is sent at the next opening, by its own account alone', async () => {
+  const key = [...store.keys()].find(k => k.endsWith('.chseen')).replace('.chseen', '.chout');
+  store.set(key, JSON.stringify([{ id: 'mkept000001', g: 'g9', u: 'me', s: 'X', m: 'still here', at: Date.now() - 1000 }]));
+  const fresh = await import('../../src/net/sendchat.js?again');
+  asked.length = 0; server = async d => ({ data: { ok: true, id: d.id, m: d.text } });
+  online('someone'); fresh.chatKept(); await new Promise(r => setTimeout(r, 5));
+  assert.equal(asked.length, 0);
+  online('me'); fresh.chatKept(); await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(asked.map(a => [a.id, a.game, a.text]), [['mkept000001', 'g9', 'still here']]);
+  assert.equal(store.has(key), false);
 });
 test('against a bot there is no chat', () => { enter('g3', true); assert.equal(Ch.chatOn(), false); Rel.setTextChat(false); });
