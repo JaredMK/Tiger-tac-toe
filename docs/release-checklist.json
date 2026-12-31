@@ -5275,7 +5275,8 @@
           "steps": [
             "Open the admin page's Overview: a Turns taken number and a Turns taken per day chart, by mode, below the matches chart. Tick Include my devices to see your own.",
             "Take a turn in an online game, then open the Overview again: today's count is one higher (with Include my devices ticked).",
-            "Set Opponent to The computer, then A person: matches started, turns taken and both charts follow, and the two add up to Anyone."
+            "Set Opponent to The computer, then A person: matches started, turns taken and both charts follow, and the two add up to Anyone.",
+            "Each per-day chart has a black Weekly average line over its bars, ending at yesterday; hover it for the number."
           ],
           "who": "claude",
           "verified": {

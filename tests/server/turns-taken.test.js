@@ -44,3 +44,17 @@ test('the metric: turns on the day they were taken, in the range whenever the ma
   assert.equal(v({ g: row('cpu', '2026-12-14T15:00:00Z', [{ s: 'X', h: 'a' }], { q: { r: 'bg', s: 'X', d: 0, n: 7 } }) }), 4, 'put away and never ended: its moves so far, half the computer\'s');
   assert.equal(v({ g: row('cvc', '2026-12-14T15:00:00Z', [{ h: 'a' }], done) }), 0);
 });
+
+test('the weekly average: the 7 days ending on each day, the days before the range included, none for today or before there is anything', async () => {
+  const X = await import('../../src/admin/metrics.js'), P = await import('../../src/admin/pages.js');
+  const day = 86400000, now = at('2026-12-15T17:00:00Z'), matches = { d: {} };
+  for (let k = 0; k < 10; k++) for (let n = 0; n <= k; n++) matches.d[`l_${k}_${n}`] = { m: 'cpu', t0: now - k * day, who: [{ s: 'X', h: 'a' }] };   // (k days ago: k + 1 matches; the first day the 6th)
+  const M = X.build({ matches }, now), of = f => X.weekAvg(X.scope(M, f), S => X.totals(X.matchesByDay(S)));
+  assert.deepEqual(of({ range: 'custom', from: '2026-12-13', to: '2026-12-15' }), [6, 5, null], '3 to 9 matches a day, then 2 to 8; today is not over');
+  assert.deepEqual(of({ range: 'custom', from: '2026-12-05', to: '2026-12-07' }), [null, 10, 9.5], 'the first days: over the days there are');
+  assert.deepEqual(of({ range: 'custom', from: '2026-12-14', to: '2026-12-14', opp: 'human' }), [0], 'the filters apply');
+  const svg = P.chart(['2026-12-13', '2026-12-14', '2026-12-15'], [{ name: 'A', values: [1, 2, 3] }], 'A', [6, 5, null]);
+  assert.equal((svg.match(/class="avgp"/g) || []).length, 2); assert.match(svg, /2026-12-14 · Weekly average: 5</); assert.match(svg, /<\/i>Weekly average/); assert.match(svg, />6<\/text>/, 'the scale makes room for the line');
+  assert.doesNotMatch(P.chart(['2026-12-15'], [{ name: 'A', values: [1] }], 'A', [null]), /avg/);
+  assert.equal(X.weekAvg(X.scope(X.build({}, now), {}), S => X.totals(X.matchesByDay(S))).some(v => v != null), false, 'nothing recorded: no line');
+});

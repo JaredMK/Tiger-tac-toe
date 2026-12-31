@@ -220,7 +220,7 @@ let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') 
   await go('#overview'); await p.click('.navbtn'); check(await p.isVisible('#adminNav') && !await p.isVisible('.page'), 'a phone: Menu opens the sections'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/phone-menu.png` });
   await p.click('#adminNav a[href="#rules"]'); await p.waitForTimeout(200); check(!await p.isVisible('#adminNav') && await p.isVisible('#timerCard'), 'a section opens and the menu closes'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/phone-rules.png` });
   await p.setViewportSize({ width: 1280, height: 900 });
-  if (SHOTS) for (const h of ['overview', 'games', 'votes', 'rules', 'access', 'games/pig', 'gamestats']) { await go('#' + h); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${h.replace('/', '-')}.png` }); }
+  if (SHOTS) for (const h of ['overview', 'games', 'votes', 'rules', 'access', 'games/pig', 'gamestats']) { await go('#' + h); await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${h.replace('/', '-')}.png`, fullPage: h === 'overview' }); }
   check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''));
   await b.close(); srv.close();
   console.log(bad ? `\n${bad} check(s) failed` : '\nAll checks passed.'); process.exit(bad ? 1 : 0);

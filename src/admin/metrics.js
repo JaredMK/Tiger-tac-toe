@@ -473,6 +473,20 @@ export function turnsPerDay(S) {
   for (const m of S.turnMatches()) for (const [day, n] of Object.entries(m.td)) if (day in by[m.group]) by[m.group][day] += n;
   return groups.map(g => ({ group: g, name: GROUP_LABEL[g], values: S.days.map(d => by[g][d]) }));
 }
+// A day chart's weekly average: for each day of the range, the average a day over the 7 days ending on it, the days before the
+// range included. perDay(S): a scope's totals by day. No value for today (its day is not over) nor a day to come, and none
+// before the first day there is anything recorded; the first days average the days there are.
+export const AVG_DAYS = 7;
+export function weekAvg(S, perDay) {
+  const M = S.M, wide = scope(M, Object.assign({}, S.f, { range: 'custom', from: addDays(S.from, 1 - AVG_DAYS), to: S.to })), all = perDay(wide);
+  if (M.firstDay === undefined) { let n = Infinity; for (const m of M.matches) n = Math.min(n, dayNum(m.day)); for (const d of M.devs.values()) for (const x of d.days) n = Math.min(n, x); M.firstDay = Number.isFinite(n) ? numDay(n) : null; }
+  return S.days.map(day => {
+    if (!M.firstDay || day >= M.today || day < M.firstDay) return null;
+    const i = wide.days.indexOf(day), w = all.slice(Math.max(0, i - AVG_DAYS + 1), i + 1).filter((v, k) => wide.days[Math.max(0, i - AVG_DAYS + 1) + k] >= M.firstDay);
+    return w.length ? mean(w) : null;
+  });
+}
+export const totals = series => (series[0] ? series[0].values.map((v, i) => series.reduce((n, s) => n + s.values[i], 0)) : []);
 export function eventsByDay(S, kind) { const by = Object.fromEntries(S.days.map(d => [d, 0])); for (const e of S.events(kind)) by[nyDay(e.t)]++; return S.days.map(d => by[d]); }
 
 // ---------- a mini-game's numbers (the Games pages), by settings version ----------

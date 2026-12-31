@@ -54,18 +54,22 @@ const kpis = (ctx, ids, href) => `<div class="kpis">${ids.map(id => kpi(ctx, id,
 
 // ---------- the one chart: bars by day (stacked where there are several series) ----------
 const COLORS = ['var(--sky)', 'var(--green)', 'var(--plum)', 'var(--o)', 'var(--x)'];
-export function chart(days, series, label) {
+// avg: a number (or null) for each day, drawn as a line over the bars (the weekly average: metrics.js weekAvg).
+export function chart(days, series, label, avg) {
+  const line = (avg || []).some(v => v != null) ? avg : null;
   const W = 640, H = 190, L = 34, B = 22, Tp = 8, R = 4, iw = W - L - R, ih = H - B - Tp;
-  const max = Math.max(1, ...days.map((d, i) => series.reduce((s, se) => s + se.values[i], 0))), step = iw / Math.max(1, days.length);
+  const max = Math.max(1, ...days.map((d, i) => series.reduce((s, se) => s + se.values[i], 0)), ...(line || []).map(v => v || 0)), step = iw / Math.max(1, days.length);
   let bars = '';
   days.forEach((d, i) => { let y0 = Tp + ih; series.forEach((se, k) => { const v = se.values[i], h = v / max * ih; if (!v) return; y0 -= h; bars += `<rect x="${(L + i * step + step * .1).toFixed(1)}" y="${y0.toFixed(1)}" width="${(step * .8).toFixed(1)}" height="${h.toFixed(1)}" fill="${se.color || COLORS[k % COLORS.length]}"><title>${d} · ${esc(se.name)}: ${v}</title></rect>`; }); });
   const ticks = [0, .5, 1].map(fr => { const v = Math.round(max * fr), y = Tp + ih - v / max * ih; return `<line class="ax" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 5}" y="${y + 4}" text-anchor="end">${v}</text>`; }).join('');
   const labels = days.map((d, i) => (i % Math.ceil(days.length / 6) === 0 || i === days.length - 1 ? `<text x="${(L + i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${d.slice(5)}</text>` : '')).join('');
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${ticks}${bars}${labels}</svg>${series.length > 1 ? `<div class="legend">${series.map((se, k) => `<span><i style="background:${se.color || COLORS[k % COLORS.length]}"></i>${esc(se.name)}</span>`).join('')}</div>` : ''}</div>`;
+  const pts = (line || []).map((v, i) => (v == null ? null : { d: days[i], v, x: (L + i * step + step / 2).toFixed(1), y: (Tp + ih - v / max * ih).toFixed(1) })).filter(Boolean), pl = pts.map(p => p.x + ',' + p.y).join(' ');
+  const over = pts.length ? `<polyline class="avgb" points="${pl}"/><polyline class="avg" points="${pl}"/>${pts.map(p => `<circle class="avgp${pts.length === 1 ? ' one' : ''}" cx="${p.x}" cy="${p.y}" r="4"><title>${p.d} · Weekly average: ${num(p.v)}</title></circle>`).join('')}` : '';
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${ticks}${bars}${over}${labels}</svg>${series.length > 1 || line ? `<div class="legend">${series.map((se, k) => `<span><i style="background:${se.color || COLORS[k % COLORS.length]}"></i>${esc(se.name)}</span>`).join('')}${line ? `<span title="The average a day over the 7 days ending on that day. It stops at yesterday, since today is not over."><i class="avgk"></i>Weekly average</span>` : ''}</div>` : ''}</div>`;
 }
-const activeChart = ctx => chart(ctx.S.days, [{ name: 'Active players', values: X.activeByDay(ctx.S), color: 'var(--green)' }], 'Active players per day');
-const matchChart = ctx => chart(ctx.S.days, X.matchesByDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Matches started per day, by mode');
-const turnChart = ctx => chart(ctx.S.days, X.turnsPerDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Turns taken per day, by mode');
+const activeChart = ctx => chart(ctx.S.days, [{ name: 'Active players', values: X.activeByDay(ctx.S), color: 'var(--green)' }], 'Active players per day', X.weekAvg(ctx.S, X.activeByDay));
+const matchChart = ctx => chart(ctx.S.days, X.matchesByDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Matches started per day, by mode', X.weekAvg(ctx.S, S => X.totals(X.matchesByDay(S))));
+const turnChart = ctx => chart(ctx.S.days, X.turnsPerDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Turns taken per day, by mode', X.weekAvg(ctx.S, S => X.totals(X.turnsPerDay(S))));
 // A funnel: each step's people as a bar of the first step's.
 function funnel(ctx, ids) {
   const top = X.metric(ctx.S, ids[0]).v || 0;
@@ -322,7 +326,7 @@ export function health(ctx) {
   const out = v => (!v || v === 'off' ? '' : v);
   const aCols = [tm('at', 'When', a => a.at), C('what', 'Alert', a => (a.test ? 'Test' : a.ops ? String(a.ops).replace(/-.*/, '') : 'Searching alone')), C('who', 'Player', a => a.username || ''), C('sms', 'Text', a => out(a.channels && a.channels.sms)), C('email', 'Email', a => out(a.channels && a.channels.email))];
   return `${filterBar(ctx)}${kpis(ctx, ['opens', 'errors', 'errorRate', 'reports'])}
-    <div class="grid2"><div class="card"><h2>Errors per day</h2>${chart(S.days, [{ name: 'Errors', values: X.eventsByDay(S, 'error'), color: 'var(--x)' }], 'Errors per day')}</div>
+    <div class="grid2"><div class="card"><h2>Errors per day</h2>${chart(S.days, [{ name: 'Errors', values: X.eventsByDay(S, 'error'), color: 'var(--x)' }], 'Errors per day', X.weekAvg(S, s => X.eventsByDay(s, 'error')))}</div>
       <div class="card"><h2>By build</h2>${T.html('builds', bCols, X.buildRows(S), ctx.ts('builds'), { bare: true })}<h3>Platforms and client versions</h3>${T.html('clients', cCols, X.clientRows(S), ctx.ts('clients'), { bare: true })}</div></div>
     <div class="card"><h2>Errors</h2>${rowsTable(ctx, 'errors', 'events', S.events('error'), { note: 'Every uncaught error and rejected promise on a phone (each distinct one once a visit), and the game\'s own error logs.' })}</div>
     <div class="card"><h2>Problem reports</h2>${rowsTable(ctx, 'reports', 'reports', S.reports(), { note: '"Report a problem" from the in-game menu or Settings. Each is also emailed (Setup: Alerts). My devices\' reports always shown. Kept 90 days.' })}</div>
