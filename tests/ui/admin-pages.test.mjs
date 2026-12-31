@@ -29,7 +29,7 @@ test('a number shows the same value on every page it is on, under every filter, 
       if (by.has(c.id)) assert.deepEqual([c.shown, c.sub], by.get(c.id).v, `${c.id} on ${name} and on ${by.get(c.id).name} (${JSON.stringify(f)})`);
       else by.set(c.id, { v: [c.shown, c.sub], name });
     }
-    for (const id of ['active', 'newPlayers', 'started', 'finished', 'completion', 'd1', 'd7', 'errorRate', 'reports']) assert.ok(by.has(id), `the Overview's ${id}`);
+    for (const id of ['active', 'newPlayers', 'started', 'finished', 'turnsTaken', 'completion', 'd1', 'd7', 'errorRate', 'reports']) assert.ok(by.has(id), `the Overview's ${id}`);
     for (const c of cards(P.overview(ctx))) assert.ok(Object.entries(PAGES).some(([n, page]) => n !== 'overview' && cards(page(ctx)).some(x => x.id === c.id)), `${c.id} is on a detail page too: nothing lives only on the Overview`);
   }
   assert.ok(seen > 200);
@@ -40,8 +40,8 @@ test('a number\'s link opens exactly the rows it counts; each has a one-line def
     const ctx = ctxOf(f);
     for (const id of X.METRIC_IDS) {
       const m = X.metric(ctx.S, id), html = P.drill(ctx, id);
-      assert.match(html, new RegExp(`The ${m.rows.length} rows? this number counts`), id);
-      if (m.of == null && !['turns', 'minutes', 'sessionLen', 'findWait', 'firstPlayer'].includes(id)) assert.equal(m.v, m.rows.length, `${id}: a count is the count of its rows`);
+      assert.match(html, id === 'turnsTaken' ? new RegExp(`The ${m.rows.length} match(es)? these turns were taken in`) : new RegExp(`The ${m.rows.length} rows? this number counts`), id);
+      if (m.of == null && !['turns', 'turnsTaken', 'minutes', 'sessionLen', 'findWait', 'firstPlayer'].includes(id)) assert.equal(m.v, m.rows.length, `${id}: a count is the count of its rows`);
       if (m.of != null) { assert.equal(m.n, m.rows.length, `${id}: a share's rows are its numerator`); assert.ok(m.n <= m.of); }
       assert.ok(X.tip(id) && X.tip(id).length > 20 && !X.tip(id).includes('\n'), `${id} has a one-line definition`);
       assert.ok(X.label(id));

@@ -42,7 +42,7 @@ test('every metric is the count of its rows, and the same number whoever asks; m
   for (const id of X.METRIC_IDS) {                              // a count is its rows; a share is n of its denominator
     const m = X.metric(S, id);
     assert.ok(Array.isArray(m.rows), id + ': its rows');
-    if (m.of == null && Number.isInteger(m.v) && !['turns', 'findWait', 'sessionLen', 'minutes'].includes(id)) assert.equal(m.v, m.rows.length, id + ': the count of its rows');
+    if (m.of == null && Number.isInteger(m.v) && !['turns', 'turnsTaken', 'findWait', 'sessionLen', 'minutes'].includes(id)) assert.equal(m.v, m.rows.length, id + ': the count of its rows');
     assert.ok(X.tip(id), id + ': a one-line definition'); assert.ok(X.label(id));
     assert.equal(X.metric(S, id), m, 'asked twice: the same answer');
   }

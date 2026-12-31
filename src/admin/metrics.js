@@ -32,6 +32,7 @@ export const DEFS = {
   abandoned: ['Abandoned', 'Matches a player gave up part way: resigned or left through the menu, two missed turns, or (a local match) the page or app closed part way.'],
   unfinished: ['Never finished', 'Matches started more than 3 hours ago that never ended: left, or the game was closed.'],
   completion: ['Completion', 'Matches finished, of the matches started (those still being played left out).'],
+  turnsTaken: ['Turns taken', 'Turns people took in the range, on the day each was taken (New York). The computer\'s turns and turns that ran out are left out; a bonus go counts with its turn. An online turn counts at once; a match on one phone counts when it ends or is put away.'],
   turns: ['Median turns', 'The middle number of turns in a finished match, both sides together. A bonus move within a turn counts once.'],
   minutes: ['Median minutes', 'The middle length of a finished match, start to end.'],
   firstPlayer: ['First player wins', 'X\'s share of the finished matches that had a winner. X always moves first.'],
@@ -221,6 +222,7 @@ export function build(data, now = Date.now()) {
       try { m.su = r.su ? JSON.parse(r.su) : null; } catch (e) { m.su = null; }   // (its setup, December 2026: factSetup)
       m.mp = r.mp || null; m.ab = Number.isInteger(r.ab) ? r.ab : null; m.tmo = r.tmo || null;
       m.q = r.q && typeof r.q === 'object' && m.status !== 'finished' ? r.q : null;   // (its quit facts, December 2026: src/core/quit.js; a finished match has none)
+      m.td = turnsByDay(m, r);
       m.logKey = id.startsWith('l_') ? 'l' + id.slice(2) : 'm' + id;
       if (data.downs && data.downs[m.logKey]) joinDowns(m, data.downs[m.logKey]);
       const ix = logIndex[m.logKey];
@@ -248,6 +250,23 @@ export function build(data, now = Date.now()) {
   for (const byId of Object.values(data.finds || {})) for (const [id, r] of Object.entries(byId || {})) if (r && Number.isFinite(r.t)) finds.push({ id, day: nyDay(r.t), t: r.t, k: r.k, ms: r.ms || 0, u: r.u || '', pid: r.u && people.has('u:' + r.u) ? 'u:' + r.u : null, own: !!r.own || !!(r.u && people.get('u:' + r.u) && people.get('u:' + r.u).owner) });
   const reports = Object.entries(data.reports || {}).map(([id, r]) => Object.assign({ id }, r, { dev: r.h ? devs.get(r.h) : null })).map(r => Object.assign(r, { pid: r.uid && people.has('u:' + r.uid) ? 'u:' + r.uid : r.dev ? r.dev.pid : null, own: !!(r.dev && r.dev.owner) })).sort((a, b) => b.at - a.at);
   return { now, today: nyDay(now), devs, people, matches, finds, reports, meta };
+}
+
+// ---------- the turns people took, by New York day: { day: turns } ----------
+// An online match's row keeps them as they are taken (td: functions/statsRules.js turnsTaken). A match on one phone, and an
+// online one from before that with no log left, has them in its plays: each side's, on the day the play began, the turns that
+// ran out left out. One put away and never ended has only its moves so far (quit facts), both sides together.
+function turnsByDay(m, r) {
+  const out = {}, add = (day, n) => { if (n > 0) out[day] = (out[day] || 0) + n; };
+  if (m.mode === 'cvc') return out;
+  const bots = m.who.filter(w => w.bot).map(w => w.s), one = m.mode === 'cpu' || m.mode === 'chaos', me = m.who[0] && m.who[0].s;   // (against the computer on one phone: the row has the player's side alone)
+  const sides = one ? (me ? [me] : null) : ['X', 'O'].filter(s => !bots.includes(s));
+  if (r.td && typeof r.td === 'object') { for (const [day, n] of Object.entries(r.td)) for (const s of sides || ['X', 'O']) add(day, Number(n && n[s]) || 0); return out; }
+  if (m.sq.length) for (const e of m.sq) {
+    const day = nyDay(m.t0 + (Number.isFinite(e.s) ? e.s : 0)), of = s => Math.max(0, (e[s] || 0) - (e['to' + s] || 0));
+    add(day, sides ? sides.reduce((n, s) => n + of(s), 0) : Math.ceil((of('X') + of('O')) / 2));   // (an older row without the player's side: half)
+  } else if (r.q && Number.isInteger(r.q.n)) add(m.day, one || bots.length ? Math.ceil(r.q.n / 2) : r.q.n);
+  return out;
 }
 
 // ---------- two moves down, from the logs of the online matches played before the rows noted it (28 December 2026) ----------
@@ -289,7 +308,9 @@ export function scope(M, filters) {
   const S = { M, f, from: R.from, to: R.to, days: dayList(R.from, R.to), inDay, inT, cache: {} };
   S.devOk = d => (f.mine || !d.owner) && plat(d.pl);
   S.personOk = p => (f.mine || !p.owner) && (f.platform === 'all' || p.pls.has(f.platform) || (!p.pls.size && f.platform === 'web'));
-  S.matchOk = m => inDay(m.day) && (f.mine || !m.own) && (f.platform === 'all' || m.pls.has(f.platform)) && (f.mode === 'all' || m.group === f.mode);
+  const kindOk = m => (f.mine || !m.own) && (f.platform === 'all' || m.pls.has(f.platform)) && (f.mode === 'all' || m.group === f.mode);
+  S.matchOk = m => inDay(m.day) && kindOk(m);
+  S.turnMatches = () => memo('turnMatches', () => M.matches.filter(m => kindOk(m) && Object.keys(m.td).some(inDay)));   // (matches with turns taken in the range, whenever they started)
   const memo = (k, fn) => (k in S.cache ? S.cache[k] : (S.cache[k] = fn()));
   S.people = () => memo('people', () => [...M.people.values()].filter(S.personOk));
   S.devices = () => memo('devices', () => [...M.devs.values()].filter(S.devOk));
@@ -383,6 +404,7 @@ const METRICS = {
   abandoned: S => matchesM(S.byStatus('abandoned')),
   unfinished: S => matchesM(S.byStatus('unfinished')),
   completion: S => { const done = S.byStatus('finished'), of = S.matches().length - S.byStatus('playing').length; return { v: ratio(done.length, of), rows: done, kind: 'matches', n: done.length, of }; },
+  turnsTaken: S => ({ v: turnsPerDay(S).reduce((n, s) => n + s.values.reduce((a, b) => a + b, 0), 0), rows: S.turnMatches(), kind: 'matches' }),
   turns: S => ({ v: quant(S.byStatus('finished').map(m => m.turns), 0.5), rows: S.byStatus('finished'), kind: 'matches' }),
   minutes: S => { const rows = S.byStatus('finished').filter(m => m.ms != null); const q = quant(rows.map(m => m.ms / 60000), 0.5); return { v: q, rows, kind: 'matches' }; },
   firstPlayer: S => { const dec = S.byStatus('finished').filter(m => m.w), x = dec.filter(m => m.w === 'X'); return { v: ratio(x.length, dec.length), rows: x, kind: 'matches', n: x.length, of: dec.length }; },
@@ -444,6 +466,11 @@ export function activeByDay(S) {
 export function matchesByDay(S, status) {
   const groups = ['cpu', 'friend', 'find', 'other'], by = Object.fromEntries(groups.map(g => [g, Object.fromEntries(S.days.map(d => [d, 0]))]));
   for (const m of S.matches()) if (!status || m.status === status) by[m.group][m.day]++;
+  return groups.map(g => ({ group: g, name: GROUP_LABEL[g], values: S.days.map(d => by[g][d]) }));
+}
+export function turnsPerDay(S) {
+  const groups = ['cpu', 'friend', 'find', 'other'], by = Object.fromEntries(groups.map(g => [g, Object.fromEntries(S.days.map(d => [d, 0]))]));
+  for (const m of S.turnMatches()) for (const [day, n] of Object.entries(m.td)) if (day in by[m.group]) by[m.group][day] += n;
   return groups.map(g => ({ group: g, name: GROUP_LABEL[g], values: S.days.map(d => by[g][d]) }));
 }
 export function eventsByDay(S, kind) { const by = Object.fromEntries(S.days.map(d => [d, 0])); for (const e of S.events(kind)) by[nyDay(e.t)]++; return S.days.map(d => by[d]); }

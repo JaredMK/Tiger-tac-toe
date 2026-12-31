@@ -2581,6 +2581,14 @@ test('the admin\'s numbers: built from the rows the server wrote; each headline 
   assert.ok(rows.filter(r => r.t1).every(r => typeof r.end === 'string' && Array.isArray(JSON.parse(r.sq))), 'every ended row its result and squares');
   const M = X.build({ matches, finds, devices, logs, users, meta, bots, reports }, Date.now());
   assert.equal(M.matches.length, rows.length);
+  // the turns: counted on an online match's row as each is taken; a finished one's are its plays' (less the computer's and those that ran out)
+  const counted = rows.filter(r => r.td), side = (r, s) => Object.values(r.td).reduce((n, d) => n + (d[s] || 0), 0);
+  assert.ok(counted.length >= 5, `online matches with their turns counted (${counted.length})`);
+  for (const r of counted.filter(x => x.t1 && !x.sc)) for (const w of r.who) {
+    const plays = JSON.parse(r.sq).reduce((n, e) => n + (e[w.s] || 0), 0);
+    if (w.bot) assert.equal(side(r, w.s), 0, 'the computer\'s turns are not counted');
+    else assert.ok(side(r, w.s) <= plays, `${r.m} ${w.s}: ${side(r, w.s)} turns taken, ${plays} in its plays`);
+  }
   for (const mine of [false, true]) {
     const S = X.scope(M, { range: '7', mine }), v = id => X.metric(S, id).v, n = id => X.metric(S, id).rows.length;
     const ms = rows.filter(r => mine || !r.own), ended = ms.filter(r => r.t1), fin = ended.filter(r => !X.ABANDONED.includes(r.end));   // (resigned or left, two missed turns, a local match closed part way)

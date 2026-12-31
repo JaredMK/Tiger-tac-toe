@@ -252,6 +252,12 @@ function factEndPaths(t0, id, sum, ms, t, own, up) {
   if (own) up[`${factPath(t0, id)}/own`] = true;
   return up;
 }
+// The turns people just took, added to the match's row under today (statsRules.js turnsTaken). created: the match's start.
+async function countTurns(created, id, events, t) {
+  const n = S.turnsTaken(events), up = {};
+  for (const s of ['X', 'O']) if (n[s]) up[s] = ServerValue.increment(n[s]);
+  if (Number.isFinite(created) && Object.keys(up).length) await db.ref(`${factPath(created, id)}/td/${S.periodKeys(t).d}`).update(up);
+}
 // ----- owner devices (devmeta/: statsRules.js metaFor) -----
 // The entries, read afresh after 10 s (the emulator: every time, its tests change them); an owner device by its hash; an
 // account counts as the owner's when it is an admin or the device it was last seen on (lastDev/{uid}, from every devlog
@@ -1473,7 +1479,7 @@ exports.testAlert = onCall(Object.assign({ secrets: BOUND_SECRETS }, CALL), asyn
 // `step(rec, side, pub)` returns the engine's answer; on success the new record is written, the turn
 // clock started and, if the match is over, the result recorded afterwards.
 async function changeGame(id, uid, step, what, again) {   // what: the kind of change, for the match's log ('move', 'pick', 'reveal', 'start', 'open', 'timeout', 'resign', 'bot')
-  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null, dealt = null, humans = [];
+  let out = { ok: false, reason: 'missing' }, over = false, info = null, who = null, end = null, daily = null, dealt = null, humans = [], created = null;
   const res = await db.ref(`games/${id}`).transaction(cur => {
     if (cur === null) { out = { ok: false, reason: 'missing' }; return cur; }   // (a first guess from an empty cache: retried with the real value)
     const pub = cur.pub;
@@ -1495,7 +1501,7 @@ async function changeGame(id, uid, step, what, again) {   // what: the kind of c
     dealt = takeDealt(r.rec); humans = ['X', 'O'].map(s => pub.players[s]).filter(p => p && p.uid && !p.bot).map(p => p.uid);   // (a reset's new word, Letter Hive's new letters: each player's list, after the write)
     pub.state = JSON.stringify(r.rec.state); cur.sec = JSON.stringify(r.rec.secrets || {});
     if (r.rec.sides) cur.sides = packSides(r.rec.sides);          // (each side's own parts of the race squares: that side alone reads its node)
-    pub.updated = t;
+    pub.updated = t; created = pub.created;
     over = !!r.rec.state.winner;
     const tm = r.rec.state.timer;
     end = over ? { w: r.rec.state.winner, why: r.rec.state.winReason || null, resigned: r.rec.state.resigned || null, left: E.matchClock(tm) ? `${Math.round(tm.bank.X / 1000)}/${Math.round(tm.bank.O / 1000)}` : null } : null;   // (left: a match clock's time left each, X/O seconds, for the log)
@@ -1518,6 +1524,7 @@ async function changeGame(id, uid, step, what, again) {   // what: the kind of c
   } else if (!['stale', 'early', 'missing', 'same'].includes(out.reason) && await rateOk('reject', uid || id, 20)) ev.push({ t, k: 'reject', s: who || undefined, what: lw, why: out.reason, src: 'srv' });   // (stale, early: the server's own timing checks, not a refusal of anyone's move; a loop of bad moves: logged 20 times a minute at most)
   await Promise.all([
     ev.length ? mlogSafe(ML.mmKey(id), ev) : null,
+    res.committed && out.ok ? factSafe(countTurns(created, id, ev, t)) : null,
     res.committed && out.ok ? wordsDealt(humans, dealt) : null,
     res.committed && out.ok && daily && !over ? dailyChanged(id, daily, t).catch(e => logger.error('daily', id, e)) : null,
     res.committed && over ? finishGame(id).catch(e => logger.error('finishGame', id, e)) : null,

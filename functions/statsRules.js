@@ -9,7 +9,9 @@
  *                     played in it), sc (Super Chaos), rm (a friend room's code); once ended: t1, end (line, blocked,
  *                     majority, both, clock: finished; resign, timeout: abandoned), w (the winner), n (turns), ms (length)
  *                     and sq, its squares as JSON: [{ t type, v settings version, end (won, draw, open), w, X, O (each
- *                     side's turns in it), f (its first mover), ms (time spent in it), race, run (a runner's runs) }].
+ *                     side's turns in it), f (its first mover), ms (time spent in it), race, run (a runner's runs) }];
+ *                     an online match's td ({ day: { X, O } }): the turns its people took on each day, added as each is
+ *                     taken (turnsTaken), so a daily game's count on the day they were made and before it ends.
  * finds/{day}/{id}    one row per Find Match search that ended: t, k (people: paired with a person; bot: took the
  *                     computer; cancel: gave up), ms (the wait), u (the account), own.
  * devices/{h}, devlog/{h}/{k}   a device and its events (below): opens, matches, errors, first-run steps, shares and invites.
@@ -147,6 +149,14 @@ function factEnd(sum, ms, t) {
   return clean({ t1: t, end: REASONS.includes(sum.reason) ? sum.reason : 'line', w: sum.winner === 'X' || sum.winner === 'O' ? sum.winner : undefined, n: turns || undefined, ms: timed ? Math.round(ms) : undefined, sq: JSON.stringify(sq), sc: sum.sc ? true : undefined,
     mp: mf.mp, mpn: mf.mpn, tmo: mf.tmo, ab: mf.ab, q: mf.q });
 }
+// The turns people took in some of a match's log events (matchLogRules.js entryEvent): { X, O }. A turn is counted by the move
+// that ends it: a bonus go (kind again) is part of it; a turn that ran out and the computer's own are nobody's.
+const TURN_ENDS = [undefined, 'move', 'claim', 'match', 'draw'];
+function turnsTaken(events) {
+  const out = { X: 0, O: 0 };
+  for (const e of events || []) if (e && e.k === 'move' && !e.bot && e.g && (e.s === 'X' || e.s === 'O') && TURN_ENDS.includes(e.kind)) out[e.s]++;
+  return out;
+}
 // A match's setup (December 2026), kept on its row as one JSON string `su` at its start: av the mini-games the players could
 // have had (the setup's checklist; online, what both clients have and may play), ex the ones left out of it (av less the
 // match's own list), b the nine dealt, by square (0-8: corners 0 2 6 8, sides 1 3 5 7, the centre 4), lv the computer's level
@@ -279,6 +289,6 @@ const CHANNELS = ['share', 'copy', 'prompt', 'other', 'story', 'play', 'ask'];  
 const dayNum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
 
 module.exports = {
-  META_KEY, metaKey, metaFor, ownerOf, factWho, factStart, factEnd, factFind, factSetup, playFacts, matchFacts, FIND_KINDS, timerOf,
+  META_KEY, metaKey, metaFor, ownerOf, factWho, factStart, factEnd, turnsTaken, factFind, factSetup, playFacts, matchFacts, FIND_KINDS, timerOf,
   checkReport, reportText, REPORT_WHERE, checkQuit, quitTypes, QUIT_REASONS, MODES, STEPS, ACTS, CHANNELS, dayNum, CLIENT_MODES, MAX_MS, ABANDONED, TZ, localDate, periodKeys, hashId, idOk, checkEnd, checkRun, RUN_BIN,
   DEV_EVENTS, DEV_MODES, TAG_RE, tagOk, devHash, checkDev };

@@ -64,6 +64,7 @@ export function chart(days, series, label) {
 }
 const activeChart = ctx => chart(ctx.S.days, [{ name: 'Active players', values: X.activeByDay(ctx.S), color: 'var(--green)' }], 'Active players per day');
 const matchChart = ctx => chart(ctx.S.days, X.matchesByDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Matches started per day, by mode');
+const turnChart = ctx => chart(ctx.S.days, X.turnsPerDay(ctx.S).filter(s => s.group !== 'other' || s.values.some(Boolean)), 'Turns taken per day, by mode');
 // A funnel: each step's people as a bar of the first step's.
 function funnel(ctx, ids) {
   const top = X.metric(ctx.S, ids[0]).v || 0;
@@ -117,8 +118,9 @@ function rowsTable(ctx, id, kind, rows, opts) {
 // ---------- Overview: the numbers checked daily, each linking to its detail; nothing lives only here ----------
 export function overview(ctx) {
   const k = (id, href) => kpi(ctx, id, href);
-  return `${filterBar(ctx)}<div class="kpis">${k('active', '#players')}${k('newPlayers', '#growth')}${k('started', '#matches')}${k('finished', '#matches')}${k('completion', '#matches')}${k('d1', '#growth')}${k('d7', '#growth')}${k('errorRate', '#health')}${k('reports', '#health')}</div>
-    <div class="grid2"><div class="card"><h2>Active players per day</h2>${activeChart(ctx)}<a class="more" href="#players">Players ›</a></div><div class="card"><h2>Matches started per day</h2>${matchChart(ctx)}<a class="more" href="#matches">Matches ›</a></div></div>
+  return `${filterBar(ctx)}<div class="kpis">${k('active', '#players')}${k('newPlayers', '#growth')}${k('started', '#matches')}${k('finished', '#matches')}${k('turnsTaken', '#matches')}${k('completion', '#matches')}${k('d1', '#growth')}${k('d7', '#growth')}${k('errorRate', '#health')}${k('reports', '#health')}</div>
+    <div class="grid2"><div class="card"><h2>Active players per day</h2>${activeChart(ctx)}<a class="more" href="#players">Players ›</a></div><div class="card"><h2>Matches started per day</h2>${matchChart(ctx)}<a class="more" href="#matches">Matches ›</a></div>
+    <div class="card"><h2>Turns taken per day ${tipIcon('turnsTaken')}</h2>${turnChart(ctx)}<a class="more" href="#matches">Matches ›</a></div></div>
     <p class="note">Every number is counted from the same rows by the same definition on every page (hover a "?" for it). A number is a link to the rows behind it. Rows are kept 90 days.</p>`;
 }
 
@@ -179,8 +181,9 @@ export function matches(ctx) {
     C('finished', 'Finished', r => r.finished, { num: true, html: r => drillLink(ctx, `lenF:${r.mode}:${r.timer}`, `${X.MODE_LABEL[r.mode] || r.mode} ${r.timer === 'none' ? '' : r.timer}: finished`, 'matches', r.fin) }), C('abandoned', 'Abandoned', r => r.abandoned, { num: true, html: r => drillLink(ctx, `lenA:${r.mode}:${r.timer}`, `${X.MODE_LABEL[r.mode] || r.mode} ${r.timer === 'none' ? '' : r.timer}: abandoned`, 'matches', r.rows.filter(m => m.status === 'abandoned')) }), C('unfinished', 'Never finished', r => r.unfinished, { num: true, html: r => drillLink(ctx, `lenU:${r.mode}:${r.timer}`, `${X.MODE_LABEL[r.mode] || r.mode} ${r.timer === 'none' ? '' : r.timer}: never finished`, 'matches', r.rows.filter(m => m.status === 'unfinished')) }), C('completion', 'Completion', r => (r.completion == null ? null : Math.round(r.completion * 100)), { num: true, html: r => pct(r.completion), tip: X.tip('completion') }),
     C('t25', 'Turns 25%', r => r.turns.p25, { num: true }), C('t50', 'Turns median', r => r.turns.med, { num: true, tip: X.tip('turns') }), C('t75', 'Turns 75%', r => r.turns.p75, { num: true }),
     C('m50', 'Minutes median', r => (r.mins.med == null ? null : Math.round(r.mins.med * 10) / 10), { num: true, tip: X.tip('minutes') }), C('m75', 'Minutes 75%', r => (r.mins.p75 == null ? null : Math.round(r.mins.p75 * 10) / 10), { num: true })];
-  return `${filterBar(ctx)}${kpis(ctx, ['started', 'finished', 'abandoned', 'unfinished', 'completion', 'turns', 'minutes', 'firstPlayer'])}
+  return `${filterBar(ctx)}${kpis(ctx, ['started', 'finished', 'abandoned', 'unfinished', 'completion', 'turnsTaken', 'turns', 'minutes', 'firstPlayer'])}
     <div class="card"><h2>Matches started per day</h2>${matchChart(ctx)}</div>
+    <div class="card"><h2>Turns taken per day ${tipIcon('turnsTaken')}</h2>${turnChart(ctx)}</div>
     <div class="card"><h2>Length and completion, by mode and timer</h2>${T.html('len', lenCols, X.lengthRows(ctx.S), ctx.ts('len', { sort: { k: 'started', dir: -1 } }))}</div>
     ${abandonCard(ctx)}
     <div class="card"><h2>Every match</h2>${matchTable(ctx, 'matches', ctx.S.matches(), null, { note: 'Tap a row for the match: its players, its squares and its event log (online matches, and any match a player reported; logs are kept 30 days).' })}</div>`;
@@ -330,10 +333,10 @@ export function health(ctx) {
 
 // ---------- the rows behind a number ----------
 export function drill(ctx, key) {
-  let title, tipText = '', kind, rows, value = '';
+  let title, tipText = '', kind, rows, value = '', rowNote = '';
   if (key.startsWith('x:')) { const d = ctx.drills.get(decodeURIComponent(key.slice(2))); if (!d) return `<div class="card"><h2>These rows are gone</h2><p class="note">Go back and tap the number again.</p><a class="btn" href="#overview">‹ Overview</a></div>`; ({ title, kind, rows } = d); }
-  else if (X.METRIC_IDS.includes(key)) { const m = X.metric(ctx.S, key); title = X.label(key); tipText = X.tip(key); kind = m.kind; rows = m.rows; value = show(m) + (m.of != null ? ` (${m.n} of ${m.of})` : ''); }
+  else if (X.METRIC_IDS.includes(key)) { const m = X.metric(ctx.S, key); title = X.label(key); tipText = X.tip(key); kind = m.kind; rows = m.rows; if (key === 'turnsTaken') rowNote = `The ${plural(rows.length, 'match').replace(/matchs$/, 'matches')} these turns were taken in. The Turns column is the whole match, both sides together.`; value = show(m) + (m.of != null ? ` (${m.n} of ${m.of})` : ''); }
   else return `<div class="card"><h2>No such number</h2><a class="btn" href="#overview">‹ Overview</a></div>`;
   return `${key.startsWith('x:') ? '' : filterBar(ctx)}<div class="card"><div class="row"><h2>${esc(title)}${value ? `: ${value}` : ''}</h2></div>${tipText ? `<p class="note">${esc(tipText)}</p>` : ''}
-    ${rowsTable(ctx, 'drill:' + key, kind, rows, { note: `The ${plural(rows.length, 'row')} this number counts.` })}</div>`;
+    ${rowsTable(ctx, 'drill:' + key, kind, rows, { note: rowNote || `The ${plural(rows.length, 'row')} this number counts.` })}</div>`;
 }
