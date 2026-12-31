@@ -5284,6 +5284,19 @@
             "on": "2026-12-30",
             "how": "Automatic tests, online matches on a test server, and the admin page in a browser with made-up matches."
           }
+        },
+        {
+          "id": "release-tests-side-by-side",
+          "title": "Releases: every test runs once, side by side on GitHub",
+          "steps": [
+            "Nothing to try in the game. At the next release, GitHub's Deploy run shows 13 test jobs side by side, done in about 5 minutes, and production deploys only after all of them pass."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2026-12-31",
+            "how": "Every part run on GitHub on a branch: the same number of tests as before, all passed. Not yet used for a real release."
+          }
         }
       ]
     }
