@@ -5284,6 +5284,19 @@
             "on": "2026-12-30",
             "how": "Automatic tests, online matches on a test server, and the admin page in a browser with made-up matches."
           }
+        },
+        {
+          "id": "vote-numbers-clear",
+          "title": "Weekly vote: 7 and 1 are easy to tell apart",
+          "steps": [
+            "Open Weekly vote: the percentages and the time left are in the same upright number font as the Stats page, and a 7 looks nothing like a 1."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2026-12-31",
+            "how": "The vote page with 11% and 77% in a browser at two phone sizes. Not tried on a real iPhone."
+          }
         }
       ]
     }

@@ -922,7 +922,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vteligibility .protag { margin: -2px 0 0; }
 .vtwhen { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: #fff; border: 2.5px solid var(--ink); padding: 4px 10px 3px 4px; transform: rotate(-1.2deg); font: 700 14px/1.2 'Comic Neue', sans-serif; }
 .vtwhen i, .vtwhen u { font-style: normal; text-decoration: none; }
-.vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 4px 8px 1px; }
+.vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 15px/1 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 5px 8px 1px; }
 .vtballot { position: relative; background: var(--card); border: 3px solid var(--ink); padding: 8px 10px; display: grid; gap: 7px; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 110ms + 160ms); }
 .vtq { margin: 0; display: flex; align-items: center; gap: 8px; font: 400 21px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .vtq > span { min-width: 0; padding-top: 3px; }
@@ -984,7 +984,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtnums > span { min-width: 0; flex: 0 1 auto; max-width: 50%; display: flex; align-items: center; gap: 5px; } .vtnums .b { text-align: right; }
 .vtnums em { font-style: normal; min-width: 0; overflow-wrap: anywhere; }
 .vtnums i { flex: none; width: 12px; height: 12px; border: 2px solid var(--ink); box-sizing: border-box; } .vtnums .a i { background: var(--va); } .vtnums .b i { background: var(--vb); }
-.vtnums b { flex: none; font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding-top: 2px; }
+.vtnums b { flex: none; font: 400 17px/1 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .02em; padding-top: 3px; }   /* (Luckiest Guy, as the stats' numbers: Bangers' 7 and 1 look alike) */
 .vttug .vtbar { position: relative; display: flex; height: 14px; border: 2.5px solid var(--ink); background: #fff; overflow: hidden; }
 .vttug .vtbar > i { display: block; flex: 1 1 0; min-width: 0; height: 100%; transition: flex-grow .35s cubic-bezier(.4, 0, .2, 1); }
 .vttug .vtbar > i.a { background: var(--va); border-right: 2.5px solid var(--ink); } .vttug .vtbar > i.b { background: var(--vb); }
