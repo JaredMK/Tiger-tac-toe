@@ -5302,7 +5302,7 @@
           "id": "release-tests-side-by-side",
           "title": "Releases: every test runs once, side by side on GitHub",
           "steps": [
-            "Nothing to try in the game. At the next release, GitHub's Deploy run shows 13 test jobs side by side, done in about 5 minutes, and production deploys only after all of them pass."
+            "Nothing to try in the game. At the next release, GitHub's Deploy run shows 13 test jobs side by side, done in 5 to 8 minutes, and production deploys only after all of them pass."
           ],
           "who": "claude",
           "verified": {

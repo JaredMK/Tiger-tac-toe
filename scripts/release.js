@@ -51,7 +51,7 @@ const ask = q => new Promise(res => { const rl = readline.createInterface({ inpu
   const a = await ask('\nType "release" to put this live on production: ');
   if (a !== 'release') { console.log('Not released.'); return; }
   execSync(`git push -q ${remote} ${staging}:refs/heads/main`, { stdio: 'inherit' });   // a fast-forward: main becomes staging's tip
-  console.log(`Released ${staging.slice(0, 7)}. GitHub runs every test on it, then deploys it to production (about 10 minutes in all; nothing deploys if a test fails): https://tictacchaos.com`);
+  console.log(`Released ${staging.slice(0, 7)}. GitHub runs every test on it, then deploys it to production (about 10 to 15 minutes in all; nothing deploys if a test fails): https://tictacchaos.com`);
   await afterRelease(staging);
 })().catch(e => fail(e.message));
 
