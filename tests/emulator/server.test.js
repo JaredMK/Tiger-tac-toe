@@ -11,6 +11,7 @@ const EMU = !!process.env.FIREBASE_AUTH_EMULATOR_HOST && !!process.env.FIREBASE_
 const PART = process.env.SERVER_PART || '', SPLIT = 'Risky Spins tuning';
 let second = false;
 const test = (name, ...a) => { if (String(name).startsWith(SPLIT)) second = true; return !PART || (PART === '2') === second ? nodeTest(name, ...a) : undefined; };
+Object.assign(test, { before: nodeTest.before, after: nodeTest.after });
 if (PART === '2') process.on('exit', () => { if (!second) { console.error(`No test starts with "${SPLIT}": server.test.js SPLIT`); process.exitCode = 1; } });
 if (!EMU) { test('server tests (need the emulators: npm run test:emulators)', { skip: true }, () => {}); return; }
 
