@@ -162,7 +162,10 @@ jobs:
           npm i -g firebase-tools@14.27.0    # pinned: a deploy never picks up a new release unseen
           firebase setup:emulators:database    # the database emulator's jar: the two-client tests in npm test run on it
       - name: Server tests on the Firebase Emulator Suite
-        run: npm run test:emulators
+        timeout-minutes: 20              # (they take 5; a runner that stops answering fails the release sooner)
+        run: |
+          node scripts/emu-watch.js &    # stops idle emulator workers: about 100 of them can take the runner's memory
+          npm run test:emulators
 
   deploy:
     needs: [changes, unit, flow, emulators]
