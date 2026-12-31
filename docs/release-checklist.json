@@ -5274,7 +5274,8 @@
           "title": "Admin: turns taken per day on the Overview",
           "steps": [
             "Open the admin page's Overview: a Turns taken number and a Turns taken per day chart, by mode, below the matches chart. Tick Include my devices to see your own.",
-            "Take a turn in an online game, then open the Overview again: today's count is one higher (with Include my devices ticked)."
+            "Take a turn in an online game, then open the Overview again: today's count is one higher (with Include my devices ticked).",
+            "Set Opponent to The computer, then A person: matches started, turns taken and both charts follow, and the two add up to Anyone."
           ],
           "who": "claude",
           "verified": {

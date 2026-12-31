@@ -57,6 +57,10 @@ test('the filters: the range, the platform and the mode apply to every number', 
   const cpu = X.scope(M, { range: '30', mode: 'cpu' }), find = X.scope(M, { range: '30', mode: 'find' }), friend = X.scope(M, { range: '30', mode: 'friend' });
   assert.deepEqual([val(cpu, 'started'), val(find, 'started'), val(friend, 'started')], [2, 1, 1], 'a match that took the computer is a Find Match match');
   assert.equal(val(cpu, 'started') + val(find, 'started') + val(friend, 'started'), val(X.scope(M, { range: '30' }), 'started'), 'the modes add up to all');
+  const ai = X.scope(M, { range: '30', opp: 'ai' }), human = X.scope(M, { range: '30', opp: 'human' });
+  assert.deepEqual([val(ai, 'started'), val(human, 'started')], [3, 1], 'against the computer (Find Match\'s too), or a person');
+  assert.equal(val(ai, 'turnsTaken') + val(human, 'turnsTaken'), val(X.scope(M, { range: '30' }), 'turnsTaken'), 'the turns too, adding up to all');
+  assert.equal(val(X.scope(M, { range: '30', opp: 'human', mode: 'find' }), 'started'), 0);
   const custom = X.scope(M, { range: 'custom', from: M.today, to: M.today });
   assert.equal(val(custom, 'started'), val(today, 'started'));
   assert.deepEqual(X.normFilters({ mine: 'yes', range: 'x', platform: 'tv', mode: 'q' }), X.FILTER_DEFAULTS);

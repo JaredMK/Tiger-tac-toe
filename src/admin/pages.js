@@ -31,9 +31,10 @@ export function filterBar(ctx, o) {
     <label>Dates ${sel('range', X.RANGES)}</label>${f.range === 'custom' ? `<label>From <input type="date" data-gf="from" value="${esc(ctx.S.from)}"></label><label>To <input type="date" data-gf="to" value="${esc(ctx.S.to)}"></label>` : ''}
     <label>Platform ${sel('platform', [['all', 'Web and iOS'], ['web', 'Web'], ['ios', 'iOS']])}</label>
     <label>Mode ${sel('mode', [['all', 'All modes'], ['cpu', 'vs Computer'], ['friend', 'Friend'], ['find', 'Find Match']])}</label>
+    <label>Opponent ${sel('opp', [['all', 'Anyone'], ['ai', 'The computer'], ['human', 'A person']])}</label>
     ${o && o.version ? `<label>Settings ${sel('version', [['current', 'Current version'], ['previous', 'Previous version'], ['all', 'All versions']])}</label>` : ''}
-    ${o && o.quality ? `<label>Opponent ${sel('opp', [['all', 'Anyone'], ['ai', 'The computer'], ['human', 'A person']])}</label><label>Board position ${sel('pos', [['all', 'Every square'], ['corner', 'Corners'], ['side', 'Sides'], ['center', 'Centre']])}</label>` : ''}
-    <span class="frange">${esc(ctx.S.from === ctx.S.to ? ctx.S.from : `${ctx.S.from} to ${ctx.S.to}`)} · New York time${f.mine ? '' : ' · my devices left out'}${f.mode !== 'all' ? ' · the mode applies to matches and what is counted from them' : ''}</span></div>`;
+    ${o && o.quality ? `<label>Board position ${sel('pos', [['all', 'Every square'], ['corner', 'Corners'], ['side', 'Sides'], ['center', 'Centre']])}</label>` : ''}
+    <span class="frange">${esc(ctx.S.from === ctx.S.to ? ctx.S.from : `${ctx.S.from} to ${ctx.S.to}`)} · New York time${f.mine ? '' : ' · my devices left out'}${f.mode !== 'all' || f.opp !== 'all' ? ' · mode and opponent apply to matches and what is counted from them' : ''}</span></div>`;
 }
 
 // ---------- a number: its label and one-line definition, its value (a link to the rows behind it), where its detail is ----------

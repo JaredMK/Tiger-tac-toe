@@ -109,7 +109,7 @@ export function rangeOf(f, now = Date.now()) {
   const k = f.range === 'today' ? 1 : [7, 30, 90].includes(+f.range) ? +f.range : 30;
   return { from: addDays(today, 1 - k), to: today };
 }
-export const FILTER_DEFAULTS = { mine: false, range: '30', from: '', to: '', platform: 'all', mode: 'all', version: 'current', opp: 'all', pos: 'all' };   // (opp, pos: the Games page's quality table, December 2026)
+export const FILTER_DEFAULTS = { mine: false, range: '30', from: '', to: '', platform: 'all', mode: 'all', version: 'current', opp: 'all', pos: 'all' };   // (opp: every page; pos: the Games page's quality table)
 export function normFilters(v) {
   const f = Object.assign({}, FILTER_DEFAULTS, v && typeof v === 'object' ? v : {});
   f.mine = f.mine === true;
@@ -308,7 +308,7 @@ export function scope(M, filters) {
   const S = { M, f, from: R.from, to: R.to, days: dayList(R.from, R.to), inDay, inT, cache: {} };
   S.devOk = d => (f.mine || !d.owner) && plat(d.pl);
   S.personOk = p => (f.mine || !p.owner) && (f.platform === 'all' || p.pls.has(f.platform) || (!p.pls.size && f.platform === 'web'));
-  const kindOk = m => (f.mine || !m.own) && (f.platform === 'all' || m.pls.has(f.platform)) && (f.mode === 'all' || m.group === f.mode);
+  const kindOk = m => (f.mine || !m.own) && (f.platform === 'all' || m.pls.has(f.platform)) && (f.mode === 'all' || m.group === f.mode) && (f.opp === 'all' || (f.opp === 'ai') === vsAi(m));
   S.matchOk = m => inDay(m.day) && kindOk(m);
   S.turnMatches = () => memo('turnMatches', () => M.matches.filter(m => kindOk(m) && Object.keys(m.td).some(inDay)));   // (matches with turns taken in the range, whenever they started)
   const memo = (k, fn) => (k in S.cache ? S.cache[k] : (S.cache[k] = fn()));
@@ -497,6 +497,8 @@ export function gameStats(S, type, versions, pick) {
 // A square's place on the board: a corner (0 2 6 8), a side (1 3 5 7), the centre (4).
 export const posOf = i => (!Number.isInteger(i) ? null : i === 4 ? 'center' : i % 2 === 0 ? 'corner' : 'side');
 export const AI_MODES = ['cpu', 'bot', 'cvc'];
+// The Opponent filter: against the computer (Find Match's stand-in and Super Chaos on one phone too), else between people (one phone shared, too).
+const vsAi = m => AI_MODES.includes(m.mode) || m.mode === 'chaos' || m.who.some(w => w.bot);
 const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
 // Exclusions belong to the person who chose the setup, not everyone who joined it.
 // Old local rows identify their one reporter. An old online row does not identify
@@ -509,8 +511,8 @@ function setupChooser(m) {
   const ids = [...new Set(humans.map(w => w.u ? 'u:' + w.u : w.pid || (w.h ? 'd:' + w.h : null)).filter(Boolean))];
   return ids.length === 1 ? ids[0] : null;
 }
-// Of the matches in scope (the filters: dates, my devices, platform, mode) and, by the page's own filters, the opponent type (the
-// computer: vs Computer and Find Match's bot) and the board position (the plays in squares of that place; the board's games dealt
+// Of the matches in scope (the filters: dates, my devices, platform, mode, the opponent: the
+// computer or a person) and, by the page's own filter, the board position (the plays in squares of that place; the board's games dealt
 // there), per game: exclusion (unique setup choosers who left it out at least once, of those offered it), play and never-played (of the matches it was dealt into,
 // with a setup on their row: played, or never), started but not finished (plays left open when the match ended), the finished
 // plays' median length (its first move to its end) and turns, draws, the first mover's wins, the human's wins against the
@@ -518,8 +520,7 @@ function setupChooser(m) {
 // the average pick number, "?" taps a play, and rematches after the finished matches it was played in. Super Chaos apart.
 export function gameQuality(S) {
   const f = S.f, posOk = i => f.pos === 'all' || posOf(i) === f.pos;
-  const oppOk = m => f.opp === 'all' || (f.opp === 'ai') === AI_MODES.includes(m.mode);
-  const ms = S.matches().filter(m => !m.sc && oppOk(m));
+  const ms = S.matches().filter(m => !m.sc);
   const rematched = new Set(S.M.matches.map(m => m.su && m.su.rp).filter(Boolean));
   const G = new Map(), acc = t => { if (!G.has(t)) G.set(t, { t, av: new Set(), ex: new Set(), exUnknown: 0, board: 0, played: 0, plays: [], remOf: 0, rem: 0 }); return G.get(t); };
   for (const m of ms) {
