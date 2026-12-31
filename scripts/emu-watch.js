@@ -1,4 +1,4 @@
-// Keeps the Functions emulator small while the server tests run (.github/workflows/deploy.yml; a cloud session too): it keeps one
+// Keeps the Functions emulator small while the server tests run (.github/workflows/tests.yml; a cloud session too): it keeps one
 // idle worker process (about 100 MB) per function it has ever called, about 100 by the end, and a release has twice lost its runner there.
 // Every 4 s: each worker's CPU time; a worker quiet for IDLE_MS is idle. Above HIGH workers, the longest-idle ones are
 // stopped until LOW are left (the emulator's pool drops a worker that exited and starts a new one when next needed).

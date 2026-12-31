@@ -910,7 +910,7 @@ npm run deploy:staging -- "what changed"
 ```
 
 It commits everything and pushes the `staging` branch. The Deploy workflow (`.github/workflows/deploy.yml`)
-runs the unit tests and the server tests on the Firebase Emulator Suite and, only if they pass, deploys
+deploys, without running the tests (run the ones for your change yourself first),
 what changed since staging's last good deploy: the site (Firebase Hosting; `scripts/build-site.js`
 builds `_site/`), the functions, the rules (production's, gated to the allowlist,
 `scripts/staging-rules.js`). Then it checks the live site, functions and rules (`scripts/smoke-live.js`)
@@ -922,9 +922,10 @@ Production takes only what staging has, when you release it:
 npm run release
 ```
 
-From a clean checkout at staging's tip, it runs the tests, checks that staging's deploy of that commit
-passed, lists the commits going out and asks you to type `release`. It then fast-forwards `main` to
-`staging`, and the Deploy workflow deploys that commit to production. A push to `main` with a commit
+From a clean checkout at staging's tip, it checks that staging's deploy of that commit passed, lists the
+commits going out and asks you to type `release`. It then fast-forwards `main` to `staging`, and the
+Deploy workflow runs every test on that commit (`.github/workflows/tests.yml`, side by side on 13 runners)
+and, only if all pass, deploys it to production. A push to `main` with a commit
 staging lacks is refused, a run started by hand never deploys production, and production's
 `FIREBASE_SERVICE_ACCOUNT` lives in the GitHub environment `production`, open to the `main` branch only.
 `npm run check:envs` shows what is live where. `DEPLOY_REMOTE` picks another remote than `origin`.

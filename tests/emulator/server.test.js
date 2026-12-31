@@ -2,10 +2,16 @@
 // The server on the Firebase Emulator Suite: accounts, matchmaking, server-run matches, records,
 // per-mini-game stats and history, and the security rules. (Ratings and the leaderboard are switched off.) Run with:  npm run test:emulators
 // (Plain `node --test` skips this file: it needs the emulators.)
-const test = require('node:test');
+const nodeTest = require('node:test');
 const assert = require('node:assert/strict');
 
 const EMU = !!process.env.FIREBASE_AUTH_EMULATOR_HOST && !!process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+// SERVER_PART=1 or 2 (GitHub's release tests, .github/workflows/tests.yml): the tests before the one named here, or it and all after it,
+// so two runners share them. Unset: every test. The name not found: part 1 runs them all and part 2 fails, so none is ever missed unseen.
+const PART = process.env.SERVER_PART || '', SPLIT = 'Risky Spins tuning';
+let second = false;
+const test = (name, ...a) => { if (String(name).startsWith(SPLIT)) second = true; return !PART || (PART === '2') === second ? nodeTest(name, ...a) : undefined; };
+if (PART === '2') process.on('exit', () => { if (!second) { console.error(`No test starts with "${SPLIT}": server.test.js SPLIT`); process.exitCode = 1; } });
 if (!EMU) { test('server tests (need the emulators: npm run test:emulators)', { skip: true }, () => {}); return; }
 
 const E = require('../engine.js');

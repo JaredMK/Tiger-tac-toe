@@ -4,27 +4,8 @@
 // that stop as it was. The move that follows is made with it, and the next turn starts afresh.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
+import { chromium, serve, openMatch } from './held-match.mjs';
 
-const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-let chromium = null;
-try { ({ chromium } = require('playwright')); } catch (e) { /* below */ }
-const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-function serve() {
-  const srv = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (p === '/') p = '/index.html';
-    const f = path.join(ROOT, p);
-    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
-    fs.createReadStream(f).pipe(res);
-  });
-  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
-}
 const HELD = 'tiger-tac-toe.v4.stops';
 // each game: its live field, its button, the stops kept before the last one, and the finished move's own record of the first
 const GAMES = {
@@ -37,28 +18,6 @@ const GAMES = {
   keydrop: { btn: '.kydbtn', live: '.kydfield.live', stops: 1, first: ['x', 'x'], hold: true },
 };
 
-// A page in a match against the computer, two squares of the game dealt, the player's turn.
-async function openMatch(browser, base, type) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await ctx.route('**/src/env.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TTC_ENV={};' }));
-  await ctx.route('**/matter.min.js', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(require.resolve('matter-js/build/matter.min.js'), 'utf8') }));   // (Bowling's physics: the site's own copy is staged by its build)
-  await ctx.route(/gstatic|firebase|cdnjs|googleapis|recaptcha/, r => r.abort());
-  await ctx.addInitScript(() => { try { localStorage.setItem('tiger-tac-toe.v4.onboard', JSON.stringify({ done: true, quiet: true, n: 9, speed: true })); } catch (e) { /* (none) */ } });
-  const p = await ctx.newPage(), errors = [];
-  p.on('pageerror', e => errors.push(String(e.message))); p.setDefaultTimeout(10000);
-  await p.goto(base + '/', { waitUntil: 'load' });
-  await p.waitForSelector('[data-act="cpu-go"]');
-  await p.tap('[data-act="cpu-go"]'); await p.tap('[data-act="cpu-start"], [data-act="start"]');
-  await p.waitForFunction(() => window.state.screen === 'board');
-  if (await p.$('.vsintro')) await p.tap('.vsintro');
-  await p.waitForFunction(() => !document.querySelector('.vsintro'));
-  await p.evaluate(async type => {                              // two squares of the game, the player's turn
-    const { newMini } = await import('/src/core/minis.js'), s = window.state;
-    for (const i of [0, 4]) s.squares[i].mini = newMini(type, Math.random);
-    s.turn = s.cpu === 'X' ? 'O' : 'X'; s.flash = s.done = s.spot = s.lock = null; s.screen = 'board'; s.zoom = null; window.render();
-  }, type);
-  return { p, errors };
-}
 for (const [type, G] of Object.entries(GAMES)) test(`${type}: a stop made stays made through the board, the menu and a reload, until the move goes in`, { skip: !chromium && !process.env.CI && 'Playwright is not installed' }, async () => {
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
@@ -97,34 +56,6 @@ for (const [type, G] of Object.entries(GAMES)) test(`${type}: a stop made stays 
     await p.tap(`[data-act="zoom"][data-i="${open}"]`); await p.waitForSelector(G.live);
     assert.equal((await at()).back, false, 'nothing carried into the next turn');
     assert.deepEqual(errors, []);
-  } finally { await browser.close(); srv.close(); }
-});
-
-// A run or a round under way is finished where it is: no Board button, no Go home; a page put away or reloaded sends it in
-// as it stands (the turn is spent), never a fresh try.
-const ROUNDS = { dash: 'run-go', lane: 'run-go', flap: 'run-go', chopper: 'run-go', stopwatch: 'stw-go', pageturn: 'pt-open', tallorder: 'tall-go', homer: 'hr-go', pizza: 'pizza-go', moles: 'ml-go', slice: 'fs-go', rhythm: 'rt-go', rally: 'rr-go', roadhop: 'rh-go', hippo: 'hgb-go', shark: 'shk-go', frenzy: 'ff-go', snake: 'snk-start', bricks: 'brk-start', swarm: 'swarm-start', muncher: 'mun-start', marchband: 'ey-look', pusher: null };
-test('a run or a round under way is never dropped for a fresh one', { skip: !chromium && !process.env.CI && 'Playwright is not installed' }, async t => {
-  const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
-  try {
-    for (const [type, act] of Object.entries(ROUNDS)) await t.test(type, async () => {
-      const { p, errors } = await openMatch(browser, base, type);
-      await p.tap('[data-act="zoom"][data-i="0"]'); await p.waitForTimeout(700);
-      await p.tap(act ? `main.mini [data-act="${act}"]` : 'main.mini canvas');
-      await p.waitForTimeout(act === 'run-go' ? 3300 : 400);       // (a runner counts down first)
-      const moves = await p.evaluate(() => window.state.moves);
-      const on = await p.evaluate(async () => (await import('/src/ui/underway.js')).attemptIn(0));
-      if (!on) { assert.equal(await p.evaluate(() => !!window.state.flash), true, 'over already: its result on show'); await p.context().close(); return; }
-      await p.evaluate(() => { const b = document.querySelector('main.mini [data-act="back"]'); b.disabled = false; b.click(); });
-      assert.equal(await p.evaluate(() => window.state.screen), 'mini', 'no way back to the board');
-      await p.evaluate(() => document.querySelector('[data-act="pause"]').click()); await p.evaluate(() => { const b = document.querySelector('[data-act="pause-games"]'); if (b) b.click(); });
-      assert.equal(await p.evaluate(() => window.state.screen), 'mini', 'nor home');
-      if (!await p.evaluate(async () => (await import('/src/ui/underway.js')).attemptIn(0))) { await p.context().close(); return; }
-      await p.reload({ waitUntil: 'load' }); await p.waitForSelector('[data-act="games"]');
-      const after = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('tiger-tac-toe.v4')); return (m.state || m).moves; });
-      assert.ok(after > moves, `the turn is spent (${moves}, then ${after})`);
-      assert.deepEqual(errors, []); await p.context().close();
-    });
   } finally { await browser.close(); srv.close(); }
 });
 

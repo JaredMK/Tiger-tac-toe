@@ -6,9 +6,10 @@
 # Each run uses its GitHub environment's FIREBASE_SERVICE_ACCOUNT (Settings, Environments): the `production`
 # environment's key is available only to the main branch, so no other branch's workflow can reach production.
 # Only what changed since the environment's last successful deploy goes out (the site, the functions, the rules);
-# on production (a release) the unit tests, the flow tests and the server tests (Firebase Emulator Suite) run first, side by
-# side as three jobs, and nothing deploys unless all three pass. A staging deploy skips them (December 2026, Jared: in 430
-# runs they caught 2-4 small bugs and failed on flakes far more often); npm run release runs them all again before it asks.
+# on production (a release) every test runs first (tests.yml: the unit, flow and server tests and the online smoke, shared
+# among runners side by side), and nothing deploys unless all of them pass. This is the one place a release's tests run
+# (npm run release no longer runs them first on its own machine). A staging deploy skips them (December 2026, Jared: in 430
+# runs they caught 2-4 small bugs and failed on flakes far more often).
 name: Deploy
 
 on:
@@ -24,12 +25,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # What goes out and which games the flow tests play: decided once, read by the test jobs and the deploy.
+  # What goes out: decided once, read by the deploy.
   changes:
     runs-on: ubuntu-24.04   # (pinned: ubuntu-latest moved to 26.04, where Playwright 1.56 cannot install Chromium for the browser smoke check)
     outputs:
       only: ${{ steps.what.outputs.only }}
-      flow: ${{ steps.what.outputs.flow }}
     env:
       TARGET: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     steps:
@@ -70,107 +70,19 @@ jobs:
           if [ "$changed" = ALL ] || echo "$changed" | grep -v '/view\.js$' | grep -qE "$wf|^(functions/|src/core/|src/games/|trivia\.json|firebase\.json|\.firebaserc|scripts/sync-functions\.js)"; then only="${only:+$only,}functions"; fi
           if [ "$changed" = ALL ] || echo "$changed" | grep -qE "$wf|^(database\.rules\.json|firebase\.json|scripts/staging-rules\.js)"; then only="${only:+$only,}database"; fi
           echo "only=$only" >> "$GITHUB_OUTPUT"
-          # The long flow test plays only the games this change touches (scripts/flow-games.js: a game's own folder is that
-          # game's; anything shared, every game's; docs, server code and the like, none). npm run release plays them all.
-          if [ "$changed" = ALL ]; then flow=ALL; else flow=$(printf '%s\n' "$changed" | node scripts/flow-games.js); fi
-          echo "flow=$flow" >> "$GITHUB_OUTPUT"
-          echo "Flow tests for: $flow"
           echo "Deploying to $TARGET: ${only:-nothing}"
 
-  # The three suites run side by side (December 2026: one after another they took about 10.5 minutes of every deploy).
-  unit:
-    name: Unit tests
+  # Every suite, shared among runners side by side (tests.yml): a release only, staging deploys straight away.
+  tests:
+    name: Tests
     needs: changes
-    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install
-        run: |
-          npm ci
-          npm ci --prefix functions
-          npm i -g firebase-tools@14.27.0    # pinned: a deploy never picks up a new release unseen
-          firebase setup:emulators:database    # the database emulator's jar: the two-client tests in npm test run on it
-      - name: Unit tests
-        run: npm test
-
-  flow:
-    name: Flow tests (the games this change touches, their wins back to the board in every mode; the browser flows)
-    needs: changes
-    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install
-        run: |
-          npm ci
-          npm ci --prefix functions
-          npm i -g firebase-tools@14.27.0    # pinned: a deploy never picks up a new release unseen
-          firebase setup:emulators:database    # the database emulator's jar: the two-client tests in npm test run on it
-      - name: Flow tests (the games this change touches, their wins back to the board in every mode; the browser flows)
-        env:
-          FLOW_GAMES: ${{ needs.changes.outputs.flow }}
-        run: |
-          npm i --no-save --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
-          npm run test:flows
-
-  emulators:
-    name: Server tests on the Firebase Emulator Suite
-    needs: changes
-    if: github.ref_name == 'main'   # tests on a release only: staging deploys straight away
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            functions/package-lock.json
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install
-        run: |
-          npm ci
-          npm ci --prefix functions
-          npm i -g firebase-tools@14.27.0    # pinned: a deploy never picks up a new release unseen
-          firebase setup:emulators:database    # the database emulator's jar: the two-client tests in npm test run on it
-      - name: Server tests on the Firebase Emulator Suite
-        timeout-minutes: 20              # (they take 5; a runner that stops answering fails the release sooner)
-        run: |
-          node scripts/emu-watch.js &    # stops idle emulator workers: about 100 of them can take the runner's memory
-          npm run test:emulators
+    if: github.ref_name == 'main'
+    uses: ./.github/workflows/tests.yml
 
   deploy:
-    needs: [changes, unit, flow, emulators]
-    # Staging: once the changes job is done (the test jobs are skipped). Production: only with all three suites passed.
-    if: ${{ !cancelled() && needs.changes.result == 'success' && (github.ref_name != 'main' || (needs.unit.result == 'success' && needs.flow.result == 'success' && needs.emulators.result == 'success')) }}
+    needs: [changes, tests]
+    # Staging: once the changes job is done (the tests are skipped). Production: only with every suite passed.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (github.ref_name != 'main' || needs.tests.result == 'success') }}
     runs-on: ubuntu-24.04   # (pinned: ubuntu-latest moved to 26.04, where Playwright 1.56 cannot install Chromium for the browser smoke check)
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     env:

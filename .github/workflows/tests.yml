@@ -1,0 +1,138 @@
+# Every test a release must pass, shared among runners that work side by side so the longest wait is a few minutes: the unit
+# tests in 3 parts, the browser flow tests in 7 (scripts/flow-parts.js), the server tests in 2 (tests/emulator/server.test.js
+# SERVER_PART) and the online smoke. The Deploy workflow runs it for a release (main) and deploys nothing unless all of it
+# passes. It deploys nothing itself and has no secrets, so running it by hand on any branch is safe.
+name: Tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-lxq7ox]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests (${{ matrix.part }} of 3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false                   # (every part runs to its end: one look shows all that failed)
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix functions
+          npm i -g firebase-tools@14.27.0    # pinned: a deploy never picks up a new release unseen
+          firebase setup:emulators:database    # the database emulator's jar: the two-client tests in npm test run on it
+      - name: Unit tests
+        env:
+          TEST_SHARD: --test-shard=${{ matrix.part }}/3
+        run: npm test
+
+  flow:
+    name: Flow tests (${{ matrix.part }} of 7)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix functions
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Flow tests
+        run: |
+          files=$(node scripts/flow-parts.js ${{ matrix.part }}/7)
+          echo "$files"
+          node --test --test-concurrency=1 $files
+
+  server:
+    name: Server tests (${{ matrix.part }} of 2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15                  # (a runner that stops answering fails the release sooner)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix functions
+          npm i -g firebase-tools@14.27.0
+      - name: Server tests on the Firebase Emulator Suite
+        env:
+          SERVER_PART: ${{ matrix.part }}
+        run: |
+          node scripts/emu-watch.js &    # stops idle emulator workers: about 100 of them can take the runner's memory
+          npm run test:emulators
+
+  smoke:
+    name: Online smoke (two phones on the emulators)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix functions
+          npm i -g firebase-tools@14.27.0
+          npm i --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Online smoke (a second try if the first fails, since a slow runner can miss one of its waits)
+        run: |
+          node scripts/emu-watch.js &
+          npm run smoke:emulator || { echo "::warning::The online smoke failed once; trying again."; npm run smoke:emulator; }

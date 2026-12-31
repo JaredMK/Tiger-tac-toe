@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tic Tac Chaos: a 3x3 board where every square is a mini-game",
   "scripts": {
-    "test": "node --test \"tests/{games,shared,core,server}/*.test.js\" tests/page.test.js tests/ui/*.test.mjs",
+    "test": "node --test $TEST_SHARD \"tests/{games,shared,core,server}/*.test.js\" tests/page.test.js tests/ui/*.test.mjs",
     "sim": "node scripts/sim.js",
     "test:flows": "node --test --test-concurrency=1 tests/flows/*.test.mjs",
     "check:admin": "firebase emulators:exec --only auth,database --project demo-tic-tac-chaos \"node scripts/check-admin.js\"",

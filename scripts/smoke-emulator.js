@@ -10,7 +10,7 @@
 // Options: SMOKE_GAMES=ttt,c4 (the games), SMOKE_PORT (the page's port, 8788), SMOKE_SHOTS=dir (screenshots on a failure),
 // SMOKE_HEADFUL=1, SMOKE_MOVES=n (moves a game), SMOKE_LAG=ms (every callable's answer held back that long: a slow server),
 // SMOKE_BAD_LINE=1 (a weak connection: of every three requests to `move`, one never arrives and one loses its answer; no move may be lost or played twice),
-// SMOKE_NO_CSP=1 (the page without the live site's Content Security Policy, which is sent by default). Part of the release checks (scripts/release.js) and of the Deploy workflow's tests.
+// SMOKE_NO_CSP=1 (the page without the live site's Content Security Policy, which is sent by default). Part of a release's tests (.github/workflows/tests.yml).
 // It also times Start game (the tap to "Starting…", to the server's answer, to both boards) and reports them.
 const fs = require('node:fs');
 const path = require('node:path');

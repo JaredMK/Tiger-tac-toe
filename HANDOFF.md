@@ -50,9 +50,8 @@ Firebase (Hosting, Auth, Realtime Database, Cloud Functions). Plain ES modules, 
 - Versions: tests compare against each game's `minVersion`; never pin a version number in a test.
 - iOS test requires the Xcode project's version to equal `CLIENT_VERSION` (`src/core/client.js`); regenerate with `npm run ios:build -- production` on a Mac.
 - A UI text change can break `scripts/smoke-emulator.js` text checks: grep it for the old words.
-- `npm run release` (only on "release"): needs Java, `firebase-tools` 14.27.0 installed globally, root and functions `npm ci`,
-  Playwright Chromium. It asks you to type `release` after its prompt. The emulator smoke inside it flakes; the routine path is
-  `SKIP_EMULATOR_SMOKE=1 npm run release`. Its staging-deploy check may get HTTP 401 in the cloud: verify with `gh api ... check-runs`.
+- `npm run release` (only on "release"): asks you to type `release` after its prompt. It runs no tests itself: GitHub runs them all
+  before production deploys (`.github/workflows/tests.yml`). Its staging-deploy check may get HTTP 401 in the cloud: verify with `gh api ... check-runs`.
   It can sit idle after the browser checks pass: stop it once the production deploy check is green.
 
 ## iOS app

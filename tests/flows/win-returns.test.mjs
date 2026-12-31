@@ -65,12 +65,12 @@ ZOOM.off = false;                                                       // (Node
 const PASSES = [{ race: false, label: '' }, { race: true, label: ' (Race mode)' }];
 
 const SETTLE_MS = 12000;                                                // a claim's end (its hold, the zoom-out, the stamp) is over well within this
-// FLOW_GAMES (the Deploy workflow, scripts/flow-games.js): only the games a change touches, NONE for none; unset or ALL, every game.
+// FLOW_GAMES=ttt,c4 plays only those games (by hand, while working on one); unset or ALL, every game, as a release does.
 const PICK = process.env.FLOW_GAMES, ONLY = PICK && PICK !== 'ALL' ? new Set(PICK === 'NONE' ? [] : PICK.split(',')) : null;
 if (ONLY) console.log(`# flow tests: only ${ONLY.size ? [...ONLY].join(', ') : 'no game'} (FLOW_GAMES)`);
 const ALL = G.TYPES.filter(t => !G.OLD_TYPES.includes(t) && !G.SC_ONLY.includes(t) && (!ONLY || ONLY.has(t)));
 const passTypes = pass => (pass.race ? ALL.filter(t => E.RACE_TYPES.includes(t)) : ALL);
-const noneHere = pass => passTypes(pass).length === 0 && 'no game this change touches plays here (FLOW_GAMES)';
+const noneHere = pass => passTypes(pass).length === 0 && 'none of FLOW_GAMES plays here';
 let types = ALL;
 function setPass(pass) { for (const t of E.RACE_TYPES) E.setTune(t, { mode: pass.race ? 'race' : 'shared' }); types = passTypes(pass); }
 const CPU_PICK = new Set(['wordle', 'geopin']);
