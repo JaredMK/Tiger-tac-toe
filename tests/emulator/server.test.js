@@ -3118,6 +3118,16 @@ test('Daily Random: the first waits in the queue (their own entry, the server\'s
   await c.call('dailyUnseek', {});
   assert.equal(await get(`dailyQueue/${c.uid}`), null, 'Cancel');
 });
+test('Daily Random: two searches already waiting are paired by the minute sweep, both told', async () => {
+  const a = await player('Dw_Ann'), b = await player('Dw_Bob'), client = { v: E.CLIENT_VERSION, p: 'web' };
+  await put(`dailyQueue/${a.uid}`, { at: Date.now() - 7200000, client, ticket: 'one' });
+  await put(`dailyQueue/${b.uid}`, { at: Date.now() - 3600000, client, ticket: 'two' });
+  await sweep();
+  const games = Object.keys((await get(`daily/${a.uid}`)) || {});
+  assert.equal(games.length, 1); assert.deepEqual(Object.keys(await get(`daily/${b.uid}`)), games, 'the same game on both lists');
+  assert.deepEqual([await get(`dailyQueue/${a.uid}`), await get(`dailyQueue/${b.uid}`)], [null, null]);
+  for (const u of [a, b]) assert.equal((await pushes(u.uid, 'dstart')).length, 1, 'both told');
+});
 test('Daily Random: concurrent seeks pair once and two simultaneous finishes share a continuous rating', async () => {
   const a = await player('RaceA'), b = await player('RaceB'), c = await player('RaceC');
   const together = (x, y) => Promise.all([x.call('dailySeek', {}), y.call('dailySeek', {})]);

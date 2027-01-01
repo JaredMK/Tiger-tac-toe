@@ -8,7 +8,7 @@ const { compileFunction } = require('node:vm');
 const E = require('../engine.js');
 const file = require.resolve('../../functions/index.js'), load = createRequire(file);
 const server = compileFunction(readFileSync(file, 'utf8') +
-  '\nreturn { ...exports, finishGame, indexDrop, sweepDrops, sweepDailyQueue, pruneRetained, applyVotes };', ['require', 'exports', 'Date'], { filename: file });
+  '\nreturn { ...exports, finishGame, indexDrop, sweepDrops, sweepDailyQueue, sweepDailyPairs, pruneRetained, applyVotes };', ['require', 'exports', 'Date'], { filename: file });
 const client = { v: E.CLIENT_VERSION, p: 'web' }, a = 'playerA', b = 'playerB', c = 'playerC';
 
 function fixture() {

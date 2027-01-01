@@ -5310,6 +5310,20 @@
             "on": "2026-12-31",
             "how": "Every part run on GitHub on a branch: the same number of tests as before, all passed. Not yet used for a real release."
           }
+        },
+        {
+          "id": "random-pairs-waiting",
+          "title": "Random: two players already searching are matched within about a minute",
+          "steps": [
+            "On two phones with different accounts, tap Random on both. They are matched at once.",
+            "If a match ever fails to start, leave both searching: they are matched within about a minute, and both get a notification."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2027-01-01",
+            "how": "Server tests with two searches already waiting. Not tried on real phones."
+          }
         }
       ]
     }

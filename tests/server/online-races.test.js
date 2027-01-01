@@ -33,6 +33,39 @@ test('Daily Random: cancellation and re-entry during a deal invalidate the origi
   assert.ok(f.data.dailyQueue[b]);
 });
 
+test('Daily Random: two searches a failed deal left waiting are paired by the sweep, both in one game', async () => {
+  const f = fixture();
+  await f.seek(a);
+  f.beforeWrite = () => { throw new Error('database unavailable'); };
+  assert.ok((await f.seek(b)).waiting, 'the failure is not the player\'s: still searching');
+  assert.deepEqual(Object.keys(f.data.dailyQueue).sort(), [a, b]);
+  assert.equal(await f.api.sweepDailyPairs(Date.now()), 1);
+  const [game] = Object.keys(f.data.games);
+  assert.ok(f.data.daily[a][game] && f.data.daily[b][game]);
+  assert.equal(Object.keys(f.data.dailyQueue || {}).length, 0);
+  assert.equal(await f.api.sweepDailyPairs(Date.now()), 0);
+});
+
+test('Daily Random: a waiting player who cannot be paired never holds up the next', async () => {
+  const f = fixture();
+  await f.seek(a);
+  f.beforeWrite = () => { throw new Error('database unavailable'); };
+  await f.seek(b);
+  f.beforeWrite = () => { throw new Error('database unavailable'); };   // the first in line fails
+  const r = await f.seek(c);
+  assert.ok(r.paired, 'on to the second');
+  assert.ok(f.data.daily[b][r.game] && f.data.daily[c][r.game]);
+});
+
+test('Daily Random: the sweep leaves a blocked pair waiting, and pairs them once it is lifted', async () => {
+  const f = fixture();
+  f.put('blocks/' + a + '/' + b, { at: 1 });
+  await f.seek(a); assert.ok((await f.seek(b)).waiting);
+  assert.equal(await f.api.sweepDailyPairs(Date.now()), 0);
+  f.put('blocks/' + a + '/' + b, null);
+  assert.equal(await f.api.sweepDailyPairs(Date.now()), 1);
+});
+
 test('concurrent results sharing a player chain Elo and count both games, including during a visibility change', async () => {
   const f = fixture(), one = await f.pair(a, b), two = await f.pair(a, c);
   f.time = Date.now();

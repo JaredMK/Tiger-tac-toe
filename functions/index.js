@@ -2303,7 +2303,7 @@ async function startDaily(aUid, aClient, bUid, bClient, how, games, out) {   // 
     await Promise.all([
       !seek && st.timer && st.timer.deadline ? db.ref(`dailyDue/${gid}`).set(SOC.remindEntry(st.timer.deadline, first.uid, st.turn, now())) : null,
       pushTo(aUid, 'dstart', b.e.name, { game: gid }, { badge: true, x: { how: how || 'accepted', mine: first.uid === aUid } }),
-      first.uid === bUid ? badgeSync(bUid) : null,                // (the one whose tap made it, on screen: told nothing, but the icon counts the game if it is theirs to move)
+      out && out.both ? pushTo(bUid, 'dstart', a.e.name, { game: gid }, { badge: true, x: { how, mine: first.uid === bUid } }) : first.uid === bUid ? badgeSync(bUid) : null,                // (the one whose tap made it, on screen: told nothing, but the icon counts the game if it is theirs to move)
     ]);
   } catch (e) { logger.warn('daily start', gid, e && e.message); }
   return gid;
@@ -2571,29 +2571,59 @@ exports.dailySeek = onCall(HOT, async req => {
   if (!admin && (await db.ref('features/findMatchAdmin').get()).val() === true) return { ok: false, reason: 'closed' };   // (Random, Live and Daily, under the one switch)
   if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
   const mine = db.ref(`dailyQueue/${uid}`), entry = { at: t, client, ticket: crypto.randomUUID() };
-  const queued = await mine.transaction(cur => cur && cur.at > t - DAILY_SEEK_MS ? cur : entry, undefined, false);
+  const queued = await mine.transaction(cur => cur && cur.at > t - DAILY_SEEK_MS ? Object.assign({}, cur, { client }) : entry, undefined, false);   // (looked again: the place kept, with the version and platform of now)
   const ticket = ticketOf(queued.snapshot.val());
   if (!queued.committed || !ticket) return { ok: false, reason: 'busy' };
-  const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(51).get()).val() || {};
-  const cands = Object.entries(q).filter(([u, e]) => u !== uid && e && e.at > t - DAILY_SEEK_MS && SOC.uidOk(u)).sort((a, b) => a[1].at - b[1].at);
-  for (const [other, e] of cands) {
-    if (e.client && await tooOldOnline(e.client)) continue;       // (waiting since before the minimum went up: paired once they update and look again)
-    if (await blockedEither(uid, other)) continue;
-    if ((await dailyRunning(other)) >= SOC.DAILY_MAX) continue;
-    const made = { seek: { [other]: ticketOf(e), [uid]: ticket } };
-    let gid;
-    try { gid = await startDaily(other, e.client || null, uid, client, 'random', null, made); }
-    catch (err) {
-      if (!writeConflict(err)) throw err;
-      if (ticketOf((await mine.get()).val()) !== ticket) break;   // paired by someone else (the game's on the list), or cancelled
-      if (ticketOf((await db.ref(`dailyQueue/${other}`).get()).val()) !== ticketOf(e)) continue;
-      throw err;   // another rule refused the deal
-    }
-    if (!gid) { await withdrawTicket(uid, ticket); return { ok: false, reason: 'games' }; }
-    return { ok: true, paired: true, game: gid, side: made.sides[uid] };
+  for (const [other, e] of (await dailyWaiters(t)).filter(([u]) => u !== uid)) {
+    const r = await pairWaiting([other, e], [uid, { client, ticket }]);
+    if (r.gid) return { ok: true, paired: true, game: r.gid, side: r.side };
+    if (r.gone === uid) break;                                  // paired by someone else (the game's on the list), or cancelled
   }
   return { ok: true, waiting: true };
 });
+// The searches waiting, the longest first.
+async function dailyWaiters(t) {
+  const q = (await db.ref('dailyQueue').orderByChild('at').limitToFirst(51).get()).val() || {};
+  return Object.entries(q).filter(([u, e]) => e && e.at > t - DAILY_SEEK_MS && SOC.uidOk(u)).sort((a, b) => a[1].at - b[1].at);
+}
+// Two searches made into a game if they can be: { gid, side } (the second's side), or { gone: uid } when that search is no
+// longer in the queue, or {} when these two cannot be paired now. Never throws (January 2027): a pair that fails is logged
+// and passed over, so it never stops the others; both stay in the queue for the sweep to try again.
+async function pairWaiting([a, ea], [b, eb], both) {
+  try {
+    for (const e of [ea, eb]) if (e.client && await tooOldOnline(e.client)) return {};   // (waiting since before the minimum went up: paired once they update and look again)
+    if (await blockedEither(a, b)) return {};
+    for (const u of [a, b]) if ((await dailyRunning(u)) >= SOC.DAILY_MAX) return {};
+    const made = { seek: { [a]: ticketOf(ea), [b]: ticketOf(eb) }, both };
+    const gid = await startDaily(a, ea.client || null, b, eb.client || null, 'random', null, made);
+    if (gid) return { gid, side: made.sides[b] };
+    logger.warn('random pair: no game dealt', a, b);
+  } catch (err) {
+    for (const [u, e] of [[b, eb], [a, ea]]) if (ticketOf((await db.ref(`dailyQueue/${u}`).get().catch(() => ({ val: () => e }))).val()) !== ticketOf(e)) return { gone: u };
+    logger.error('random pair', a, b, err && err.message);
+  }
+  return {};
+}
+// Searches still waiting side by side are paired here, each minute (January 2027, Jared: two players searching were not
+// matched for hours). A new search was the only thing that ever looked, once, so two already in the queue that could not
+// be paired at that moment (an error, 30 games running, a block since lifted) waited until a third tapped Random.
+const PAIRS_A_SWEEP = 20;
+async function sweepDailyPairs(t) {
+  const left = await dailyWaiters(t);
+  let n = 0, tries = 0;
+  while (left.length > 1 && tries < PAIRS_A_SWEEP) {
+    const a = left.shift();
+    for (let k = 0; k < left.length && tries < PAIRS_A_SWEEP; k++) {
+      tries++;
+      const r = await pairWaiting(a, left[k], true);
+      if (r.gid) { n++; left.splice(k, 1); break; }
+      if (r.gone === a[0]) break;
+      if (r.gone) left.splice(k--, 1);
+    }
+  }
+  if (n) logger.info('random pairs made by the sweep', n);
+  return n;
+}
 exports.dailyUnseek = onCall(CALL, async req => {
   const uid = needUid(req);
   await db.ref(`dailyQueue/${uid}`).remove();
@@ -2995,6 +3025,7 @@ async function sweep() {
   await sweepChallenges(t, up).catch(e => logger.error('challenge sweep', e));
   await sweepDailyDue(t, up).catch(e => logger.error('daily reminders', e));
   await sweepDailyQueue(t).catch(e => logger.error('daily queue', e));
+  await sweepDailyPairs(t).catch(e => logger.error('daily pairs', e));
   for (const [id, g] of Object.entries(old)) if (g.pub && g.pub.recorded && g.pub.recorded.done) { up[`games/${id}`] = null; up[`gpresence/${id}`] = null; up[`glive/${id}`] = null; up[`botGames/${id}`] = null; up[`reacts/${id}`] = null; up[`chat/${id}`] = null; deleted++; }
   await pruneSeen(t, up).catch(e => logger.error('stats prune', e));
   await pruneRate(t, up).catch(e => logger.error('rate prune', e));
