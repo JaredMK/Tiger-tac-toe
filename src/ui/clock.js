@@ -98,7 +98,7 @@ export function tick() {
   const rec = clockRec(room.match);
   if (!rec) return;
   const st = rec.state, t = st.timer;
-  if (isMM() && !st.winner && st.turn !== state.online.me && !isDaily(t)) nudgeMM();   // (a daily game: no bot and no 2-minute drop, so nothing to nudge while the other side has a day to move)
+  if (isMM() && !st.winner && st.turn !== state.online.me && !isDaily(t)) nudgeMM();   // (a daily game: no bot and no 2-minute drop, so nothing to nudge while the other side has days to move)
   const dl = clockDeadline(t);
   if (dl == null || st.winner || serverNow() < dl) return;
   fireTimeout(st.seq, dl);

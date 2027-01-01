@@ -239,7 +239,7 @@ export function renderWin(acts) {
   const why = state.winReason === 'line' ? LINE_WHY
     : state.winReason === 'practice' ? (state.practice && state.practice.test ? 'Won the test game' : 'Won the practice game')
     : state.winReason === 'clock' ? `${N(other(w))} ran out of time`
-    : state.winReason === 'timeout' && isDailyMatch() ? `${N(other(w))} missed two turns`   // (a daily game: two days missed is not a resignation)
+    : state.winReason === 'timeout' && isDailyMatch() ? `${N(other(w))} missed two turns`   // (a daily game: two turns missed is not a resignation)
     : state.winReason === 'resign' || state.winReason === 'timeout' ? `${N(other(w))} resigned`
     : 'Most squares';
   return endScreen(w, `${isYou(w) ? 'You win' : `${N(w)} wins`} the match!`, why, acts);

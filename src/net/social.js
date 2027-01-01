@@ -333,7 +333,7 @@ export function setSent(v) { sent = v; }
 export function setNote(v) { note = v; }
 
 // A daily game just made: its entry on my list arrives a moment after the answer (the server writes both together).
-// What a Challenge sends (December 2026): Live (a game now; 5 minutes to answer) or Daily (a day a move; 3 days to answer),
+// What a Challenge sends (December 2026): Live (a game now; 5 minutes to answer) or Daily (3 days a move; 3 days to answer),
 // the switch at the top of Play a Friend (ui/screens/social.js renderFriend), the last pick remembered on this device.
 export const challengeKind = 'daily';                            // (daily only, December 2026: live games are off for now; no choice is offered)
 export function setChallengeKind() { note = ''; render(); }

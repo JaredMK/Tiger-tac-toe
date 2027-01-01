@@ -61,7 +61,7 @@ test('lobby (December 2026): no timer to choose, for anyone, the admin too: the 
     assert.match(html, /<b>Live<\/b> 5 minutes each, \+5 s a move/);
   }
   state.online.roomKind = 'daily';
-  assert.match(renderSetup(), /<b>Daily<\/b> a day a move/);
+  assert.match(renderSetup(), /<b>Daily<\/b> 3 days a move/);
   acct.admin = false; setTimerDefault('m5+5');
 });
 test('the timer "?": minutes for the whole game, +5 s a move, run out and you lose', async () => {

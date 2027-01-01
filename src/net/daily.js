@@ -1,4 +1,4 @@
-// Daily games on the page (December 2026, docs/daily-games-design.md): a day a move, many at once. The list is the server's
+// Daily games on the page (December 2026, docs/daily-games-design.md): 3 days a move, many at once. The list is the server's
 // (daily/{uid}/{game}: functions/socialRules.js dailyEntry, kept with every change to a game; this player writes only `seen`,
 // the moves they have seen played back); a game is opened from it as Resume match opens one (net/matchmaking.js enterGame),
 // the other side's moves since `seen` played back once, condensed (net/room.js applyMatch); leaving one is never a

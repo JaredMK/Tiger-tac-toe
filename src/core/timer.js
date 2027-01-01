@@ -13,12 +13,13 @@ export const TIMER_OPTIONS = [0, 30];   // seconds per turn in a friend game: no
 // A time per turn from an older room or setup (1 or 3 minutes) becomes 30 seconds; anything else, no limit.
 export function normTimer(v) { return TIMER_OPTIONS.includes(v) ? v : [60, 180].includes(v) ? 30 : 0; }
 export const TURN_SECS = [30, 60], CLOCK_MINS = [3, 5, 10], CLOCK_INCS = [0, 2, 5];
-// Daily games (December 2026, docs/daily-games-design.md): 'd1', a day a turn. The turn's deadline is set when the turn
+// Daily games (docs/daily-games-design.md): 'd3', 3 days a turn (1 January 2027, Jared; 'd1', a day a turn, before: a game
+// begun under it keeps it to its end). The turn's deadline is set when the turn
 // passes (never waiting on a replay: armClock), a missed turn passes it and two in a row lose, as a time per turn does;
 // a square opened gives no time of its own (turnOpen); an attempt begun with Start (a run, a shot, a round) lapses on its
 // own after DAILY_LAPSE past its game's own time (dailyLapse), ending as a timeout would (no miss), so no turn is held
-// to a square for a day.
-export const DAILY_DAYS = [1];
+// to a square for days.
+export const DAILY_DAYS = [1, 3];
 export const DAILY_LAPSE = { minSecs: 60, slackMs: 60000 };
 export const isDaily = t => !!t && t.kind === 'daily';
 // A timer's code from anything: a code already ('off', 't30', 't60', 'm3+0' ... 'm10+5'), or an older number of
