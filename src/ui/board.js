@@ -7,7 +7,7 @@ import { playerName } from '../core/match.js';
 import { liveSquare } from '../net/live.js';
 import { fullState } from '../core/records.js';
 import { ANIM, dur, durRate } from '../core/timer.js';
-import { INFO, aiOf, viewOf } from '../games/index.js';
+import { INFO, viewOf } from '../games/index.js';
 import { isMM } from '../net/matchmaking.js';
 import { devError } from '../net/tracking.js';
 import { lastTurnEntries, parseMatch, presenting, remoteTurn, room } from '../net/room.js';
@@ -21,7 +21,7 @@ import { other, PRACTICE_SQ } from '../core/util.js';
 import { BURST_MS, burstPick, burstSvg, drawOld, fxAt, fxAttr, myColorNow, myTurnNow } from './fx.js';
 import { REPLAY_ICON, pauseMenu } from './mini.js';
 import { coachLine, coachSquare } from './onboard.js';
-import { needsOf } from '../core/ai.js';
+import { leadOf } from '../core/ai.js';
 import { publicMini } from '../core/minis.js';
 import { LINES } from '../core/board.js';
 import { reviewCtx } from './screens/profile.js';
@@ -66,7 +66,7 @@ export function waitBand(spot) {
 // Match drama (December 2026, CL-3): a square that would complete a line for a side (its two partners in a line that
 // side's) glows, and "Match point!" pops over it for a moment every few seconds, never staying over the scores (mpPop) in that side's color (both: both); and every open square's
 // miniature carries a small pip for the side ahead in it (fewer moves still needed, by its ai.js needs on the public
-// view, never a secret; or the game's own ai.js lead where it has one: Castle Smash), none while level. Classic only, never in a review.
+// view, never a secret; or the game's own ai.js lead where it has one: Castle Smash, Snakes and Ladders), none while level. Classic only, never in a review.
 // Each side's last square played: state.prev (core/board.js playMove), else, for a match from before it, the last move's alone.
 export function lastOf(st) {
   if (st.prev && typeof st.prev === 'object') return st.prev;
@@ -99,9 +99,7 @@ export function leader(mini) {
   if (m && m.key === key) return m.who;
   let who = '';
   try {
-    const pm = publicMini(mini, null), own = aiOf(mini.type).lead;   // (a game may say who is ahead itself: Castle Smash)
-    if (own) who = own(pm) || '';
-    else { const x = needsOf(pm, 'X'), o = needsOf(pm, 'O'); if (Number.isFinite(x) || Number.isFinite(o)) who = x < o ? 'X' : o < x ? 'O' : ''; }
+    who = leadOf(publicMini(mini, null));   // (a game may say who is ahead itself: Castle Smash, Snakes and Ladders)
   } catch (e) { who = ''; }
   leadMemo.set(mini, { key, who });
   return who;

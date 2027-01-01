@@ -5339,6 +5339,21 @@
             "on": "2027-01-01",
             "how": "Server tests with two searches already waiting. Not tried on real phones."
           }
+        },
+        {
+          "id": "snakes-lead-by-position",
+          "title": "Snakes and Ladders: the piece further along is shown as leading",
+          "steps": [
+            "In a match, get one piece ahead of the other in Snakes and Ladders and go back to the board: the square is shaded in the color of the piece closer to the star.",
+            "With both pieces on the same space there is no shading.",
+            "Active Games' small board shows the same color for that square."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "checked",
+            "on": "2027-01-01",
+            "how": "Automatic tests on the exact position Jared sent, for the board and Active Games. Not looked at on a real phone."
+          }
         }
       ]
     }

@@ -106,3 +106,12 @@ test('snakes: every ladder leaves a snake\'s head between its top and the finish
   }
   for (const v of [0, 0.5, 0.999]) assert.ok(L.snlValid(L.snlBoard(() => v)), 'a constant rng still deals a proper board');
 });
+
+test('Snakes and Ladders: the side shown ahead is the one further along, on the board and in the snapshot', () => {
+  const mini = { type: 'snakes', ladders: [[2, 12], [4, 16]], snakes: [[18, 6], [14, 3]], pos: { X: 5, O: 0 }, last: null };
+  assert.ok(E.needsOf(mini, 'O') < E.needsOf(mini, 'X'), 'the start, with both ladders ahead, expects fewer rolls');
+  const at = (X, O) => { mini.pos = { X, O }; return E.leadOf(mini) + E.boardSnap([{ owner: null, mini }]); };
+  assert.equal(at(5, 0), 'Xx');
+  assert.equal(at(5, 9), 'Oo');
+  assert.equal(at(5, 5), '.');
+});

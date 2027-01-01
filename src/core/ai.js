@@ -34,8 +34,16 @@ export function needsOf(pm, p) {
   if (game.needs) return game.needs(pm, p);
   return Infinity;
 }
+// Who is ahead in a square (its public view): the game's own ai.js lead where it has one, else fewer moves still
+// needed; '' while level or nothing known. The board's shading and the snapshot below both read it.
+export function leadOf(pm) {
+  const own = aiOf(pm.type).lead;
+  if (own) return own(pm) || '';
+  const x = needsOf(pm, 'X'), o = needsOf(pm, 'O');
+  return x < o ? 'X' : o < x ? 'O' : '';
+}
 // The board in nine characters (Active Games' little snapshot, December 2026): 'X'/'O' a square held, 'x'/'o' an open
-// square that side is ahead in (fewer moves still needed, by its game's needs on the public view: never a secret), '.'
+// square that side is ahead in (leadOf, on the public view: never a secret), '.'
 // level, dead or nothing known.
 export function boardSnap(squares) {
   return (squares || []).slice(0, 9).map(q => {
@@ -43,9 +51,7 @@ export function boardSnap(squares) {
     if (q.owner === 'X' || q.owner === 'O') return q.owner;
     try {
       if (!q.mini) return '.';
-      const pm = publicMini(q.mini, null), x = needsOf(pm, 'X'), o = needsOf(pm, 'O');
-      if (!Number.isFinite(x) && !Number.isFinite(o)) return '.';
-      return x < o ? 'x' : o < x ? 'o' : '.';
+      return leadOf(publicMini(q.mini, null)).toLowerCase() || '.';
     } catch (e) { return '.'; }
   }).join('');
 }
