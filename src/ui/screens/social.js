@@ -112,7 +112,7 @@ export function renderChallenge() {
     <p class="chname">${nm}</p>
     ${bubble(say, '', 'chsay')}
     <p class="chclock" aria-live="off">${s.state === 'pending' ? `<b class="sotime" data-exp="${s.exp}">${leftText(s.exp - t)}</b>` : '&nbsp;'}</p>
-    <p class="sohint chterms">${waiting ? 'A day a move. They have 3 days to accept.' : '&nbsp;'}</p>
+    <p class="sohint chterms">${waiting ? '3 days a move. They have 3 days to accept.' : '&nbsp;'}</p>
     ${waiting ? panel('so-unsend', 'Cancel', { cls: 'w', k: 2 }) : s.state === 'accepted' ? '' : panel('so-done', 'OK', { cls: 'y', k: 2 })}
   </div></div></main>`;
 }

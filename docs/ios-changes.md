@@ -12,6 +12,7 @@ Mark your checks in the [staging release checklist](https://staging.tictacchaos.
 
 | Area | Changes and what to test |
 |---|---|
+| Daily games: 72 hours a move | New daily games give 72 hours a move, was 24; two misses in a row still forfeit. Games already going keep 24 hours. No native change: a live update after a release. |
 | Smaller app updates that try again | The app's update is 3.3 MB (was 12.8: Drop a Pin's photos now load from the site) and a download that fails is tried again while the app is open. No native change: a live update after a release. |
 | Online moves on a weak connection | A move made online is kept and sent again until the server has it, also after closing the app; never played twice. Check: move, Airplane Mode on at once, then off: the move goes in by itself, once. No native change: a live update after a release. |
 | Live app updates | The app picks up new staging deploys (a production build: releases) by itself, without a new App Store build. Needs the signing keys once (`npm run live:key` on the Mac) and this iOS build. Check: with the app installed, deploy, open the app for half a minute, close it from the app switcher and open it again: Report a problem shows the new build. Admin → Access & devices → Live app updates switches it off. |

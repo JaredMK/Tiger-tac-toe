@@ -140,7 +140,7 @@ test("hosting: the host is Player 1 and the friend Player 2, X and O drawn when 
   assert.doesNotMatch(html, /data-act="clock"|data-act="adv"|data-act="start"/, 'no options and no Start: the match starts as the friend joins');
   assert.match(html, /<b>Live<\/b> 5 minutes each, \+5 s a move · starts when your friend joins/);
   state.online.roomKind = 'daily';
-  assert.match(renderSetup(), /<b>Daily<\/b> a day a move/);
+  assert.match(renderSetup(), /<b>Daily<\/b> 3 days a move/);
   assert.match(html, /data-act="share">Share invite<\/button><button class="btn" data-act="copy-invite">Copy invite<\/button>/, 'Share invite and Copy invite');
   // the friend's join screen, seated: Player 1 the host, Player 2 them, the sides drawn; no mode
   state.online = { role: 'guest', code: 'ABCDE', me: 'O', joined: true };

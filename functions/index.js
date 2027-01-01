@@ -1496,7 +1496,7 @@ async function changeGame(id, uid, step, what, again) {   // what: the kind of c
     // The turn's clock is set once, when the turn passes on: an action within the turn (a Risky Rolls roll,
     // a Sea Battle or Hangman follow-up, Find the Pair's first card) keeps the deadline the turn started with.
     if (r.entries && (r.rec.state.turn !== turn0 || r.rec.state.winner)) E.armClock(r.rec.state, r.entries, t);
-    else if (r.rec.state.turn !== turn0 && E.isDaily(r.rec.state.timer)) E.armClock(r.rec.state, [], t);   // (a daily game's turn passed with nothing to play back, a missed turn: the next day starts now)
+    else if (r.rec.state.turn !== turn0 && E.isDaily(r.rec.state.timer)) E.armClock(r.rec.state, [], t);   // (a daily game's turn passed with nothing to play back, a missed turn: the next turn's time starts now)
     E.dailyLapseDone(r.rec.state);                                // (a daily game's attempt in: its lapse goes with the square let go)
     dealt = takeDealt(r.rec); humans = ['X', 'O'].map(s => pub.players[s]).filter(p => p && p.uid && !p.bot).map(p => p.uid);   // (a reset's new word, Letter Hive's new letters: each player's list, after the write)
     pub.state = JSON.stringify(r.rec.state); cur.sec = JSON.stringify(r.rec.secrets || {});
@@ -2863,7 +2863,7 @@ async function sendChallenge(req) {
   const [blocked, friends, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
   const may = SOC.challengeAllowed({ privacy: null, blocked, friends });
   if (!may.ok) return { ok: false, reason: may.reason, name: toName };
-  const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, a day a move, or a live one now)
+  const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, 3 days a move, or a live one now)
   if (kind === 'daily') {
     if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
     if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };
