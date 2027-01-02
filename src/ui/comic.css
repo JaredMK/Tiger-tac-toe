@@ -34,8 +34,8 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
   font: 400 17px/1 'Bangers', sans-serif; letter-spacing: .06em; color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; padding-top: 2px; }
 .hdr .tside .nm { font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding-top: 2px; }
 .hdr .tside .pclk { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; border-radius: 0; padding: 3px 5px 1px; background: #fff; }
-.hdr .tside .pclk.on { background: var(--ink); color: var(--o); }
-.hdr .tside .pclk.low { background: var(--x); color: #fff; }
+.hdr .tside .pclk.on { background: var(--ink); color: var(--cy); }
+.hdr .tside .pclk.low { background: var(--cr); color: #fff; }
 .hdr .hdrrow2 { margin-top: 2px; }
 .hdr .turn { position: relative; height: 26px; display: flex; align-items: center; justify-content: center; padding: 0 12px; background: #fff; border: 2.5px solid var(--ink); border-radius: 13px; }
 .hdr .turn::before { content: ''; position: absolute; top: -10px; left: var(--tail, 26px); border: 5px solid transparent; border-bottom: 8px solid var(--ink); border-top: 0; transform: skewX(24deg); }
@@ -50,7 +50,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 .foot .wband, .foot .wband.X, .foot .wband.O { background: #fff; border: 2.5px solid var(--ink); box-shadow: none; border-radius: 20px; }
 .foot .wband.X { box-shadow: inset 6px 0 0 var(--x); } .foot .wband.O { box-shadow: inset 6px 0 0 var(--o); }
 .foot .wband .wtxt { font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 3px; }
-.foot .wband .wleft { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; background: var(--ink); color: var(--o); padding: 3px 6px 1px; min-width: 0; letter-spacing: .05em; }
+.foot .wband .wleft { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; background: var(--ink); color: var(--cy); padding: 3px 6px 1px; min-width: 0; letter-spacing: .05em; }
 
 /* the board's marks: the last-played square: its player's character in a disc on the square's corner (flat, no text) */
 .board .lastcap { position: relative; flex: none; display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; min-width: 20px; min-height: 20px; margin-right: .22em; vertical-align: -.2em; border-radius: 50%; border: 2px solid var(--ink); pointer-events: none; }   /* (December 2026: in the label's own line, before the name, so it never covers it; the name wraps beside it) */
@@ -62,7 +62,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
   box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--spot), 0 0 0 10px var(--ink); animation: ccspot 1s ease-in-out infinite; }
 @keyframes ccspot { 0%, 100% { opacity: .6; scale: .94; } 50% { opacity: 1; scale: 1; } }
 .spot-lab { border: 2.5px solid var(--ink); border-radius: 0; box-shadow: none; padding: 3px 5px 2px; font: 700 clamp(13px, 12cqw, 15px)/1.05 'Comic Neue', 'Patrick Hand', sans-serif; }
-.spot-lab.X { background: var(--x); color: #fff; } .spot-lab.O { background: var(--o); color: var(--ink); }
+.spot-lab.X { background: var(--x); color: var(--x-t); } .spot-lab.O { background: var(--o); color: var(--o-t); }
 /* "[name] plays here" over a space: whole at every width. The computer's little icon never takes a line of its own (the top bar shows who it is),
    and the words wrap, a long name breaking where it must, three lines at most, "..." only past that. */
 .board .sq .spot-lab:not(.scv) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: none; overflow: hidden; overflow-wrap: anywhere; font-size: max(13px, 11.5cqw); }
@@ -78,7 +78,7 @@ main.board-scr::before, main.scr.mini::before { content: ''; position: absolute;
 @keyframes ccburst { 0% { transform: scale(0) rotate(-25deg); opacity: 0; } 18% { transform: scale(1.15) rotate(4deg); opacity: 1; } 30%, 72% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
 @keyframes cclines { 0% { transform: scale(.5); opacity: 0; } 15% { opacity: .75; } 100% { transform: scale(1.25); opacity: 0; } }
 /* a draw: DRAW! stamped in a white burst (the same moments as before: in, hold, flicked away with the old game) */
-.drawst b { font: 400 clamp(18px, 26cqw, 42px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: var(--x); -webkit-text-stroke: 1.5px var(--ink);
+.drawst b { font: 400 clamp(18px, 26cqw, 42px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: var(--cr); -webkit-text-stroke: 1.5px var(--ink);
   background: var(--cc-burst-w) center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none; padding: .62em .78em .5em; }
 .drawst b::after { content: '!'; }
 
@@ -104,11 +104,11 @@ main.scr.mini > .bar .back:disabled { opacity: .45; }
    and at 18px it takes two lines rather than being cut. */
 main.scr.mini > .bar .ttl { container-type: inline-size; }
 main.scr.mini > .bar .ttl > b { display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; text-wrap: balance; white-space: normal; vertical-align: top;
-  font: 400 clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 28px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--o); border: 2.5px solid var(--ink); padding: 4px 9px 1px; }
+  font: 400 clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 28px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; background: var(--cy); border: 2.5px solid var(--ink); padding: 4px 9px 1px; }
 main.scr.mini > .bar.won .ttl > b { font-size: clamp(18px, calc((100cqw - 26px) / (var(--n, 12) * .47)), 23px); }   /* a finished square: the bar is a framed panel with who won under the name, so the name keeps clear of its edge */
 main.scr.mini:not(.screplay) > .bar.won { padding-bottom: calc(var(--mini-frame-gap) / 2); }
 main.scr.mini > .bar .ttl small { font: 700 13px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); margin-top: 2px; }
-main.scr.mini > .bar .qbtn { width: 62px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--o); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
+main.scr.mini > .bar .qbtn { width: 62px; height: 46px; border: 3px solid var(--ink); border-radius: 2px; background: var(--cy); box-shadow: var(--cc-sh); transform: skew(var(--cc-skew));
   font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; padding: 2px 0 0; margin-right: 4px; transition: transform .07s, box-shadow .07s; }
 @media (max-width: 350px) {   /* (a held turn's line stays on one row) */
   main.scr.mini > .bar .qbtn { width: 54px; font-size: 16px; letter-spacing: 0; }
@@ -127,7 +127,7 @@ main.scr.mini:not(.screplay) > .gwrap { background: var(--bg); box-shadow: 0 0 0
 
 /* ===== the menus: main.scr.cc, .loud (the main menu, the results) or .calm (the working screens) ===== */
 /* (#app.pg-loud, .pg-calm, .pg-loss: the kind of screen on show, set as it is drawn, ui/render.js pageKind; never #app:has(> main…)) */
-#app.pg-loud { background: linear-gradient(162deg, var(--x) 0 46%, var(--o) 46%); }
+#app.pg-loud { background: linear-gradient(162deg, var(--cr) 0 46%, var(--cy) 46%); }
 #app.pg-loud::before { background: radial-gradient(rgba(22, 18, 16, .22) 24%, transparent 26%) 0 0 / 11px 11px; opacity: 1;
   -webkit-mask-image: linear-gradient(162deg, #000 0, transparent 36%, transparent 64%, #000 100%); mask-image: linear-gradient(162deg, #000 0, transparent 36%, transparent 64%, #000 100%); }
 #app.pg-calm { background: var(--bg) radial-gradient(var(--cc-dot) 22%, transparent 24%) 0 0 / 10px 10px; }
@@ -154,14 +154,14 @@ main.scr.cc { overflow: clip; }
 .cc .pn:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
 .cc .pn:disabled { opacity: .5; cursor: default; }
 .cc .pn:focus-visible { outline: 3px solid #35c4e0; outline-offset: 5px; }
-.cc .pn.k { background: var(--ink); color: var(--o); } .cc .pn.k > small { color: #fff; }
-.cc .pn.r { background: var(--x); color: #fff; } .cc .pn.y { background: var(--o); } .cc .pn.c { background: #35c4e0; } .cc .pn.g { background: var(--green); color: #fff; }
+.cc .pn.k { background: var(--ink); color: var(--cy); } .cc .pn.k > small { color: #fff; }
+.cc .pn.r { background: var(--cr); color: #fff; } .cc .pn.y { background: var(--cy); } .cc .pn.c { background: #35c4e0; } .cc .pn.g { background: var(--green); color: #fff; }
 .cc .pn .ptag { position: absolute; left: 12px; top: -16px; z-index: 1; transform: skew(7deg) rotate(-3deg); font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em;
-  text-transform: uppercase; background: var(--o); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 7px 1px; pointer-events: none; }
+  text-transform: uppercase; background: var(--cy); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 7px 1px; pointer-events: none; }
 .cc .pn.fr .ptag { left: auto; right: 12px; transform: skew(7deg) rotate(3deg); }
 .cc .pn.y .ptag { background: #fff; }
 /* SELECTED: inverted to ink and yellow, everywhere */
-.cc .pn.on, .cc .pn.on.y, .cc .pn.on.r, .cc .pn.on.c, .cc .pn.on.w { background: var(--ink); color: var(--o); }
+.cc .pn.on, .cc .pn.on.y, .cc .pn.on.r, .cc .pn.on.c, .cc .pn.on.w { background: var(--ink); color: var(--cy); }
 .cc .pn.on > small { color: #fff; }
 /* the small panels: an icon beside its label */
 .cc .pn.sm { flex-direction: row; gap: 8px; width: auto; height: 52px; padding: 2px 14px 0 10px; }
@@ -174,8 +174,8 @@ main.scr.cc { overflow: clip; }
   font: 400 19px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
 .cc .bub.tl::after, .cc .bub.tr::after { content: ''; position: absolute; bottom: -14px; border: 7px solid transparent; border-top: 12px solid var(--ink); border-bottom: 0; }
 .cc .bub.tl::after { left: 16px; transform: skewX(24deg); } .cc .bub.tr::after { right: 16px; transform: skewX(-24deg); }
-.cc .cap { display: inline-block; background: var(--o); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 8px 1px; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
-.cc .cap.w { background: #fff; } .cc .cap.k { background: var(--ink); color: var(--o); }
+.cc .cap { display: inline-block; background: var(--cy); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 8px 1px; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
+.cc .cap.w { background: #fff; } .cc .cap.k { background: var(--ink); color: var(--cy); }
 .cc .bbadge { position: relative; display: inline-grid; place-items: center; width: 156px; min-height: 78px; padding: 18px 30px 14px; background: var(--cc-burst-w) center / 100% 100% no-repeat;
   animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 90ms + 300ms); }
 .cc .bbadge.y { background-image: var(--cc-burst); }
@@ -183,7 +183,7 @@ main.scr.cc { overflow: clip; }
 /* a feature switched off: a small flat "soon" tag, never a big dead button */
 .cc .soon { align-self: center; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 3px 10px 0 14px; border: 2.5px dashed var(--ink); background: rgba(255, 255, 255, .55); color: var(--ink);
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; cursor: default; }
-.cc .soon small { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; background: var(--ink); color: var(--o); padding: 3px 7px 1px; }
+.cc .soon small { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; background: var(--ink); color: var(--cy); padding: 3px 7px 1px; }
 
 /* ----- the main menu ----- */
 .scr.menu.cc { padding-top: calc(var(--pad) + 52px); justify-content: flex-start; }   /* (the card centres itself by its auto margins and, where it is taller than the room, starts under the top row instead of growing up into it) */
@@ -191,7 +191,7 @@ main.scr.cc { overflow: clip; }
 .cc .title .ttop { font-size: clamp(40px, calc(7.2 * var(--u)), 52px); }
 .cc .title .chaos { width: min(270px, 70vw); margin: -6px auto -6px; }
 .cc .bst.w { fill: #fff; } .cc .chaos .bst.w { stroke-width: 5; }
-.cc .chaos .bursttxt { fill: var(--x); stroke: var(--ink); stroke-width: 3.5px; paint-order: stroke fill; }
+.cc .chaos .bursttxt { fill: var(--cr); stroke: var(--ink); stroke-width: 3.5px; paint-order: stroke fill; }
 .cc .ccpals { display: flex; align-items: center; justify-content: center; gap: 10px; margin: -4px 0 4px; }
 .cc .ccpals .pal { width: clamp(50px, calc(8.5 * var(--u)), 64px); height: clamp(50px, calc(8.5 * var(--u)), 64px); flex: none; }
 .cc .ccpals .pal .pc { width: 100%; height: 100%; animation: bob 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -207,11 +207,11 @@ main.scr.cc { overflow: clip; }
   transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; animation: ccinR .45s cubic-bezier(.2, 1.3, .4, 1) backwards; animation-delay: calc(140ms + var(--k, 0) * 80ms); }
 .cc .menu-card > .ytcard:active { transform: skew(var(--cc-skew)) translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 .cc .ytcard > * { transform: skew(7deg); }
-.cc .ytcard > .ytdot { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.cc .ytcard > .ytdot { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--cr); animation: pmdot 1.2s ease-in-out infinite; }
 .cc .ytcard > .yttx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .cc .ytcard > .yttx > b { font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-top: 2px; }
 .cc .ytcard > .yttx > small { max-width: 100%; font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .2em; }
-.cc .ytcard > em { flex: none; font: 400 21px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 11px 4px; background: var(--x); color: #fff; border: 3px solid var(--ink); }
+.cc .ytcard > em { flex: none; font: 400 21px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 11px 4px; background: var(--cr); color: #fff; border: 3px solid var(--ink); }
 .scr.menu.cc[data-fit] .menu-card > .ytcard { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
 .cc.menu.first .menu-card > .pn.firstgo { height: clamp(84px, calc(15 * var(--u)), 112px); }
 .cc.menu.first .menu-card > .pn.firstgo > b { font-size: clamp(42px, 12vw, 56px); }   /* a first visit's one big Play (ui/onboard.js) */
@@ -240,7 +240,7 @@ main.scr.cc { overflow: clip; }
 .win-scr.cc { padding-top: var(--pad); }
 .cc .cel { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .cc .cel .bit { position: absolute; top: -24px; width: 13px; height: 17px; border: 2.5px solid var(--ink); animation: ccfall 4s linear infinite; }
-.cc .cel .bit.c0 { background: #fff; } .cc .cel .bit.c1 { background: var(--o); } .cc .cel .bit.c2 { background: #35c4e0; } .cc .cel .bit.c3 { background: var(--x); }
+.cc .cel .bit.c0 { background: #fff; } .cc .cel .bit.c1 { background: var(--cy); } .cc .cel .bit.c2 { background: #35c4e0; } .cc .cel .bit.c3 { background: var(--cr); }
 @keyframes ccfall { 0% { transform: translate(0, 0) rotate(0deg); } 33% { transform: translate(16px, 36vh) rotate(220deg); } 66% { transform: translate(-8px, 72vh) rotate(450deg); } 100% { transform: translate(6px, 112vh) rotate(700deg); } }
 .cc .win-card { position: relative; z-index: 1; width: 100%; max-width: 360px; gap: clamp(8px, calc(1.8 * var(--u)), 16px); animation: none; }
 .cc .endhero { position: relative; width: min(250px, 64vw); margin: 0 auto; }
@@ -264,7 +264,7 @@ main.scr.cc { overflow: clip; }
 .cc .facts .bbadge.wait { opacity: .75; }
 .cc .facts .bbadge.ph { visibility: hidden; }
 .cc .facts.fwait { visibility: hidden; }   /* (all the facts wait until the last has arrived: win.js factsBox) */   /* a fact still on its way keeps its place (ui/screens/win.js ph) */
-.cc .facts .rchg.up { color: var(--green); } .cc .facts .rchg.down { color: var(--x); }
+.cc .facts .rchg.up { color: var(--green); } .cc .facts .rchg.down { color: var(--cr); }
 .cc .endvs { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .cc .endvs .pn.sm { height: 46px; padding: 2px 12px 0; } .cc .endvs .pn.sm > b { font-size: 18px; max-width: 130px; }
 .cc .endvs .orec { font: 700 15px/1 'Comic Neue', 'Patrick Hand', sans-serif; }
@@ -329,9 +329,9 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cpuset .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; padding-right: 6px; }
 .cpuset .pn.opt { width: auto; margin: 0; height: clamp(50px, calc(8.6 * var(--u)), 62px); padding: 4px 2px 2px; box-shadow: 5px 5px 0 var(--ink); }
 .cpuset .pn.opt > b { font-size: clamp(20px, calc(3.6 * var(--u)), 24px); line-height: 1.05; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow: visible; }
-.cpuset .pn.opt.gX > b { font-size: 34px; color: var(--x); -webkit-text-stroke: 1.5px var(--ink); }
-.cpuset .pn.opt.gO > b { font-size: 34px; color: var(--o); -webkit-text-stroke: 1.5px var(--ink); }
-.cpuset .pn.opt.on > b { color: var(--o); -webkit-text-stroke: 0; }
+.cpuset .pn.opt.gX > b { font-size: 34px; color: var(--me, var(--x)); -webkit-text-stroke: 1.5px var(--ink); }
+.cpuset .pn.opt.gO > b { font-size: 34px; color: var(--me, var(--o)); -webkit-text-stroke: 1.5px var(--ink); }
+.cpuset .pn.opt.on > b { color: var(--cy); -webkit-text-stroke: 0; }
 .cpuset .lvm { display: flex; align-items: flex-end; gap: 3px; height: 14px; } .cpuset .lvm i { width: 8px; border: 2px solid currentColor; display: block; }
 .cpuset .lvm i:nth-child(1) { height: 7px; } .cpuset .lvm i:nth-child(2) { height: 11px; } .cpuset .lvm i:nth-child(3) { height: 15px; }
 .cpuset .lvm i.on { background: currentColor; }
@@ -340,11 +340,11 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 3px 14px 0; transition: transform .07s, box-shadow .07s; }
 .cpuset .adv-h:active { transform: skew(var(--cc-skew)) translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink) !important; }
 .cpuset .adv-h small { font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; color: var(--ink); text-align: right; }
-.cpuset .adv.open .adv-h { background: var(--ink); color: var(--o); } .cpuset .adv.open .adv-h small { color: var(--o); }
+.cpuset .adv.open .adv-h { background: var(--ink); color: var(--cy); } .cpuset .adv.open .adv-h small { color: var(--cy); }
 .cpuset .chk { border: 2.5px solid var(--ink); border-radius: 0; background: #fff; font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; }
-.cpuset .chk:not(.off) { background: var(--ink); color: var(--o); }
-.cpuset .chk:not(.off) svg { color: var(--o); }
-.cpuset .chk input { accent-color: var(--o); }
+.cpuset .chk:not(.off) { background: var(--ink); color: var(--cy); }
+.cpuset .chk:not(.off) svg { color: var(--cy); }
+.cpuset .chk input { accent-color: var(--cy); }
 .cpuset .setup-foot { flex: 1 0 auto; min-height: 0; max-width: 380px; justify-content: center; gap: 8px; padding: 14px 6px 2px; }
 .cpuset .m-start { width: calc(100% - 30px); height: clamp(66px, calc(13 * var(--u)), 104px); }
 .cpuset .m-start > b { font-size: clamp(36px, calc(7 * var(--u)), 52px); }
@@ -369,8 +369,8 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .hwgrid > .hash { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); pointer-events: none; overflow: visible; }
 .cc .hsq { display: grid; place-items: center; padding: 5px; }
 .cc .hsq svg { width: 100%; height: 100%; }
-.cc .hwgrid .hsq.lit { background: radial-gradient(circle, var(--o) 0 52%, transparent 54%); animation: ccvs 1.4s ease-in-out infinite; }
-.cc .hwgrid .hsq.tap { background: radial-gradient(color-mix(in srgb, var(--x) 55%, transparent) 26%, transparent 29%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px var(--x); border-radius: 8px; }
+.cc .hwgrid .hsq.lit { background: radial-gradient(circle, var(--cy) 0 52%, transparent 54%); animation: ccvs 1.4s ease-in-out infinite; }
+.cc .hwgrid .hsq.tap { background: radial-gradient(color-mix(in srgb, var(--cr) 55%, transparent) 26%, transparent 29%) 0 0 / 6px 6px; box-shadow: inset 0 0 0 3px var(--cr); border-radius: 8px; }
 .cc .hduo { display: flex; align-items: flex-end; gap: 4px; }
 .cc .hme { width: 46px; height: 46px; margin-bottom: 4px; } .cc .hme .pc { width: 100%; height: 100%; animation: bob 1s ease-in-out infinite; transform-origin: 50% 100%; }
 .cc .hwgrid.win .hsq { padding: 3px; }
@@ -379,10 +379,10 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .cc .hwinb { position: absolute; right: -4px; top: -42px; width: 64px; transform: rotate(-8deg); pointer-events: none; }
 .howto-scr .credbtn { align-self: center; width: auto; min-width: 150px; height: 46px; margin: 6px 0 2px; padding: 0 22px; }
 .howto-scr .credbtn > b { font-size: 20px; }
-.cc .hwinb svg { width: 100%; height: auto; overflow: visible; } .cc .hwinb .bursttxt { font-family: 'Bangers', 'Luckiest Guy', sans-serif; fill: var(--x); }
+.cc .hwinb svg { width: 100%; height: auto; overflow: visible; } .cc .hwinb .bursttxt { font-family: 'Bangers', 'Luckiest Guy', sans-serif; fill: var(--cr); }
 .cc .bst.w { fill: #fff; }
 .howto-scr .games-h { padding: 8px 2px 0; }
-.howto-scr .games-h > span { display: inline-block; background: var(--o); border: 2.5px solid var(--ink); padding: 3px 9px 1px; font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
+.howto-scr .games-h > span { display: inline-block; background: var(--cy); border: 2.5px solid var(--ink); padding: 3px 9px 1px; font: 400 18px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; }
 .howto-scr .games-h small { font: 700 15px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
 .howto-scr .howlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding: 4px 8px 6px 2px; }
 .cc .pn.gt { width: auto; margin: 0; flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 56px; padding: 4px 8px 2px 6px; box-shadow: 4px 4px 0 var(--ink); border-width: 3px; animation: none; }
@@ -403,7 +403,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
    with an ink edge, the disc's heart tinted by the game's kind (luck red, skill blue, brain yellow); information ----- */
 .gic { --gt: #fff; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--ink); color: var(--ink); font-style: normal;
   background: radial-gradient(circle, var(--gt) 0 55%, #fff 57%); }
-.gic.g-luck { --gt: var(--x-soft); } .gic.g-skill { --gt: color-mix(in srgb, #35c4e0 32%, #fff); } .gic.g-brain { --gt: var(--o-soft); }
+.gic.g-luck { --gt: var(--cr-soft); } .gic.g-skill { --gt: color-mix(in srgb, #35c4e0 32%, #fff); } .gic.g-brain { --gt: var(--cy-soft); }
 .gic > svg { width: 24px; height: 24px; color: var(--ink); stroke-width: 3px; }
 .cc .pn .gic { transform: skew(7deg); }
 .chk .gic { width: 32px; height: 32px; border-width: 2px; } .chk .gic > svg { width: 19px; height: 19px; color: var(--ink); }
@@ -425,23 +425,23 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; }
 .cc .primary:active:not(:disabled), .cc .btn:active:not(:disabled), .cc .link:active:not(:disabled), .flash.pause .btn:active:not(:disabled), .excard .btn:active:not(:disabled), .cc .seg:active:not(:disabled), .cc button.pk:active:not(:disabled) {
   transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: 1px 1px 0 var(--ink) !important; }
-.cc .primary { height: 60px; font-size: 28px !important; background: var(--o); box-shadow: 6px 6px 0 var(--ink) !important; border-width: 3.5px !important; }
+.cc .primary { height: 60px; font-size: 28px !important; background: var(--cy); box-shadow: 6px 6px 0 var(--ink) !important; border-width: 3.5px !important; }
 .cc .primary:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(4px, 4px) !important; }
 .cc .primary.alt { background: #fff; color: var(--ink); }
 .cc .primary:disabled, .cc .btn:disabled { background: var(--stone); opacity: .6; }
 .cc .btn, .flash.pause .btn, .excard .btn { height: 48px; background: #fff; }
-.cc .btn.go, .flash.pause .btn.go, .excard .btn.practice { background: var(--o); }
+.cc .btn.go, .flash.pause .btn.go, .excard .btn.practice { background: var(--cy); }
 .cc .link { height: 44px; background: #fff; }
 .cc .link.wide { width: calc(100% - 12px); margin: 0 auto; }
-.cc .link.delacct { color: var(--x); }
+.cc .link.delacct { color: var(--cr); }
 .cc .seg, .cc button.pk { background: #fff; }
 .cc .seg.on, .cc .seg.X.on, .cc .seg.O.on, .cc button.pk.on, .flash.pause button.pk.on, .cc .tplrow.on { background: var(--ink) !important; color: var(--o) !important; }
 .cc .seg:disabled { opacity: .45; }
 /* captions: a field's name, a setting's name, a row's name */
 .cc .field > span, .cc .timerrow > span > .cap, .cc .sides > span, .cc .setname, .flash.pause .setname, .cc .hh > span, .cc .pcard .prec > small:first-child, .cc .pcard .ppct > small:first-child, .cc .pcard .prt > small:first-child {
-  display: inline-block; align-self: flex-start; width: auto; background: var(--o); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 8px 1px;
+  display: inline-block; align-self: flex-start; width: auto; background: var(--cy); color: var(--ink); border: 2.5px solid var(--ink); padding: 3px 8px 1px;
   font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; text-transform: uppercase; }
-.cc .field.X > span { background: var(--x); color: #fff; } .cc .field.O > span { background: var(--o); }
+.cc .field.X > span { background: var(--x); color: var(--x-t); } .cc .field.O > span { background: var(--o); color: var(--o-t); }
 .cc .field input, .cc .namebox { border: 3px solid var(--ink) !important; border-radius: 0 !important; background: #fff; box-shadow: none; font: 700 18px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); }
 .cc .field input:focus { outline: 3px solid #35c4e0; outline-offset: 2px; }
 .cc .field input.codein { font: 400 32px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .3em; text-align: center; text-transform: uppercase; height: 58px; }
@@ -452,10 +452,10 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
   font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 3px 14px 0; transition: transform .07s, box-shadow .07s; color: var(--ink); }
 .cc .adv-h:active { transform: skew(var(--cc-skew)) translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink) !important; }
 .cc .adv-h small { font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; color: var(--ink); text-align: right; }
-.cc .adv.open .adv-h { background: var(--ink); color: var(--o); } .cc .adv.open .adv-h small, .cc .adv.open .adv-h .chev { color: var(--o); }
+.cc .adv.open .adv-h { background: var(--ink); color: var(--cy); } .cc .adv.open .adv-h small, .cc .adv.open .adv-h .chev { color: var(--cy); }
 .cc .chk { border: 2.5px solid var(--ink); border-radius: 0; background: #fff; box-shadow: none; font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; font-size: 15px; }
-.cc .chk:not(.off) { background: var(--ink); color: var(--o); }
-.cc .chk input { accent-color: var(--o); }
+.cc .chk:not(.off) { background: var(--ink); color: var(--cy); }
+.cc .chk input { accent-color: var(--cy); }
 .cc .chk.ro { opacity: 1; } .cc .chk.ro.off { background: #fff; color: var(--ink); opacity: .55; }
 .cc .games-top { padding: 12px 6px 4px 0; gap: 14px; }
 .cc .selall { height: 44px; font-size: 17px !important; }
@@ -475,7 +475,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 /* ----- Join, Host, Same phone: the lobby ----- */
 .cc .room { background: #fff; border: 3px solid var(--ink); border-radius: 0; box-shadow: none; }
 .cc .room small { font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; color: var(--ink); letter-spacing: .06em; }
-.cc .room .code { font: 400 52px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .18em; padding: 4px 0 0 .18em; color: var(--o); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--x); }   /* (readable: yellow letters in an ink outline over a red shadow, never ink on ink) */
+.cc .room .code { font: 400 52px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .18em; padding: 4px 0 0 .18em; color: var(--cy); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--cr); }   /* (readable: yellow letters in an ink outline over a red shadow, never ink on ink) */
 .cc .room .row { gap: 16px; padding: 4px 6px 4px 0; }
 .cc .jinfo { display: flex; flex-direction: column; gap: 12px; }
 
@@ -540,7 +540,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .flash.pause .pk { border: 3px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--ink) !important; transform: skew(var(--cc-skew)); background: #fff; color: var(--ink);
   font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif !important; letter-spacing: .05em; padding: 3px 12px 0; }
 .flash.pause .pk:active:not(:disabled) { transform: skew(var(--cc-skew)) translate(3px, 3px) !important; box-shadow: 1px 1px 0 var(--ink) !important; }
-.cc .setvol, .flash.pause .setvol { accent-color: var(--x); }
+.cc .setvol, .flash.pause .setvol { accent-color: var(--cr); }
 .cc .volnum, .flash.pause .volnum { font: 400 22px/1 'Bangers', 'Luckiest Guy', sans-serif; }
 
 /* ----- My Stats: flat cards of information, the rows that open something tappable ----- */
@@ -571,7 +571,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .newask .askx svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; }
 .newask .askx:active { transform: scale(.88); }
 .flash.pause .card > .btn { width: calc(100% - 10px); margin-top: 14px; }
-.excard .excat { display: inline-block; width: auto; align-self: flex-start; background: var(--o); border: 2.5px solid var(--ink); padding: 3px 8px 1px; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: var(--ink); }
+.excard .excat { display: inline-block; width: auto; align-self: flex-start; background: var(--cy); border: 2.5px solid var(--ink); padding: 3px 8px 1px; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: var(--ink); }
 .excard { position: relative; }
 .exx { position: absolute; right: 2px; top: 2px; width: 48px; height: 48px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--ink); cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
 .exx i { width: 32px; height: 32px; display: grid; place-items: center; background: #fff; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew)); }
@@ -598,7 +598,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .clip.still .clipgo { display: block; }
 .cliprow { flex: none; align-self: stretch; margin: 0 -8px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 2px; cursor: default; }
 .cliparr { width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
-.cliparr i { width: 32px; height: 32px; display: grid; place-items: center; background: var(--o); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew)); }
+.cliparr i { width: 32px; height: 32px; display: grid; place-items: center; background: var(--cy); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew)); }
 .cliparr svg { width: 22px; height: 22px; stroke-width: 3.4; transform: skew(7deg); } .cliparr.nx svg { transform: skew(7deg) scaleX(-1); }
 .cliparr:active:not(:disabled) > .clipai { transform: skew(var(--cc-skew)) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .cliparr:disabled { opacity: .3; cursor: default; } .cliparr:disabled > .clipai { background: var(--stone); box-shadow: none; }
@@ -646,7 +646,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .vsintro .vstitle, .vsintro .vsp b, .vsintro .vsp small, .vsintro .vsmid { font-family: 'Bangers', 'Luckiest Guy', sans-serif; font-weight: 400; letter-spacing: .04em; }
 .vsintro .vstitle { font-size: 30px; } .vsintro .vsp b { font-size: 21px; }
 .vsintro .vsp i, .vsintro .hint { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; }
-.vsintro .vsp i { font-size: 14px; border-radius: 0; background: var(--ink); color: var(--o); }
+.vsintro .vsp i { font-size: 14px; border-radius: 0; background: var(--ink); color: var(--cy); }
 .cc .namebox i { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; font-size: 15px; }
 .cc .popp .prk { font-family: 'Bangers', 'Luckiest Guy', sans-serif; font-size: 16px; letter-spacing: .04em; }
 .cc .popp .pnm { font-family: 'Comic Neue', 'Patrick Hand', sans-serif; font-weight: 700; }
@@ -684,7 +684,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 @keyframes ldot { 50% { opacity: .25; } }
 .foot .wband.haswatch { padding-right: 4px; }
 .foot .wband .wwatch { pointer-events: auto; flex: none; margin-left: auto; min-width: 44px; height: 34px; min-height: 0; display: flex; align-items: center; gap: 5px; padding: 3px 10px 0;
-  border: 2.5px solid var(--ink); border-radius: 2px; background: var(--o); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew));
+  border: 2.5px solid var(--ink); border-radius: 2px; background: var(--cy); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: skew(var(--cc-skew));
   font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; cursor: pointer; position: relative; }
 .foot .wband .wwatch::after { content: ''; position: absolute; inset: -6px -4px; }   /* (a 44px hit area round its 34px face) */
 .foot .wband .wwatch:active { transform: skew(var(--cc-skew)) translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
@@ -725,7 +725,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 @keyframes gshin { from { transform: translateY(100%); } }
 @keyframes gshdim { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gsheet.in, .gsheet-dim { animation: none !important; } }
-.gsh-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 18px; border-bottom: 3px solid var(--ink); background: var(--o); }
+.gsh-bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 18px; border-bottom: 3px solid var(--ink); background: var(--cy); }
 .gsh-bar > b { font: 400 30px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; padding-top: 3px; }
 .gsh-bar > small { flex: 1 1 auto; min-width: 0; font: 700 16px/1.1 'Comic Neue', 'Patrick Hand', sans-serif; }
 .cc .gsh-bar .pn.gdone { width: auto; height: 48px; min-width: 96px; margin: 0; padding: 0 14px; }
@@ -740,11 +740,11 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
    drawing of the lines, thick and glowing (.hpulse, board.js), faded in and out over the first: opacity alone, which a phone
    animates without drawing anything again. (Until December 2026 the lines themselves grew and their glow was animated: the
    whole board's lines, shadows and blur were drawn afresh at every frame of it, on the processor.) */
-.board.mine-X > .hash, .board.mine-X > .hpulse { --mt: var(--x); } .board.mine-O > .hash, .board.mine-O > .hpulse { --mt: #f0b400; }   /* (on the lines alone: set on the board, every miniature under it was restyled as the turn changed) */
+.board.mine-X > .hash, .board.mine-X > .hpulse { --mt: var(--x); } .board.mine-O > .hash, .board.mine-O > .hpulse { --mt: var(--o); }   /* (on the lines alone: set on the board, every miniature under it was restyled as the turn changed) */
 .board.mine > .hash { color: var(--mt); filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)); }
 .board > .hpulse { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; opacity: 0; color: var(--ink); filter: drop-shadow(1.5px 1.5px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink)) drop-shadow(0 0 7px var(--mt, var(--x))); }
 .board.mine > .hpulse { color: var(--mt); }
-.board.myturn.my-X .hpulse { --mt: var(--x); } .board.myturn.my-O .hpulse { --mt: #f0b400; }
+.board.myturn.my-X .hpulse { --mt: var(--x); } .board.myturn.my-O .hpulse { --mt: var(--o); }
 .board.myturn .hpulse[data-fx] { animation: myHashPulse 4s linear infinite; }
 @keyframes myHashPulse { 0%, 22%, 100% { opacity: 0; } 4% { opacity: 1; } }
 .hdr .tside.mypop .pc[data-fx] { animation: myPop .75s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 90%; }
@@ -759,7 +759,7 @@ main.scr.cc:not(.mini) > .bar .ttl small { margin-top: 2px; padding-left: 12px; 
 .hdr.me-X .tside.O, .hdr.me-O .tside.X { opacity: .5; filter: grayscale(1); }   /* (the reaction bubble is outside the side: never greyed) */
 .hdr.me-X .tside.X .nm:not(.nmlink) { color: #fff; }
 main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--mt), 0 0 0 9.5px var(--ink), 6px 6px 0 9.5px var(--ink); }
-.gwrap.mine-X { --mt: var(--x); } .gwrap.mine-O { --mt: #f0b400; }
+.gwrap.mine-X { --mt: var(--x); } .gwrap.mine-O { --mt: var(--o); }
 @media (prefers-reduced-motion: reduce) { .board.myturn .hpulse[data-fx], .hdr .tside.mypop .pc[data-fx] { animation: none; } }
 
 /* The setup screens' entrance (December 2026): every piece slides in on the one stagger (--k, the panels' own: 80 ms a step
@@ -855,7 +855,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 /* The Game lineup (December 2026, ui/lineup.js). The menu's card: a skewed panel on the top row (so Play never moves), a
    fan of three previews (each a board square's frame, 128px, scaled down: the board's own drawing, crisp), GAME LINEUP in
    two Bangers lines, a NEW burst on its corner (information: flat, takes no tap of its own). */
-.cc .menu-top .lucard { position: relative; overflow: visible; height: 46px; padding: 0 10px 0 4px; display: flex; align-items: center; gap: 6px; background: var(--o); }   /* one size on every phone: the title's room above the menu is a fixed 52px, so the card never reaches the logo and Play never moves for it */
+.cc .menu-top .lucard { position: relative; overflow: visible; height: 46px; padding: 0 10px 0 4px; display: flex; align-items: center; gap: 6px; background: var(--cy); }   /* one size on every phone: the title's room above the menu is a fixed 52px, so the card never reaches the logo and Play never moves for it */
 .lucard .lufan { position: relative; width: 52px; height: 40px; flex: none; }
 .lucard .lufc { position: absolute; top: 3px; width: 36px; height: 36px; transform-origin: 0 0; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; background: #fff; }
 .lucard .lufc.f0 { left: 0; rotate: -12deg; top: 7px; } .lucard .lufc.f1 { left: 10px; rotate: -2deg; } .lucard .lufc.f2 { left: 20px; rotate: 9deg; top: 1px; }
@@ -863,15 +863,15 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lucard .luword { display: flex; flex-direction: column; align-items: flex-start; line-height: .95; }
 .lucard .luword b { font: 400 17px/.98 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding-right: .15em; color: var(--ink); }
 .cc .menu-top .lucard .lunew { position: absolute; right: -16px; top: -14px; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em;
-  color: #fff; background: var(--x); border: 2.5px solid var(--ink); padding: 4px 6px 2px; transform: skew(7deg) rotate(8deg); clip-path: polygon(0 18%, 14% 0, 34% 12%, 55% 0, 74% 10%, 100% 0, 92% 40%, 100% 72%, 84% 100%, 60% 88%, 38% 100%, 18% 88%, 0 100%, 8% 58%);
+  color: #fff; background: var(--cr); border: 2.5px solid var(--ink); padding: 4px 6px 2px; transform: skew(7deg) rotate(8deg); clip-path: polygon(0 18%, 14% 0, 34% 12%, 55% 0, 74% 10%, 100% 0, 92% 40%, 100% 72%, 84% 100%, 60% 88%, 38% 100%, 18% 88%, 0 100%, 8% 58%);
   animation: ccpunch .5s cubic-bezier(.2, 1.7, .4, 1) .5s backwards; }
 /* A preview: the board square's frame (.sq) at the size its box gives it, so the miniature draws as the board draws it. */
 .sq.luart { width: 128px; height: 128px; padding: 6px; border-radius: 0; background: var(--panel); box-shadow: none; transform: none !important; transition: none; transform-origin: 0 0; box-sizing: border-box; }
 .lumys { display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #3b3433, #161210 70%); }
-.lumys > b { font: 400 64cqmin/1 'Bangers', 'Luckiest Guy', sans-serif; color: #fff; -webkit-text-stroke: 2px var(--ink); text-shadow: 3px 3px 0 var(--x); }
+.lumys > b { font: 400 64cqmin/1 'Bangers', 'Luckiest Guy', sans-serif; color: #fff; -webkit-text-stroke: 2px var(--ink); text-shadow: 3px 3px 0 var(--cr); }
 .lumys { container-type: size; }
 /* The lineup: full screen over the menu, the menu's own loud page (its red and yellow, turning rays, halftone). */
-#app > .lupage, .lupage { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(162deg, var(--x) 0 46%, var(--o) 46%);
+#app > .lupage, .lupage { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(162deg, var(--cr) 0 46%, var(--cy) 46%);
   padding: var(--sat, 0px) var(--sar, 0px) 0 var(--sal, 0px); animation: lupagein .3s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes lupagein { from { transform: translateY(100%); } }
 .lupage::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(rgba(22, 18, 16, .22) 24%, transparent 26%) 0 0 / 11px 11px;
@@ -881,7 +881,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lupage .luhead { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px 8px 16px; max-width: 720px; width: 100%; box-sizing: border-box; margin: 0 auto; }
 .lupage .lutitle { flex: 1 1 auto; min-width: 0; margin: 0; font: 400 clamp(34px, 10vw, 46px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: #fff;
   -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); padding: 4px .15em 2px 0; }
-.lupage .lutitle span:last-child { color: var(--o); }
+.lupage .lutitle span:last-child { color: var(--cy); }
 .cc.lupage .luhead .pn.gdone { width: auto; height: 48px; min-width: 96px; margin: 0; padding: 0 14px; }
 .cc.lupage .luhead .pn.gdone > b { font-size: 26px; padding: 3px 0 0; }
 .lupage .lubody { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -891,10 +891,10 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lupage ul { list-style: none; margin: 0; padding: 0; }
 /* Coming soon shares the in-rotation card and grid sizes; its date stays within the art. */
 .lusoonl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.lustk { display: inline-block; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; color: var(--ink); background: var(--o);
+.lustk { display: inline-block; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; color: var(--ink); background: var(--cy);
   border: 2.5px solid var(--ink); padding: 6px 9px 3px; transform: rotate(-6deg); white-space: nowrap; }
 .lusoonc .lusm > .lustk { position: absolute; left: 6px; right: 6px; bottom: 8px; padding: 5px 3px 3px; font-size: 14px; line-height: 1.1; text-align: center; white-space: normal; transform: rotate(-4deg); }
-.lusoonc.mys .lustk { background: var(--x); color: #fff; }
+.lusoonc.mys .lustk { background: var(--cr); color: #fff; }
 /* The weekly vote (premium, ui/votes.js): its button on the main menu under the Game lineup's card, and its own screen:
    the lineup's full-screen page in blue, a ballot a vote (two candidates face to face, a VS burst, one tug-of-war bar).
    Information is flat; only Vote, Playtest and Done are panels. The two sides' colors are nobody's: teal and purple. */
@@ -922,7 +922,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vteligibility .protag { margin: -2px 0 0; }
 .vtwhen { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; background: #fff; border: 2.5px solid var(--ink); padding: 4px 10px 3px 4px; transform: rotate(-1.2deg); font: 700 14px/1.2 'Comic Neue', sans-serif; }
 .vtwhen i, .vtwhen u { font-style: normal; text-decoration: none; }
-.vtwhen .vtleft { background: var(--ink); color: var(--o); font: 400 16px/1 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 5px 8px 1px; }
+.vtwhen .vtleft { background: var(--ink); color: var(--cy); font: 400 16px/1 'Luckiest Guy', 'Bangers', sans-serif; letter-spacing: .03em; text-transform: uppercase; padding: 5px 8px 1px; }
 .vtballot { position: relative; background: var(--card); border: 3px solid var(--ink); padding: 8px 10px; display: grid; gap: 7px; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 110ms + 160ms); }
 .vtq { margin: 0; display: flex; align-items: center; gap: 8px; font: 400 21px/1.05 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .vtq > span { min-width: 0; padding-top: 3px; }
@@ -975,7 +975,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .vtbox { flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); display: grid; place-items: center; transform: skew(7deg); }
 .vtbox svg { width: 13px; height: 13px; display: block; }
 .vtgo:not(.on) .vtbox svg { visibility: hidden; }   /* (always in the page, so a vote changes no element: ui/render.js keeps the page) */
-.cc .vtacts .pn.vtgo.on .vtbox { background: var(--o); border-color: var(--o); }
+.cc .vtacts .pn.vtgo.on .vtbox { background: var(--cy); border-color: var(--cy); }
 .cc .vtacts .pn.vtother { background: #dedede; color: #484848; }
 .cc .vtacts .pn.vtgo > b { flex: 0 1 auto; min-width: 0; max-width: none; overflow: visible; font-size: 15px; padding-inline: .1em; }
 .cc .vtacts .pn.vttry > b { font-size: 14px; max-width: none; overflow: visible; letter-spacing: .02em; }   /* (a real panel, white: second to Vote's yellow, never a link to gloss over) */
@@ -1030,9 +1030,9 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
    left clear; information, so flat (an ink outline, no shadow); its words whole (two lines on a narrow card rather than cut). */
 .lunowc .lusm { position: relative; }
 .lunowc .luleave { position: absolute; z-index: 2; top: 9%; left: -8%; right: -8%; display: flex; justify-content: center; pointer-events: none;
-  background: var(--x); border-block: 2.5px solid var(--ink); transform: rotate(-8deg) skewX(-7deg); font-style: normal; }
+  background: var(--cr); border-block: 2.5px solid var(--ink); transform: rotate(-8deg) skewX(-7deg); font-style: normal; }
 .lunowc .luleave > span { display: block; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; color: #fff; padding: 5px .3em 3px; max-width: 80%; text-align: center; overflow-wrap: normal; transform: skewX(7deg); }
-.luflip .lub .lulvs { background: var(--x); color: #fff; margin-top: 2px; font-size: 16px; }
+.luflip .lub .lulvs { background: var(--cr); color: #fff; margin-top: 2px; font-size: 16px; }
 /* New release (ui/lineup.js newTape): Leaving soon's tape in green, its own words. */
 .lunowc .luleave.lunewr, .luflip .lub .lulvs.lunws { background: var(--green); }
 @media (max-width: 400px) { .lustk { font-size: 17px; padding: 5px 7px 2px; } }
@@ -1074,7 +1074,7 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .lumeter > small { font: 700 12px/1 'Comic Neue', 'Patrick Hand', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
 .lumeter .lupips { display: inline-flex; align-items: center; gap: 3px; }
 .lumeter .lupips > i { width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; box-sizing: border-box; }
-.lumeter .lupips > i.on { width: 14px; height: 14px; background: var(--x); }
+.lumeter .lupips > i.on { width: 14px; height: 14px; background: var(--cr); }
 .lusoonc .lub .lustk { margin-top: 4px; max-width: 100%; box-sizing: border-box; font-size: 14px; white-space: normal; }
 /* The separate Playtest control sits inside the back’s lower edge without participating in the grid. */
 :is(.lunowc, .news-playcard, .vtcard):has(> .luplay) { position: relative; }
@@ -1475,25 +1475,25 @@ main.scr.mini:not(.screplay):not(.repl) > .gwrap.mine { box-shadow: 0 0 0 3px va
 .flash.pause .pmjump { display: flex; align-items: center; gap: 10px; width: calc(100% - 14px); min-height: 48px; padding: 6px 12px; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); transform: skew(var(--cc-skew)); font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; color: var(--ink); text-align: left; transition: transform .07s, box-shadow .07s; -webkit-tap-highlight-color: transparent; }
 .flash.pause .pmjump:active { transform: skew(var(--cc-skew)) translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .flash.pause .pmjump > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.flash.pause .pmjump > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; font-style: normal; padding: 6px 10px 4px; background: var(--x); color: #fff; border: 2.5px solid var(--ink); }
-.flash.pause .pmjump > .pmdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
-.flash.pause .btn.pmres { background: var(--x); color: #fff; }
-.flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--x); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
+.flash.pause .pmjump > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; font-style: normal; padding: 6px 10px 4px; background: var(--cr); color: #fff; border: 2.5px solid var(--ink); }
+.flash.pause .pmjump > .pmdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--cr); animation: pmdot 1.2s ease-in-out infinite; }
+.flash.pause .btn.pmres { background: var(--cr); color: #fff; }
+.flash.pause .pmcount { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 5px; border-radius: 11px; background: var(--cr); color: #fff; font: 700 13px/1 'Comic Neue', 'Patrick Hand', sans-serif; font-style: normal; vertical-align: 2px; }
 .flash.pause .card.pmcardw { width: min(320px, 100%); max-width: 100%; }
 .flash.pause .pmcardw .pmlist .btn { white-space: nowrap; }
 .flash.pause .pmfoot { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 8px 4px 0; border-top: 2px dashed rgba(0, 0, 0, .25); }
 .flash.pause .pmfoot > .pmset:only-child { margin: 0 auto; }
 .flash.pause .pmset { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--ink); opacity: .78; font: 700 16px/1 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
-.flash.pause .pmset.pmquit { color: color-mix(in srgb, var(--x) 80%, var(--ink)); opacity: 1; }
+.flash.pause .pmset.pmquit { color: color-mix(in srgb, var(--cr) 80%, var(--ink)); opacity: 1; }
 .flash.pause .pmset svg { width: 20px; height: 20px; flex: none; }
 .flash.pause .pmset:active { opacity: 1; }
-.flash.pause .card p.pmturn { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 10px; border: 2.5px solid var(--ink); background: var(--o); font-size: 15px; }
-.flash.pause .pmturn > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.flash.pause .card p.pmturn { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 8px 10px; border: 2.5px solid var(--ink); background: var(--cy); font-size: 15px; }
+.flash.pause .pmturn > i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cr); animation: pmdot 1.2s ease-in-out infinite; }
 .flash.pause .pmsubs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 10px; padding-top: 4px; border-top: 2px dashed rgba(0, 0, 0, .25); }
 .flash.pause .pmsubs .pmsub { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .flash.pause .pmsubs .pmsub:active { opacity: .6; }
 .hdrrow .menubtn.mndot { position: relative; }
-.hdrrow .menubtn.mndot::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--x); border: 2.5px solid var(--ink); animation: pmdot 1.2s ease-in-out infinite; }
+.hdrrow .menubtn.mndot::after { content: ''; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--cr); border: 2.5px solid var(--ink); animation: pmdot 1.2s ease-in-out infinite; }
 @keyframes pmdot { 50% { transform: scale(.75); } }
 /* Someone else's move replaying here (Classic, December 2026): the game framed in their color and a REPLAY tag in the
    title's line, so a replay is never mistaken for one's own turn (no layout change: a ring and the line's own room). */
@@ -1501,7 +1501,7 @@ main.scr.mini.repl.rep-X { --rc: var(--x); } main.scr.mini.repl.rep-O { --rc: va
 main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0 0 0 8px var(--rc), 0 0 0 10.5px var(--ink), 6px 6px 0 10.5px var(--ink); animation: replring 1.6s ease-in-out infinite; }
 @keyframes replring { 50% { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--rc), 0 0 0 8.5px var(--ink), 5px 5px 0 8.5px var(--ink); } }
 .repltag { display: inline-flex; align-items: center; gap: 3px; height: 1.35em; margin-right: 4px; padding: 0 6px 0 4px; border: 2px solid var(--ink); background: var(--rc, var(--ink)); color: var(--ink); font: 400 .95em/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em; text-transform: uppercase; vertical-align: .05em; white-space: nowrap; }
-.repltag.X { background: var(--x); color: #fff; } .repltag.O { background: var(--o); }
+.repltag.X { background: var(--x); color: var(--x-t); } .repltag.O { background: var(--o); color: var(--o-t); }
 .repltag svg { width: 1em; height: 1em; flex: none; }
 .flash.pause .pmsubs { border-top: 0; margin-top: 0; padding-top: 0; }
 .flash.pause .card .settings { gap: 9px; }
@@ -1582,7 +1582,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 /* Leaderboard: the menu trophy and two independently scrolling ranking panels. */
 .menu-top .menu-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; max-width: 64%; }
 .menu-top .menu-right .chip { max-width: none; min-width: 0; }
-.cc .menu-top .lbbtn { flex: none; width: 46px; min-width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: var(--o); }
+.cc .menu-top .lbbtn { flex: none; width: 46px; min-width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: var(--cy); }
 .cc .menu-top .lbbtn svg { transform: skew(calc(-1 * var(--cc-skew))); }
 /* The compact split view borrows the original leaderboard's cards and display numerals. */
 .lb-scr { color: var(--ink); font: 700 15px/1.25 'Comic Neue', 'Patrick Hand', sans-serif; }
@@ -1609,7 +1609,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .lbpct { margin-left: 4px; color: var(--muted); font: 700 13px/1.2 'Comic Neue', sans-serif; }
 .lb-scr .lbentry .protag { margin: 0; padding: 1px 3px 0; border-radius: 3px; font-size: 11px; }
 .lb-scr .lbme { display: block; margin: 0; padding: 4px 5px 5px 4px; border-top: 1px solid var(--stone); background: var(--panel); }
-.lbr.me { background: var(--o-soft); }
+.lbr.me { background: var(--cy-soft); }
 .lbr.me .lbscore { color: var(--ink); }
 .lbr:active { background: var(--panel-2); }
 .lb-scr .lbnote { margin: 0; padding: 8px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
@@ -1653,7 +1653,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
   color: var(--ink); font: 700 16px/1.15 'Comic Neue', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 /* The founding members' thank-you and the Premium perks page (ui/perks.js). */
 #app > .fmask .card { width: min(92vw, 400px); max-height: 98%; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; display: grid; justify-items: center;
-  gap: clamp(8px, calc(1.8 * var(--u)), 16px); padding: clamp(14px, calc(3 * var(--u)), 28px) 18px; background: radial-gradient(rgba(22, 18, 16, .13) 24%, transparent 26%) 0 0 / 11px 11px, var(--o); }
+  gap: clamp(8px, calc(1.8 * var(--u)), 16px); padding: clamp(14px, calc(3 * var(--u)), 28px) 18px; background: radial-gradient(rgba(22, 18, 16, .13) 24%, transparent 26%) 0 0 / 11px 11px, var(--cy); }
 .flash.fmask .card .fmtitle { margin: 0; font: 400 clamp(46px, 15vw, 66px)/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; color: #fff;
   -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); padding: 4px .12em 0; animation: ccpunch .45s cubic-bezier(.2, 1.7, .4, 1) backwards .1s; }
 .pkcast { display: flex; justify-content: center; }
@@ -1673,7 +1673,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .ulask .ullist li { display: grid; gap: 2px; background: #fff; border: 2.5px solid var(--ink); padding: 8px 12px; text-align: center; color: var(--ink); font: 700 17px/1.25 'Comic Neue', sans-serif; }
 .ulask .ullist b { font: 400 22px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 #app > .pkpage, .pkpage { background: linear-gradient(162deg, var(--felt-blue) 0 46%, var(--sea-2) 46%); }
-.pkline { display: inline-block; margin: 0 0 12px; background: var(--ink); color: var(--o); font: 400 20px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 7px 11px 4px; transform: rotate(-1.2deg); }
+.pkline { display: inline-block; margin: 0 0 12px; background: var(--ink); color: var(--cy); font: 400 20px/1.15 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 7px 11px 4px; transform: rotate(-1.2deg); }
 .pkl { display: grid; gap: 10px; }
 .pk-perk { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; background: var(--card); border: 3px solid var(--ink); padding: 9px 12px 9px 9px;
   animation: ccpunch .4s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--k, 0) * 60ms + 160ms); }
@@ -1766,11 +1766,11 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .grows { display: grid; gap: 14px; width: 100%; max-width: 400px; margin: 6px auto 0; padding: 0 6px; box-sizing: border-box; }
 .prof-scr .grow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px 10px; }     /* (four across: None and ten pieces a class, December 2026) */
 /* The class tabs (December 2026: five pieces a class, one class on show): flat-topped skewed panels, the open one ink and yellow like every selected thing; a dot where that class is worn. */
-.prof-scr .gtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.prof-scr .gtabs { display: grid; grid-template-columns: 1fr .8fr 1.25fr .95fr 1.05fr 1.05fr; gap: 5px; }
 .prof-scr .gtab { position: relative; min-width: 0; min-height: 44px; padding: 0 2px; box-sizing: border-box; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ink); transform: skew(-7deg); }
 .prof-scr .gtab b { display: block; transform: skew(7deg); font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .03em; white-space: nowrap; }
 .prof-scr .gtab.on { background: var(--ink); box-shadow: none; transform: skew(-7deg) translate(3px, 3px); }
-.prof-scr .gtab.on b { color: var(--o); }
+.prof-scr .gtab.on b { color: var(--cy); }
 .prof-scr .gtab:active:not(.on) { transform: skew(-7deg) translate(3px, 3px); box-shadow: none; }
 .prof-scr .gtab .gdot { position: absolute; top: -7px; right: -5px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: var(--felt-teal, #38b6c8); border: 2.5px solid var(--ink); }
 .prof-scr .grow .gcap { position: absolute; z-index: 1; top: -12px; left: -2px; background: var(--ink); color: #fff; font: 400 16px/1.25 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 0 8px; pointer-events: none; }
@@ -1780,7 +1780,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard .gno { fill: none; stroke: #6b6457; stroke-width: 7; stroke-linecap: round; }
 .prof-scr .gcard.gnone .gghost { opacity: .55; }
 .prof-scr .gcard.on { background: var(--ink); box-shadow: none; transform: skew(-5deg) translate(4px, 4px); }
-.prof-scr .gcard.on b { color: var(--o); }
+.prof-scr .gcard.on b { color: var(--cy); }
 .prof-scr .gcard.on .gghost .ol { stroke: #8d8473; } .prof-scr .gcard.on .gghost .fl { stroke: #5d564b; }
 .prof-scr .gcard:active:not(.on):not(:disabled) { transform: skew(-5deg) translate(4px, 4px); box-shadow: none; }
 .prof-scr .gcard:disabled { opacity: .4; box-shadow: none; }
@@ -1788,6 +1788,8 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 .prof-scr .gcard.glock .gghost { opacity: .45; }
 .prof-scr .gcard.glock { background: #e9e4da; }
 .prof-scr .gcard.glock.ask { box-shadow: 0 0 0 3px var(--sky), 4px 4px 0 3px var(--ink); }
+.prof-scr .gcard.gcol.glock .pc { opacity: .5; }
+.prof-scr .gcard.gcol.on { background: #fff; box-shadow: 0 0 0 3px var(--cy), 0 0 0 6px var(--ink); transform: skew(-5deg); }   /* on white, never the ink the other tabs' picks take: the O's face is see-through */
 .prof-scr .gcard .glpad { position: absolute; top: 3px; right: 4px; width: 18px; height: 18px; color: var(--ink); }
 .prof-scr .gcard .glbar { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 6px; box-sizing: border-box; border: 1.5px solid var(--ink); background: #fff; overflow: hidden; }
 .prof-scr .gcard .glbar u { display: block; height: 100%; background: var(--felt-teal, #38b6c8); }
@@ -1844,7 +1846,7 @@ main.scr.mini.repl:not(.screplay) > .gwrap { box-shadow: 0 0 0 3px var(--ink), 0
 
 /* The premium tag (December 2026, Jared's pick of the mock-ups: "★ PRO" after a member's name, on the menu's chip and
    wherever others see the name: net/pro.js). Information: flat ink, the yellow the Premium tag on Your look has. */
-.protag { display: inline-block; flex: none; vertical-align: middle; margin: -3px 0 0 6px; font: 400 16px/1.15 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; text-transform: none; text-decoration: none; white-space: nowrap; background: var(--ink, #161210); color: var(--o); padding: 1px 6px 0; border: 0; border-radius: 5px; opacity: 1; overflow: visible; }
+.protag { display: inline-block; flex: none; vertical-align: middle; margin: -3px 0 0 6px; font: 400 16px/1.15 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; text-transform: none; text-decoration: none; white-space: nowrap; background: var(--ink, #161210); color: var(--cy); padding: 1px 6px 0; border: 0; border-radius: 5px; opacity: 1; overflow: visible; }
 .menu-top .chip .protag { margin: 0; }
 .hdr .tside { position: relative; }
 .hdr .tside .nm { display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%; box-sizing: border-box; }
@@ -1870,7 +1872,7 @@ main.scr.cc.prof-scr > .bar:has(.profpals) .ttl small { display: block; overflow
 .luoutc .luprem { position: absolute; z-index: 2; right: 6px; bottom: 7px; pointer-events: none; }
 /* the Premium star (ui/config.js premStar): the same small ink disc wherever it is */
 .pstar { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--ink); font-style: normal; }
-.pstar svg { display: block; width: 17px; height: 17px; fill: var(--o); }
+.pstar svg { display: block; width: 17px; height: 17px; fill: var(--cy); }
 .cc .pn.gt > .pstar.vlt { position: absolute; right: 6px; top: -10px; transform: skew(7deg); pointer-events: none; }
 .gvhead { display: flex; align-items: center; gap: 10px; margin: 22px 0 8px; }
 
@@ -1924,7 +1926,7 @@ main.scr.cc.prof-scr > .bar:has(.profpals) .ttl small { display: block; overflow
 .chform { flex: none; display: flex; gap: 8px; }
 .chform[hidden], .chlink[hidden] { display: none; }
 .chin { flex: 1 1 auto; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 12px; border: 3px solid var(--ink); border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; user-select: text; -webkit-user-select: text; }
-.chgo { flex: none; height: 46px; padding: 0 16px; border: 3px solid var(--ink); border-radius: 2px; background: var(--ink); color: var(--o); font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
+.chgo { flex: none; height: 46px; padding: 0 16px; border: 3px solid var(--ink); border-radius: 2px; background: var(--ink); color: var(--cy); font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .04em; }
 .rbub.txt { top: calc(100% + 42px); left: 0; margin-top: 0; height: auto; max-width: 100%; padding: 7px 12px; justify-content: flex-start; font: 700 16px/1.2 'Comic Neue', 'Patrick Hand', sans-serif; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .rbub.txt.rx-O { left: auto; right: 0; }
 .rbub.txt::after, .rbub.txt.rx-O::after { left: 14px; right: auto; top: -10px; border: 7px solid transparent; border-bottom: 8px solid var(--ink); border-top: 0; }   /* (under the header, its tail up at the sender: the names, the turn and the clocks stay readable) */
@@ -1944,7 +1946,7 @@ body.chaton .rotate { display: none !important; }   /* (a phone whose keyboard s
 .scr.menu.cc.hub .title .ttop { font-size: clamp(30px, calc(5 * var(--u)), 44px); }
 .scr.menu.cc.hub .title .chaos { width: min(200px, 56vw); margin: -6px auto -8px; }
 .cc .menu-card :is(.mgames, .mnew) { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; }
-.cc .menu-card .mcap { align-self: flex-start; margin: 0 0 0 4px; padding: 4px 10px 2px; background: var(--ink); color: var(--o); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em;
+.cc .menu-card .mcap { align-self: flex-start; margin: 0 0 0 4px; padding: 4px 10px 2px; background: var(--ink); color: var(--cy); font: 400 17px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .06em;
   transform: skew(var(--cc-skew)); animation: ccinCap .3s cubic-bezier(.2, .9, .3, 1) backwards .1s; }
 .cc .mghub { width: calc(100% - 6px); background: #fff; border: 3.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); animation: ccpunch .4s cubic-bezier(.2, 1.4, .4, 1) backwards .12s; }
 .cc .mgrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px 5px 12px; border: 0; border-radius: 0; background: #fff; color: var(--ink); text-align: left; cursor: pointer;
@@ -1956,13 +1958,13 @@ body.chaton .rotate { display: none !important; }   /* (a phone whose keyboard s
 .cc .mgames.quiet .mgrow > em { font-size: 16px; padding: 5px 8px 3px; border-width: 2.5px; }
 .cc .mgrow:active { background: #f3ecd9; }
 .cc .mgrow:focus-visible { outline: 3px solid #35c4e0; outline-offset: -3px; }
-.cc .mgrow > .ytdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--x); animation: pmdot 1.2s ease-in-out infinite; }
+.cc .mgrow > .ytdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--cr); animation: pmdot 1.2s ease-in-out infinite; }
 .cc .mgrow > .mgtx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .cc .mgrow > .mgtx > b { display: flex; align-items: center; font: 400 20px/1 'Bangers', 'Luckiest Guy', sans-serif; letter-spacing: .05em; padding: 2px .15em 0 0; }
 .cc .mgrow > .mgtx > small { display: flex; max-width: 100%; font: 700 15px/1.15 'Comic Neue', 'Patrick Hand', sans-serif; white-space: nowrap; }
 .cc .mgrow .mgwho { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cc .mgrow .mgleft { flex: none; white-space: pre; }
-.cc .mgrow > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 10px 4px; background: var(--x); color: #fff; border: 3px solid var(--ink); }
+.cc .mgrow > em { flex: none; font: 400 19px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .05em; padding: 7px 10px 4px; background: var(--cr); color: #fff; border: 3px solid var(--ink); }
 .cc .mgrow.mgall > em { background: #fff; color: var(--ink); }
 .cc .mgrow .sobadge { margin-left: 8px; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; }
 .cc .mtiles { display: flex; gap: 12px; padding-right: 6px; }
@@ -1978,7 +1980,7 @@ body.chaton .rotate { display: none !important; }   /* (a phone whose keyboard s
 @media (max-width: 349px) { .cc .pn.mut > b { letter-spacing: 0; } .cc .mbar { gap: 7px; } .cc .mbar > .pn.mut { border-width: 2.5px; padding-left: 0; padding-right: 0; } }
 .cc .pn.mut.mvote > svg { color: var(--felt-blue); } .cc .pn.mut.mvote.done > svg { color: var(--green); }
 .cc .pn.mut .sobadge { position: absolute; right: -8px; top: -10px; margin: 0; min-width: 22px; height: 22px; font-size: 14px; padding: 0 5px; background: var(--felt-blue); transform: skew(7deg); }
-.cc .pn.mut .lunew { position: absolute; right: -9px; top: -9px; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; color: #fff; background: var(--x);
+.cc .pn.mut .lunew { position: absolute; right: -9px; top: -9px; pointer-events: none; font: 400 16px/1 'Bangers', 'Luckiest Guy', sans-serif; font-style: normal; letter-spacing: .04em; color: #fff; background: var(--cr);
   border: 2.5px solid var(--ink); padding: 2px 4px 0; transform: skew(7deg) rotate(8deg); }
 .scr.menu.cc.hub[data-fit] .menu-card { gap: 9px; }
 .scr.menu.cc.hub[data-fit] .mtiles > .pn.mtile { height: 76px; }

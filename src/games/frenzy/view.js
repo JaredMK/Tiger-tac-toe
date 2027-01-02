@@ -22,7 +22,7 @@ import { shownSq } from '../../ui/chaos.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
 import { makeRound } from '../../ui/round.js';
-import { drawTimeBar, runColors, runInputAt } from '../../ui/runner.js';
+import { drawTimeBar, mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { thumbArt } from '../../ui/thumbs.js';
 import { barRows, ptsTally } from '../../ui/tok.js';
@@ -219,7 +219,7 @@ function scene(c, W, H, P, sim, frac, v, now, rest) {
     const r = R * k, gulp = ms(st.gulpN) < FFV.gulp ? Math.max(0, ms(st.gulpN)) / FFV.gulp : 0, open = sim.end === 'top' ? 0.6 + 0.3 * Math.sin(now / 120) : gulp ? 0 : near < 9 * u ? Math.max(0, Math.min(1, 1 - near / (9 * u))) : 0;
     c.beginPath(); c.ellipse(hx, hy, r * 2.1, r * 1.75, 0, 0, 7); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(1.2, 0.4 * u); c.setLineDash([1.6 * u, 1.4 * u]); c.lineDashOffset = -now / 60; c.stroke(); c.setLineDash([]);
     c.save(); c.translate(hx, hy); c.scale(st.face, 1);
-    fish(c, r, { kind: 'me', col: mine, fin: by === 'O' ? '#d99a00' : '#b52a17', wag: REDUCED ? 0 : Math.sin(now / (rest ? 260 : 70)), open, puff: gulp, ink: P.ink });
+    fish(c, r, { kind: 'me', col: mine, fin: mixCol(mine, P.ink, 0.22), wag: REDUCED ? 0 : Math.sin(now / (rest ? 260 : 70)), open, puff: gulp, ink: P.ink });
     c.restore();
   }
   for (const f of st.fx) {                                           // what has just happened

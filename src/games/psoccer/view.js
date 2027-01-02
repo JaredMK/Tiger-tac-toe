@@ -19,7 +19,7 @@ import { blocked, mySide } from '../../net/room.js';
 import { N, app, state } from '../../ui/app.js';
 import { fxAt } from '../../ui/fx.js';
 import { lateAt } from '../../ui/progress.js';
-import { runColors, runInputAt } from '../../ui/runner.js';
+import { mixCol, runColors, runInputAt } from '../../ui/runner.js';
 import { stage } from '../../ui/stage.js';
 import { pipRows, thumbArt } from '../../ui/thumbs.js';
 import { ptsTally } from '../../ui/tok.js';
@@ -88,7 +88,7 @@ function hook() {
 // ---- the drawing ----
 function burst(c, x, y, r, n, inner, rot) { c.beginPath(); for (let k = 0; k < n * 2; k++) { const rr = k % 2 ? r * inner : r, an = (rot || 0) + k * Math.PI / n; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); }
 function disc(c, u, P, x, y, r, p, hi) {
-  const lw = Math.max(1.6, u * 0.55), col = p === 'O' ? P.O : P.X, dark = p === 'O' ? '#c99400' : '#b02f1b';
+  const lw = Math.max(1.6, u * 0.55), col = p === 'O' ? P.O : P.X, dark = mixCol(col, P.ink, 0.25);
   c.fillStyle = 'rgba(22,18,16,.28)'; c.beginPath(); c.arc(x + 0.5 * u, y + 0.9 * u, r, 0, 7); c.fill();
   if (hi) { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = lw * 1.2; c.beginPath(); c.arc(x, y, r + lw * 1.3, 0, 7); c.stroke(); }
   c.fillStyle = dark; c.strokeStyle = P.ink; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke();

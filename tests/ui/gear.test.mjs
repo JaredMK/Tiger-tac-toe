@@ -97,7 +97,8 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   state.screen = 'profgear';
   let h = P.renderProfGear();
   assert.match(h, /Go premium/);
-  assert.match(h, /data-act="gear-set"[^>]*disabled/);
+  assert.match(h, /data-act="color-set"[^>]*disabled/);                         // (the colors first: tests/ui/colors.test.mjs)
+  P.setGearTab('head'); assert.match(P.renderProfGear(), /data-act="gear-set"[^>]*disabled/);
   A.acct.premium = { via: 'admin', at: 1, until: null };
   NG.setMyGear({ neck: 'scarf' });
   h = P.renderProfGear();
@@ -110,7 +111,7 @@ test('Your look: the hub panel only while premium shows; the picker locked witho
   // five pieces a class (December 2026, Jared), every one drawn for both characters; a tab a class, one class on show
   for (const sp of G.GEAR_SPOTS) assert.equal(G.gearIds(sp).length, sp === 'neck' ? 9 : 10, sp);                    // (ten a class: five cooler ones added, December 2026)
   for (const id of Object.keys(G.GEAR_ITEMS)) for (const pl of ['X', 'O']) { const d = G.GEAR_ITEMS[id].draw(pl); assert.ok(d.length > 40 && !/NaN|undefined/.test(d), id + ' ' + pl); assert.doesNotMatch(d, /#e5432a|#f6c21b|var\(--[xo]\)/i, id + ': never the players\' red or yellow'); }
-  assert.equal((h.match(/data-act="gear-tab"/g) || []).length, 5);                // (hat, glasses, neck, hands, shoes)
+  assert.equal((h.match(/data-act="gear-tab"/g) || []).length, 6);                // (color, hat, glasses, neck, hands, shoes)
   assert.match(h, /class="gtab on"[^>]*data-spot="neck"/);
   assert.equal((h.match(/class="gdot"/g) || []).length, 1);                       // (a dot on the class that is worn)
   assert.equal((h.match(/class="grow"/g) || []).length, 1);

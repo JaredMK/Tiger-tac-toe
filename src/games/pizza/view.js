@@ -134,7 +134,7 @@ let P = null;
 function colors() {
   if (P) return P;
   const R = runColors(), m = mixCol;
-  return (P = { ...R, cloth: m(R.teal, R.paper, 0.62), cloth2: m(R.teal, R.paper, 0.4), pan: m(R.stone, R.paper, 0.25), crust: m(R.wood, R.paper, 0.2), crust2: m(R.wood, R.wood2, 0.45), sauce: m(R.wood2, R.X, 0.4), cheese: m(R.paper, R.wood, 0.17), cheese2: m(R.paper, R.wood, 0.36), meat: m(R.pink, R.wood2, 0.5), meat2: m(R.pink, R.wood2, 0.85), skin: m(R.paper, R.wood, 0.42), cap: m(R.stone, R.wood2, 0.12), hair: m(R.wood2, R.ink, 0.45), steel: m(R.glass, R.ink, 0.12) });
+  return (P = { ...R, cloth: m(R.teal, R.paper, 0.62), cloth2: m(R.teal, R.paper, 0.4), pan: m(R.stone, R.paper, 0.25), crust: m(R.wood, R.paper, 0.2), crust2: m(R.wood, R.wood2, 0.45), sauce: m(R.wood2, R.red, 0.4), cheese: m(R.paper, R.wood, 0.17), cheese2: m(R.paper, R.wood, 0.36), meat: m(R.pink, R.wood2, 0.5), meat2: m(R.pink, R.wood2, 0.85), skin: m(R.paper, R.wood, 0.42), cap: m(R.stone, R.wood2, 0.12), hair: m(R.wood2, R.ink, 0.45), steel: m(R.glass, R.ink, 0.12) });
 }
 const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); };
 const TOP = {

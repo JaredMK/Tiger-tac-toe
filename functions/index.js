@@ -599,7 +599,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   const name = await usernameOf(uid);
   if (name && (await db.ref(`usernames/${name.toLowerCase()}`).get()).val() === uid) up[`usernames/${name.toLowerCase()}`] = null;
   for (const key of ALL_QUEUES()) up[`queue/${key}/${uid}`] = null;
-  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'gearKeep', 'words', 'gameRates']) up[`${node}/${uid}`] = null;
+  for (const node of ['users', 'profiles', 'history', 'oppStats', 'localStats', 'localHistory', 'lastSeen', 'active', 'leaderboard', 'prefs', 'templates', 'skill', 'daily', 'dailyQueue', 'lbMine', 'lbTrend', 'lbAll', 'premium', 'pro', 'gear', 'gearKeep', 'color', 'words', 'gameRates']) up[`${node}/${uid}`] = null;
   for (const wk of E.voteWeeks(now())) up[`voteBallot/${wk}/${uid}`] = null;   // (weekly votes: the ballots of the votes still to count; the counts stay)
   up[`lbWeek/${E.lbWeek(now())}/${uid}`] = null;   // (the leaderboard: this week's row; past weeks' rows go with the sweep after 8 weeks, pruneRetained)   // (skill: the hidden rating)   // (templates: the admin's game templates go with the account)
   up[`lbRev/${uid}`] = null;
@@ -610,7 +610,7 @@ exports.deleteAccount = onCall(CALL, async req => {
   await db.ref().update(up);
   await admin.auth().deleteUser(uid).catch(e => { if (e.code !== 'auth/user-not-found') throw e; });
   // Close the window for an in-flight purchase or backfill between database cleanup and Auth deletion.
-  await db.ref().update({ [`premium/${uid}`]: null, [`pro/${uid}`]: null, [`gear/${uid}`]: null, [`applePremium/accounts/${uid}`]: null });
+  await db.ref().update({ [`premium/${uid}`]: null, [`pro/${uid}`]: null, [`gear/${uid}`]: null, [`color/${uid}`]: null, [`applePremium/accounts/${uid}`]: null });
   await pushStore.removeAccount(uid);
   logger.info('account deleted', { h: S.hashId('u:' + uid) });
   return { ok: true };
@@ -3001,9 +3001,30 @@ async function applySchedule(t) {
   logger.info('schedule: release switches applied', { did });
   return did.length;
 }
+// The leaderboard's leaders as a New York day and week end (January 2027, for two of the shiny colors: src/ui/gearlocks.js
+// topDay, topWeek): the first sweep after midnight notes who stands first on All time (users/{uid}/top/day/{that day}) and,
+// on a Monday, on the week just over (top/week/{week}); equal first places all count. The marks and the day they are for
+// (meta/crowned) go in one write, so a sweep that fails does it again and one that repeats changes nothing. The first sweep
+// ever only notes the day: nobody is crowned part way through one.
+async function crown(t) {
+  const ref = db.ref('meta/crowned'), was = (await ref.get()).val(), day = nyDay(t), wk = E.lbWeek(t);
+  if (was && was.day === day && was.wk === wk) return 0;
+  const up = { 'meta/crowned': { day, wk } };
+  if (was) {
+    const firsts = async (rows, kind) => {
+      const ids = E.lbRank(rows, kind, t).filter(r => r.rank === 1 && (kind === 'all' || r.w > 0)).map(r => r.uid), own = await Promise.all(ids.map(uid => db.ref(`users/${uid}/username`).get()));
+      return ids.filter((uid, i) => own[i].exists());                // (never an account deleted since)
+    };
+    if (was.day !== day) for (const uid of await firsts((await db.ref('lbAll').get()).val(), 'all')) up[`users/${uid}/top/day/${was.day}`] = true;
+    if (was.wk !== wk) for (const uid of await firsts((await db.ref(`lbWeek/${was.wk}`).get()).val(), 'week')) up[`users/${uid}/top/week/${was.wk}`] = true;
+  }
+  await db.ref().update(up);
+  return Object.keys(up).length - 1;
+}
 async function sweep() {
   const t = now();
   await premium.expire(db, t).catch(e => logger.error('premium expiry', e));
+  await crown(t).catch(e => logger.error('crown', e));
   const scheduled = await applySchedule(t).catch(e => { logger.error('schedule', e); return 0; });
   const voted = await applyVotes(t).catch(e => { logger.error('votes', e); return 0; });
   const bots = (await db.ref('botGames').orderByChild('live').equalTo(true).get()).val() || {};

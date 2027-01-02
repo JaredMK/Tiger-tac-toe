@@ -86,7 +86,7 @@ const go = stage('canvas.tpcv', (c, W, H, now) => {
   const t = s ? (at == null ? Infinity : now - at) + (own ? pre : 0) : 0, land = pre + TARGET.fly;
   tg.forEach((q, i) => drawTarget(c, u, q, mini.tsize, col, P, q.on ? 'on' : s && s.hit === i ? (t < land ? 'on' : Math.min(1, (t - land) / 420)) : 'off'));
   const line = (x0, y0, x1, y1, w, dash) => { c.save(); c.strokeStyle = P.ink; c.lineWidth = w * u; if (dash) c.setLineDash([u * 2, u * 1.6]); c.beginPath(); c.moveTo(x0 * u, y0 * u); c.lineTo(x1 * u, y1 * u); c.stroke(); c.restore(); };
-  const ring = (x, y, r, w) => { c.save(); c.fillStyle = by === 'O' ? 'rgba(246,194,27,.22)' : 'rgba(229,67,42,.18)'; c.strokeStyle = P.ink; c.lineWidth = w * u; c.beginPath(); c.arc(x * u, y * u, Math.max(0.5, r) * u, 0, 7); c.fill(); c.stroke(); c.restore(); };
+  const ring = (x, y, r, w) => { c.save(); c.fillStyle = (by === 'O' ? P.O + '38' : P.X + '2e'); c.strokeStyle = P.ink; c.lineWidth = w * u; c.beginPath(); c.arc(x * u, y * u, Math.max(0.5, r) * u, 0, 7); c.fill(); c.stroke(); c.restore(); };
   let more = false;
   if (s) {                                                        // a throw playing: its stops (someone else's), then the dart
     const fade = t < land ? 1 : Math.max(0, 1 - (t - land) / 300);

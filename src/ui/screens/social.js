@@ -5,6 +5,8 @@
 // (from Settings), the report dialog, an incoming challenge's banner over the menus, and the actions on another player's
 // profile. Information flat, taps panels and pills (Comic Chaos). The state and the calls: net/social.js.
 import { myGear } from '../../net/gear.js';
+import { myColor, pairStyle, theirColor } from '../../net/colors.js';
+import { START, paint } from '../colors.js';
 import { proTag } from '../../net/pro.js';
 import { loggedIn, acct } from '../../net/accounts.js';
 import {
@@ -105,10 +107,11 @@ export function renderChallenge() {
   const say = s.state === 'sending' ? 'Sending…' : s.state === 'pending' ? `Waiting for <b>${nm}</b>…` : s.state === 'accepted' ? 'Accepted! Starting…'
     : s.state === 'declined' ? `${nm} declined.` : s.state === 'expired' ? `No answer from ${nm}.` : s.state === 'cancelled' ? 'Challenge cancelled.' : s.state === 'error' ? esc(s.msg) : 'That challenge is closed.';
   const waiting = s.state === 'sending' || s.state === 'pending';
+  const pc = paint('X', myColor(), s.to ? theirColor(s.to) : START);
   return `<main class="scr setup chal-scr cc calm">
     <div class="bar">${waiting ? '' : back('so-done', 'Back', 'Back to Challenge a friend')}<div class="ttl"><b>Challenge</b></div></div>
     <div class="online-mid"><div class="menu-card">
-    <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X', myGear())}</span><b>VS</b><span class="pal O">${toon('O')}</span></div>
+    <div class="chvs" aria-hidden="true"><span class="pal X">${toon('X', myGear(), pc.X)}</span><b>VS</b><span class="pal O">${toon('O', null, pc.O)}</span></div>
     <p class="chname">${nm}</p>
     ${bubble(say, '', 'chsay')}
     <p class="chclock" aria-live="off">${s.state === 'pending' ? `<b class="sotime" data-exp="${s.exp}">${leftText(s.exp - t)}</b>` : '&nbsp;'}</p>

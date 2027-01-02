@@ -5,6 +5,7 @@ import { poolIds, poolLeft, poolRank, poolGuide } from './rules.js';
 import { REDUCED, state } from '../../ui/app.js';
 import { physResult, physTable } from '../../ui/physics.js';
 export { poolReplay as replay } from '../../ui/physics.js';
+import { COLORS } from '../../ui/colors.js';
 import { mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
@@ -176,6 +177,7 @@ function ball(c, X, Y, R, id, P, m, dim) {
   c.restore();
   if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(22,18,16,${dim.toFixed(3)})`; c.fill(); }   // (down in the hole: in its dark)
   c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(2, R * 0.2); c.strokeStyle = id === 'black' ? P.paper : P.ink; c.stroke();   // (the black: a paper edge, so it stands off the ink pockets)
+  if (fill === COLORS.green.c && !dim) { c.beginPath(); c.arc(X, Y, R * 1.18, 0, Math.PI * 2); c.lineWidth = Math.max(1.5, R * 0.16); c.strokeStyle = P.paper; c.stroke(); }   // (a green player's: a paper edge, or it is lost on the felt)
   if (id === 'black') { c.beginPath(); c.arc(X, Y, R + Math.max(1, R * 0.1), 0, Math.PI * 2); c.lineWidth = Math.max(1.2, R * 0.1); c.strokeStyle = P.ink; c.stroke(); }
 }
 // The table and everything on it. pos: where each ball is now (null: off the table); pop: { id, s, cue } a ball popping

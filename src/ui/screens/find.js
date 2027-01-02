@@ -11,6 +11,9 @@ import { fmtClock } from '../clock.js';
 import { RATINGS_ENABLED } from '../config.js';
 import { record } from './profile.js';
 import { myGear } from '../../net/gear.js';
+import { myColor, pairStyle } from '../../net/colors.js';
+import { START, paint } from '../colors.js';
+const seat = () => paint('X', myColor(), START);                 // (you at the left; whoever comes is not known yet)
 import { proSide } from '../../net/pro.js';
 import { seekMs } from '../../net/daily.js';
 import { acceptShuffle } from '../../net/social.js';
@@ -33,9 +36,9 @@ export function renderIntro() {
 export function renderFind() {
   const p = acct.profile || {}, me = esc(p.username || 'You'), rec = RATINGS_ENABLED ? `rating ${p.rating || 1200}` : `record ${record(p)}`;
   const back = `<div class="bar">${search.on ? '' : `<button class="back" data-act="menu" aria-label="Back to the main menu">${CHEV}Menu</button>`}<div class="ttl"><b>Random opponent</b></div></div>`;
-  const card = found => `<div class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
+  const card = found => `<div style="${pairStyle(seat())}" class="fmcard${found ? ' found' : ''}"><div class="fmside"><span class="fmface">${toon('X', myGear(), seat().X)}</span><b>${me}</b>${cap(rec, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
-      <div class="fmside">${found ? `<span class="fmface">${toon('O')}</span><b>Opponent</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>' + cap('searching', 'fmrec')}</div></div>`;
+      <div class="fmside">${found ? `<span class="fmface">${toon('O', null, seat().O)}</span><b>Opponent</b>${cap('found!', 'fmrec')}` : '<span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>' + cap('searching', 'fmrec')}</div></div>`;
   if (search.found) {
     return `<main class="scr setup acct-scr find-scr cc calm">${back}<div class="setup-box"><div class="searching found" role="status">${card(true)}
       <div class="fmshout">${rays()}${burstBadge('Match found!', 'y fmbang')}</div><p class="fmhint">${esc(net.msg || 'Loading the match…')}</p></div></div></main>`;
@@ -59,7 +62,7 @@ export function renderFind() {
 export function renderDailySeek() {
   const p = acct.profile || {}, me = esc(p.username || 'You');
   return `<main class="scr setup acct-scr find-scr dseek-scr cc calm"><div class="bar"><button class="back" data-act="play-go" aria-label="Back to the main menu">${CHEV}Back</button><div class="ttl"><b>Random opponent</b></div></div>
-    <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard"><div class="fmside"><span class="fmface">${toon('X', myGear())}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
+    <div class="setup-box"><div class="searching" role="status" aria-live="polite"><div class="fmcard" style="${pairStyle(seat())}"><div class="fmside"><span class="fmface">${toon('X', myGear(), seat().X)}</span><b>${me}</b>${cap(`record ${record(p)}`, 'fmrec')}</div>
       <span class="fmvs" aria-hidden="true">${burstSvg('VS', 'w', 120, 80, 40)}</span>
       <div class="fmside"><span class="fmface fmq" aria-hidden="true">?</span><b>Opponent</b>${cap('searching', 'fmrec')}</div></div>
       <div class="fmshout"><h2>Searching…</h2>${cap(`<span id="dswait">${fmtClock(seekMs())}</span>`, 'fmclock')}</div>

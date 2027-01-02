@@ -135,8 +135,8 @@ test('type sized to fit: shrunk in steps of 2 until it fits, never below the min
 test('the card is Comic Chaos: Bangers for the headline, Comic Neue for small text, an ink-outlined panel, bursts, no rematch code', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../../src/ui/sharecard.js', import.meta.url), 'utf8');
-  const pal = { x: 'X', o: 'O', sea: 'S', sea2: 'S2', stone: 'ST', bg: 'BG' };
-  assert.deepEqual(cardLook('win', 'X', pal), { top: 'X', bottom: 'O', rays: true, burst: 'O', word: 'X' }, 'a win: the loud page, rays');
+  const pal = { x: 'X', o: 'O', red: 'R', yellow: 'Y', sea: 'S', sea2: 'S2', stone: 'ST', bg: 'BG' };
+  assert.deepEqual(cardLook('win', 'X', pal), { top: 'R', bottom: 'Y', rays: true, burst: 'Y', word: 'R' }, 'a win: the loud page, rays');
   assert.deepEqual(cardLook('loss', 'X', pal), { top: 'S2', bottom: 'ST', rays: false, burst: '#ffffff', word: 'S' }, 'a loss: the loss page, blue, no rays');
   assert.equal(cardLook('draw', null, pal).top, 'BG'); assert.equal(cardLook('named', 'O', pal).word, 'O');
   assert.ok(LAYOUT.headSize >= 200, 'the one word reads in a small chat preview');

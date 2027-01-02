@@ -296,6 +296,14 @@
           "covers": [
             "hard-computer-feel"
           ]
+        },
+        {
+          "id": "your-player-color",
+          "title": "Your color",
+          "steps": "Play the computer as X, then as O: you are the same color both times. On staging, add ?unlock=blue* to the address and tap Use it, then judge the shiny sparkle on the board and in a mini-game.",
+          "covers": [
+            "player-color-unlock"
+          ]
         }
       ]
     },
@@ -2640,6 +2648,31 @@
             "on": "2026-12-22",
             "how": "The catalogue test holds neck to nine pieces with no medal, and the database rules refuse it; a look that had the medal stored reads as no neck piece."
           }
+        },
+        {
+          "id": "player-color-same",
+          "title": "You are the same color in every match",
+          "steps": [
+            "Play one match as X and one as O against the computer: you are red both times and the computer is yellow.",
+            "Play a friend: on your phone you are your own color and they are theirs. If you both have the same color, they show as yellow.",
+            "Two people on one phone: still X red and O yellow."
+          ],
+          "who": "claude",
+          "verified": {
+            "status": "partial",
+            "on": "2027-01-02",
+            "how": "Two phones in a browser against a test server, X and O, different and same colors, and screenshots of the mini-games. Not tried on a real iPhone."
+          }
+        },
+        {
+          "id": "player-color-unlock",
+          "title": "Unlocking and using a color",
+          "steps": [
+            "Profile, Your look, Color: twelve colors, each with what unlocks it when tapped.",
+            "On staging, add ?unlock=blue* to the address and tap Use it: you are shiny blue everywhere.",
+            "Judge the shiny sparkle on the board and in a mini-game."
+          ],
+          "who": "you"
         }
       ]
     },

@@ -263,8 +263,9 @@ function loadModel(read, oldTypes) {
     fld('Perks page', region(PERKSJS, /offer \? `(Free with [^`]*)`/, 'tpl', { date: '${FOUND_BY}' })),
   ]);
   sec('other', 'unlocked', 'New outfit unlocked', [   // (the card after a match: ui/unlocked.js)
-    fld('Wear one', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{many \? '[^']*' : '([^']*)'/, 'sq')),
-    fld('Wear several', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{many \? '([^']*)'/, 'sq')),
+    fld('Wear one', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{what === 'color' \? '[^']*' : many \? '[^']*' : '([^']*)'/, 'sq')),
+    fld('Wear several', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{what === 'color' \? '[^']*' : many \? '([^']*)'/, 'sq')),
+    fld('Use a color', region(UNLOCKED, /data-act="unlock-wear" autofocus>\$\{what === 'color' \? '([^']*)'/, 'sq')),
     fld('Not now', region(UNLOCKED, /data-act="unlock-ok">([^<]*)</, 'tpl')),
   ]);
   sec('other', 'credits', 'Credits', [

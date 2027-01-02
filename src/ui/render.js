@@ -34,7 +34,7 @@ import { renderQuick } from './screens/quickprof.js';
 import { renderBlocked, renderNotify, renderChallenge, renderChallengeBanner, renderFriend, renderHuman, renderMore, renderReport } from './screens/social.js';
 import { renderGames } from './screens/games.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
-import { hist, renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
+import { hist, pastSides, renderHistory, renderProfFriends, renderProfGear, renderProfHist, renderProfStats, renderProfile } from './screens/profile.js';
 import { renderSandbox, renderSandboxBoard } from './sandbox.js';
 import { renderGameSheet, renderSetup, tplCue } from './screens/setup.js';
 import { fitLineupArt, lineupOpen, renderLineup } from './lineup.js';
@@ -59,6 +59,7 @@ import { GAMES } from '../games/index.js';
 import { seriesRecord } from './series.js';
 import { playFlash } from './turns.js';
 import { syncGear } from '../net/gear.js';
+import { syncColors } from '../net/colors.js';
 import { watchApplePremium } from '../net/apple-premium.js';
 import { proWatch } from '../net/pro.js';
 import { stopSq } from './stops.js';
@@ -98,6 +99,7 @@ function renderNow() {
   syncFriendSearch(state.screen);
   watchApplePremium();                                         // sync once per signed-in app session and on StoreKit updates
   proWatch(render);                                             // (the premium tag's readings redraw the page as they land: net/pro.js)
+  syncColors(render, state.screen.startsWith('hreview') ? pastSides() : null);   // who is which color (net/colors.js)
   syncGear(render);                                             // who wears what (premium accessories: net/gear.js), before anything draws a character
   // The in-game menu belongs to the game's screens (the board and a square, live or under review after the
   // match): it closes when the screen leaves them (the results screen has no menu card to close it, so a

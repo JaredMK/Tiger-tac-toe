@@ -8,8 +8,8 @@ import { arcTally, lateAt, pips } from '../../ui/progress.js';
 // names which, by index here; a picture on a card is an index into that list). The names are for the result line and
 // the labels.
 export const PICS = [
-  { id: 'apple', name: 'an apple', pl: 'apples', c: 'color-mix(in srgb, var(--x) 55%, var(--purple))', g: '<path class="pf" d="M12 7.6c-1.5-1.3-3.7-1.4-5.1 0-2.1 2-2.1 5.5-.3 8.4 1.2 2 2.8 3.2 4 3h2.8c1.2.2 2.8-1 4-3 1.8-2.9 1.8-6.4-.3-8.4-1.4-1.4-3.6-1.3-5.1 0z"/><path class="pk" d="M12 7.6V4.8"/><path class="pl" d="M12.3 4.9c.4-1.6 1.6-2.5 3.4-2.4-.2 1.7-1.5 2.6-3.4 2.4z"/>' },
-  { id: 'pear', name: 'a pear', pl: 'pears', c: 'color-mix(in srgb, var(--green) 60%, var(--o-soft))', g: '<path class="pf" d="M12 5c-1.6 0-2.5 1.5-2.8 3.4-.3 1.9-2.7 3-2.7 5.9 0 3.3 2.5 5.4 5.5 5.4s5.5-2.1 5.5-5.4c0-2.9-2.4-4-2.7-5.9C14.5 6.5 13.6 5 12 5z"/><path class="pk" d="M12 5V2.6"/>' },
+  { id: 'apple', name: 'an apple', pl: 'apples', c: 'color-mix(in srgb, var(--cr) 55%, var(--purple))', g: '<path class="pf" d="M12 7.6c-1.5-1.3-3.7-1.4-5.1 0-2.1 2-2.1 5.5-.3 8.4 1.2 2 2.8 3.2 4 3h2.8c1.2.2 2.8-1 4-3 1.8-2.9 1.8-6.4-.3-8.4-1.4-1.4-3.6-1.3-5.1 0z"/><path class="pk" d="M12 7.6V4.8"/><path class="pl" d="M12.3 4.9c.4-1.6 1.6-2.5 3.4-2.4-.2 1.7-1.5 2.6-3.4 2.4z"/>' },
+  { id: 'pear', name: 'a pear', pl: 'pears', c: 'color-mix(in srgb, var(--green) 60%, var(--cy-soft))', g: '<path class="pf" d="M12 5c-1.6 0-2.5 1.5-2.8 3.4-.3 1.9-2.7 3-2.7 5.9 0 3.3 2.5 5.4 5.5 5.4s5.5-2.1 5.5-5.4c0-2.9-2.4-4-2.7-5.9C14.5 6.5 13.6 5 12 5z"/><path class="pk" d="M12 5V2.6"/>' },
   { id: 'star', name: 'a star', pl: 'stars', c: 'var(--gold)', g: '<path class="pf" d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.6l-5.6 3.2 1.3-6.2L3 9.3l6.3-.7z"/>' },
   { id: 'heart', name: 'a heart', pl: 'hearts', c: 'var(--mc5)', g: '<path class="pf" d="M12 20.4s-7.6-4.7-7.6-10.2A4.3 4.3 0 0 1 12 7.9a4.3 4.3 0 0 1 7.6 2.3c0 5.5-7.6 10.2-7.6 10.2z"/>' },
   { id: 'moon', name: 'a moon', pl: 'moons', c: 'var(--purple)', g: '<path class="pf" d="M14.5 3a8.6 8.6 0 1 0 6.2 15.6A7.4 7.4 0 0 1 14.5 3z"/>' },

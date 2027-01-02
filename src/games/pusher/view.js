@@ -288,7 +288,7 @@ function coinArt(c, x, y, R, kind, P) {
 }
 let sprites = null;
 function coinSprites(c, R, P) {                                       // the six coins (an owner's, plain and star), drawn once per size
-  const t = c.getTransform ? c.getTransform() : null, dpr = t && t.a > 0 ? t.a : 1, key = R.toFixed(2) + '|' + dpr;
+  const t = c.getTransform ? c.getTransform() : null, dpr = t && t.a > 0 ? t.a : 1, key = R.toFixed(2) + '|' + dpr + '|' + P.X + P.O;
   if (sprites && sprites.key === key) return sprites;
   sprites = null;
   try {

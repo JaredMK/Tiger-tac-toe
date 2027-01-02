@@ -252,6 +252,13 @@
         "$other": { ".validate": false }
       }
     },
+    "color": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('premium/' + $uid + '/on').val() === true && (!root.child('premium/' + $uid + '/until').exists() || root.child('premium/' + $uid + '/until').val() > now)))",
+        ".validate": "newData.isString() && newData.val().matches(/^(red|yellow|blue|green|purple|pink)[*]?$/)"
+      }
+    },
     "gearKeep": { "$uid": { ".read": "auth != null && auth.uid === $uid" } },
     "pro": {
       "$uid": {

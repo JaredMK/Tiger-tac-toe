@@ -25,8 +25,10 @@ import { lbVisible, premiumVisible, salesOpen } from '../../net/releases.js';
 import { gearMine, gearRefresh, playerGear } from '../../net/gear.js';
 import { gameCenterOn, gcNote } from '../../net/gamecenter.js';
 import { proTag } from '../../net/pro.js';
+import { COLORS, COLOR_IDS, colorKey, colorOf } from '../colors.js';
+import { myColor, theirColor } from '../../net/colors.js';
 import { GEAR_ITEMS, GEAR_SPOTS, SPOT_NAMES, gearIds, gearSvg } from '../gear.js';
-import { lockOn } from '../gearlocks.js';
+import { colorLock, lockOn } from '../gearlocks.js';
 import { duoOn } from '../duo.js';
 import { renderMini } from '../mini.js';
 import { renderPanels } from '../render.js';
@@ -107,6 +109,11 @@ export function histOpp() {
   if (!o || !o.uid || e.mode === 'local' || o.name === CPU_NAME || !acct.user || o.uid === acct.user.uid) return null;
   return { uid: String(o.uid), name: String(o.name || '?'), side: e.side === 'X' ? 'O' : e.side === 'O' ? 'X' : null };
 }
+// Whose the sides of the past game on show are (net/colors.js): this player's, and the other's account where it has one.
+export function pastSides() {
+  const e = hist && hist.entry, side = e && (e.side === 'X' || e.side === 'O') ? e.side : null, o = histOpp();
+  return { side, uid: o ? o.uid : null };
+}
 export function histActions() {
   const o = histOpp();
   if (!o || isBlocked(o.uid)) return '';
@@ -144,22 +151,28 @@ export function renderProfGear() {
   // A tab a class (hat, glasses, neck, hands, shoes; December 2026, five pieces each: one class on show at a time, so
   // the page still fits a screen), a dot on a tab whose class is worn; under them that class's cards, None first: one
   // of the six is always the pick.
-  const s = GEAR_SPOTS.includes(gearTab) ? gearTab : GEAR_SPOTS[0];
-  const tabs = `<div class="gtabs" role="tablist" aria-label="Accessory type">${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
-  const row = `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
+  const s = GEAR_SPOTS.includes(gearTab) ? gearTab : 'color', mc = myColor(), own = colorOf(mc);
+  const tabs = `<div class="gtabs" role="tablist" aria-label="What to change"><button class="gtab${s === 'color' ? ' on' : ''}" role="tab" aria-selected="${s === 'color'}" data-act="gear-tab" data-spot="color"><b>Color</b></button>${GEAR_SPOTS.map(t => `<button class="gtab${t === s ? ' on' : ''}" role="tab" aria-selected="${t === s}" data-act="gear-tab" data-spot="${t}"${look[t] ? ` aria-label="${SPOT_NAMES[t]}, wearing ${GEAR_ITEMS[look[t]].name}"` : ''}><b>${SPOT_NAMES[t]}</b>${look[t] ? '<i class="gdot" aria-hidden="true"></i>' : ''}</button>`).join('')}</div>`;
+  // The Color tab (January 2027): every color beside its shiny version, the one in use the pick.
+  const colorCard = v => {
+    const c = colorOf(v), on = v === mc, k = colorLock(v, mc, p), name = `${c.shiny ? 'Shiny ' : ''}${c.shiny ? COLORS[c.id].name.toLowerCase() : COLORS[c.id].name}`;
+    return `<button class="gcard gcol${on ? ' on' : ''}${k ? ' glock' : ''}${k && gearAsk === v ? ' ask' : ''}" data-act="color-set" data-item="${v}"${dis} role="radio" aria-checked="${on}" aria-label="${name}${k ? `, locked: ${k.text}${k.n !== null ? `, ${k.n} of ${k.goal}` : ''}` : ''}">${toon('O', null, c)}${k ? `${LOCK}<i class="glbar" aria-hidden="true"><u style="width:${Math.round(100 * (k.n || 0) / k.goal)}%"></u></i>` : ''}</button>`;
+  };
+  const row = s === 'color' ? `<div class="grow gcols" role="radiogroup" aria-label="Color">${COLOR_IDS.flatMap(id => [id, colorKey(id, true)]).map(colorCard).join('')}</div>` : `<div class="grow" role="radiogroup" aria-label="${SPOT_NAMES[s]}"><button class="gcard gnone${look[s] ? '' : ' on'}" data-act="gear-set" data-spot="${s}"${dis} role="radio" aria-checked="${!look[s]}" aria-label="No ${SPOT_NAMES[s].toLowerCase()}">${ghost('<path class="gno" d="M24 76 L76 24"/>')}</button>${gearIds(s).map(card).join('')}</div>`;
   // A box under the cards (always the same height) for how the locked one tapped is unlocked; empty until then.
-  const ask = prem && gearAsk && GEAR_ITEMS[gearAsk].spot === s ? lockFor(gearAsk, look, p) : null;
+  const ask = !prem || !gearAsk ? null : s === 'color' ? colorLock(gearAsk, mc, p) : GEAR_ITEMS[gearAsk] && GEAR_ITEMS[gearAsk].spot === s ? lockFor(gearAsk, look, p) : null;
   const how = !prem ? '' : `<p class="glhow" role="status">${ask ? `<span>${ask.text}${ask.n === null || ask.goal === 1 ? '' : ` (${ask.n} of ${ask.goal})`}</span>` : ''}</p>`;
   return page(toHub(p), 'Your look', '',
-    `<div class="gearpv gbig">${toon('X', myLook())}${toon('O', myLook())}</div><div class="grows">${tabs}${row}${how}</div>${prem ? '' : `<button class="btn go gearhint gearprem" data-act="prem-open">${salesOpen() ? 'Go premium' : 'About Premium'}</button>`}`, 'profgear');
+    `<div class="gearpv gbig">${toon('X', myLook(), own)}${toon('O', myLook(), own)}</div><div class="grows">${tabs}${row}${how}</div>${prem ? '' : `<button class="btn go gearhint gearprem" data-act="prem-open">${salesOpen() ? 'Go premium' : 'About Premium'}</button>`}`, 'profgear');
 }
 // Which class Your look shows (kept while the page is open; a tap on a tab: ui/input.js gear-tab).
-let gearTab = GEAR_SPOTS[0];
+let gearTab = 'color';
 const lockFor = (id, look, d) => lockOn(id, look, d, gearMine.keep);
-export function setGearTab(t) { if (!GEAR_SPOTS.includes(t)) return false; gearTab = t; gearAsk = null; return true; }
+export function setGearTab(t) { if (t !== 'color' && !GEAR_SPOTS.includes(t)) return false; gearTab = t; gearAsk = null; return true; }
 // A tap on a locked piece says what unlocks it and puts nothing on (true); any other tap clears that (false).
 const LOCK = '<svg class="glpad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3.2"/><rect x="4" y="10.5" width="16" height="11.5" rx="2" fill="currentColor"/></svg>';
 let gearAsk = null;
+export function colorLocked(v) { gearAsk = colorLock(v, myColor(), prof) ? v : null; return !!gearAsk; }
 export function gearLocked(id) { gearAsk = id && lockFor(id, myLook(), prof) ? id : null; return !!gearAsk; }
 export const SUB_SCREENS = ['profhist', 'profstats', 'proffriends', 'profgear'];
 const page = (backHtml, title, sub, body, keep, after = '', side = '') => `<main class="scr setup acct-scr prof-scr cc calm">
@@ -252,7 +265,7 @@ export function renderProfile() {
       ${gameCenterOn() ? `<section class="phsec" aria-label="Achievements">${go(panel('gc-open', 'Achievements', { cls: 'w', k: 3, aria: 'Achievements, in Game Center' }))}
         ${gcNote ? `<p class="hint center phnone" role="status">Sign in to Game Center in your iPhone's Settings first.</p>` : ''}</section>` : ''}
       ${premiumVisible() ? `<section class="phsec" aria-label="Your look">${go(panel('prof-gear', `Your look${premStar('prembadge')}`, { cls: 'g', k: 3, aria: isPremium() ? 'Your look, premium' : 'Your look, a premium feature' }))}
-        <div class="gearpv phgear">${toon('X', myLook())}${toon('O', myLook())}</div></section>
+        <div class="gearpv phgear">${toon('X', myLook(), colorOf(myColor()))}${toon('O', myLook(), colorOf(myColor()))}</div></section>
       <section class="phsec" aria-label="Premium features">${go(panel('perks', 'Premium features', { cls: 'k', k: 4 }))}</section>` : ''}`;     // (everything Premium gets you: ui/perks.js)
   } else {
     const loc = localOf(p, u, false);
@@ -263,7 +276,8 @@ export function renderProfile() {
   const heading = `<span class="prof-title" style="--n:${Math.max(6, (u ? u.username : own ? 'My Profile' : p.name || 'Profile').length)}"><span>${name}</span>${badge}</span>`;
   // Their X and O at the top right, wearing what they wear (December 2026, Jared).
   const look = p.error ? null : playerGear(own ? acct.user?.uid : p.uid, render);
-  const pals = p.error ? '' : `<span class="profpals" aria-hidden="true">${toonFit('X', look)}${toonFit('O', look)}</span>`;
+  const pc = colorOf(own ? myColor() : theirColor(p.uid, render));
+  const pals = p.error ? '' : `<span class="profpals" aria-hidden="true">${toonFit('X', look, pc)}${toonFit('O', look, pc)}</span>`;
   return page(`<button class="back" data-act="prof-back" aria-label="Back">${CHEV}${backLabel}</button>`, heading, !own && u ? joinedLine(u) : '',
     `${body}${own ? accountRow() : ''}`, 'profile', own ? deleteDialog() : '', pals);
 }

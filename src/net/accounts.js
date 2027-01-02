@@ -23,6 +23,7 @@ import { dailyAny, dailyClearCache, dailyFresh, dailyReset, listenDaily, openDai
 import { showNotice } from './moves.js';
 import { guardNew } from '../ui/input.js';
 import { pushAccount, pushStart, pushStop } from './push.js';
+import { colorReset, setMyColor } from './colors.js';
 import { gearReset, setGearKeep, setMyGear } from './gear.js';
 import { proReset } from './pro.js';
 export let acct = { user: null, profile: null, active: null, ready: false };   // the logged-in player (user null: a guest)
@@ -167,7 +168,7 @@ export function onAuthUser(u, again) {
   guestDailySync(u);
   premiumSync = null;
   acct = { user: uid ? { uid, email: u.email || '' } : null, profile: null, active: null, ready: !uid, admin: false, premium: null, applePremium: null, premiumReady: false };
-  gearReset(); proReset();
+  gearReset(); colorReset(); proReset();
   rememberAccount(!!uid);
   if (uid) firstOver();                                              // (an account logged in on this phone: never the first visit's menu again, ui/onboard.js)
   const c = cachedMe(); if (c && c.uid !== uid) { cacheMe(null); clearStats(); }    // a guest or another account now: the cached one goes
@@ -190,6 +191,7 @@ export function onAuthUser(u, again) {
       render();
     });
     listen('gear', gear => { setMyGear(gear); render(); });
+    listen('color', v => { setMyColor(v); render(); });
     listen('gearKeep', keep => { setGearKeep(keep); render(); });
     syncAccountPremium();
     for (const off of listenSocial(uid)) acctUnsubs.push(off);

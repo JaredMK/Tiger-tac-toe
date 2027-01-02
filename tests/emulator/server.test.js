@@ -3244,9 +3244,47 @@ test('early Premium: real signups and older accounts only, independent of admin 
   assert.equal((await boss.call('premiumGrant', { uid: m.uid, on: false })).on, true);
   assert.equal(await f.read(`pro/${m.uid}`), true);
   assert.equal((await f.read(`gear/${m.uid}`)).head, 'beanie');
+  await m.write(`color/${m.uid}`, 'blue*');
   await put(`applePremium/accounts/${m.uid}`, { token: 'example' });
   await m.call('deleteAccount', {});
-  for (const root of ['premium', 'pro', 'gear', 'applePremium/accounts']) assert.equal(await get(`${root}/${m.uid}`), null);
+  for (const root of ['premium', 'pro', 'gear', 'color', 'applePremium/accounts']) assert.equal(await get(`${root}/${m.uid}`), null);
+});
+
+test('a player\'s color: a member\'s to pick, for anyone to see while they are one', async () => {
+  const m = await freePlayer('Color_Mem'), o = await freePlayer('Color_Other');
+  await denied(m.write(`color/${m.uid}`, 'blue'), 'not a member');
+  await put(`premium/${m.uid}`, { on: true, at: 10, via: 'admin' });
+  await m.write(`color/${m.uid}`, 'blue');
+  await m.write(`color/${m.uid}`, 'purple*');
+  assert.equal(await o.read(`color/${m.uid}`), 'purple*');
+  for (const bad of ['mauve', 'blue**', '<b>', 7, { c: 'blue' }]) await denied(m.write(`color/${m.uid}`, bad), JSON.stringify(bad));
+  await denied(o.write(`color/${m.uid}`, 'red'), 'someone else\'s');
+  await put(`premium/${m.uid}/on`, false);
+  await denied(o.read(`color/${m.uid}`), 'hidden once Premium ends');
+  assert.equal(await m.read(`color/${m.uid}`), 'purple*', 'kept for a renewal');
+});
+
+test('crowned: the first sweep of a new day notes who led All time as the last one ended, and a new week\'s who led This week; once', async () => {
+  const a = await freePlayer('Crown_A'), b = await freePlayer('Crown_B'), t = Date.now();
+  const all = await get('lbAll'), day = '2026-12-20', wk = '2026-W51';
+  try {
+    await put('lbAll', { [a.uid]: { name: 'Crown_A', elo: 1300, n: 9, at: t }, [b.uid]: { name: 'Crown_B', elo: 1200, n: 9, at: t }, gone: { name: 'Gone', elo: 1300, n: 9, at: t } });
+    await put(`lbWeek/${wk}`, { [a.uid]: { name: 'Crown_A', w: 2, l: 0, d: 0 }, [b.uid]: { name: 'Crown_B', w: 5, l: 1, d: 0 } });
+    await put('meta/crowned', null);
+    await sweep();
+    const mark = await get('meta/crowned');
+    assert.ok(mark.day && mark.wk);
+    assert.equal(await get(`users/${a.uid}/top`), null, 'the first ever: the day noted, nobody crowned');
+    await put('meta/crowned', { day, wk });
+    await sweep();
+    assert.deepEqual(await get(`users/${a.uid}/top`), { day: { [day]: true } });
+    assert.deepEqual(await get(`users/${b.uid}/top`), { week: { [wk]: true } });
+    assert.equal(await get('users/gone'), null, 'never an account deleted since');
+    assert.deepEqual(await get('meta/crowned'), mark);
+    await put(`lbAll/${b.uid}/elo`, 1900);
+    await sweep();
+    assert.equal(await get(`users/${b.uid}/top/day`), null, 'the same day: nothing more');
+  } finally { await put('lbAll', all); await put(`lbWeek/${wk}`, null); }
 });
 
 test('expired Premium: no gear reads by others or writes, sweep clears the badge and retains Apple revision', async () => {

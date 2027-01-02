@@ -16,11 +16,12 @@ const minis = d => viewMinis(d.user, d.local, 'all');
 const opps = d => (d.oppsAll || []).filter(Boolean);
 const won = (d, ...at) => at.reduce((t, i) => t + ps(d).h[i].w, 0);        // squares won at these positions of the board
 const keys = o => Object.keys(o && typeof o === 'object' ? o : {}).length;
+const JARHEAD = ['jarhead', 'alien'];                                       // (Jared's two accounts)
 // The kinds of challenge: its words for a goal of n (and its third part), and how many the player has. None names a
 // mini-game: one can be voted out of the lineup (28 December 2026, Jared); `kind` counts every luck, skill or brain one.
 const KINDS = {
   play: [n => `Finish ${n} matches`, d => games(rec(d, 'all'))],
-  win: [n => `Win ${n} matches`, d => rec(d, 'all').wins],
+  win: [n => `Win ${n.toLocaleString('en-US')} matches`, d => rec(d, 'all').wins],
   people: [n => `Win ${n} matches against people`, d => rec(d, 'online').wins],
   random: [n => `Play ${n} games against random opponents`, d => (Number(d.user && d.user.rnd) || 0) + games(d.user)],   // (as Stranger Danger: ui/achievements.js)
   rivals: [n => `Beat ${n} different players`, d => opps(d).filter(o => o.wins).length],
@@ -51,6 +52,10 @@ const KINDS = {
   shutout: [n => `Win ${n} matches where your opponent gets no squares`, d => ps(d).so],
   shutPeople: [n => `Win ${n} matches against people who get no squares`, d => readStats(d.user && d.user.pso).so],
   comeback: [n => `Win ${n} times after your opponent reaches match point first`, d => ps(d).cb],
+  // (the three below: shiny colors. Crowned by the server as each New York day and week ends: functions/index.js crown)
+  topDay: [n => s(n, 'Be #1 on the All time leaderboard at the end of a day', 'Be #1 on the All time leaderboard at the end of # days'), d => keys(d.user && d.user.top && d.user.top.day)],
+  topWeek: [n => s(n, 'Finish a week #1 on the This week leaderboard', 'Finish # weeks #1 on the This week leaderboard'), d => keys(d.user && d.user.top && d.user.top.week)],
+  jarhead: [() => 'Beat Jarhead, who made this game', d => opps(d).filter(o => o.wins && JARHEAD.includes(String(o.name).toLowerCase())).length],
   point: [n => `Reach match point first and win, ${n} times`, d => ps(d).mp.w],
 };
 // Each piece's kind, goal and, for `kind`, which (`across`: the line, core/playerstats.js LINES).
@@ -68,10 +73,21 @@ export const GEAR_CHALLENGES = {
   boots: ['across', 10, 2], sneakers: ['play', 200], skates: ['diag', 20], flippers: ['corners', 100], slippers: ['draws', 1],
   hightops: ['kind', 50, 'skill'], western: ['comeback', 10], biker: ['row', 10], twotone: ['both', 50], platforms: ['invite', 5],
 };
-export const challengeText = id => { const c = GEAR_CHALLENGES[id]; return c ? KINDS[c[0]][0](c[1], c[2]) : ''; };
+// The colors (January 2027, Jared; ui/colors.js): each one plain and shiny ('blue*'), red everyone's from the start. Hard
+// ones, the shiny ones harder still and out of the ordinary.
+export const COLOR_CHALLENGES = {
+  'red*': ['win', 1000],
+  yellow: ['asO', 250], 'yellow*': ['topDay', 1],
+  blue: ['rivals', 25], 'blue*': ['topWeek', 1],
+  green: ['people', 250], 'green*': ['rowPeople', 20],
+  purple: ['comeback', 25], 'purple*': ['shutPeople', 100],
+  pink: ['master', 15], 'pink*': ['jarhead', 1],
+};
+const challengeOf = id => GEAR_CHALLENGES[id] || COLOR_CHALLENGES[id];
+export const challengeText = id => { const c = challengeOf(id); return c ? KINDS[c[0]][0](c[1], c[2]) : ''; };
 // How far along (never past the goal); null while the stats are not in.
 export function challengeCount(id, d) {
-  const c = GEAR_CHALLENGES[id];
+  const c = challengeOf(id);
   if (!c || !d || !d.user) return null;
   return Math.min(c[1], Math.max(0, Math.floor(KINDS[c[0]][1](d, c[2])) || 0));
 }
@@ -83,4 +99,11 @@ export function lockOn(id, look, d, keep) {
   if (!it || (look && look[it.spot] === id) || (keep && keep[id] === true)) return null;
   const n = challengeCount(id, d), goal = GEAR_CHALLENGES[id][1];
   return n !== null && n >= goal ? null : { text: challengeText(id), n, goal };
+}
+// The same for a color ('blue', 'blue*'): `on` the one in use, theirs already.
+export function colorLock(id, on, d) {
+  const c = COLOR_CHALLENGES[id];
+  if (!c || id === on) return null;
+  const n = challengeCount(id, d);
+  return n !== null && n >= c[1] ? null : { text: challengeText(id), n, goal: c[1] };
 }

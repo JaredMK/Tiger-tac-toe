@@ -11,7 +11,7 @@ export const TTT_T = { stroke2: 130, line: 480, won: 600 };
 // The mark as it is being drawn: the character's own strokes one at a time (its outlines under both its fills, so the
 // X's crossing looks as the finished character's does), then its face. Drawn through, it is the character exactly.
 export function drawnMark(p) {
-  const g = toonG(p), face = g.slice(g.indexOf('<g class="eyes"'));
+  const g = toonG(p), face = g.slice(g.search(/<g class="(shn|eyes)"/));
   const parts = p === 'X' ? ['M22 20 L78 80', 'M78 20 L22 80'].map((d, k) => c => `<path class="${c} s${k + 1}" pathLength="1" d="${d}"/>`)
     : [c => `<path class="${c} s1" pathLength="1" d="M50 18a32 32 0 1 1 0 64a32 32 0 1 1 0-64"/>`];   // (the ring from its top, clockwise; paths throughout: pathLength is honoured on a path everywhere)
   return `<svg class="pc p${p} tttmk" viewBox="0 0 100 100" aria-hidden="true">${parts.map(s => s('ol')).join('')}${parts.map(s => s('fl')).join('')}<g class="tttface">${face}</g></svg><b class="sr">${esc(p)}</b>`;

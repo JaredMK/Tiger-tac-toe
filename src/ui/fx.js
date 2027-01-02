@@ -156,7 +156,7 @@ export function myTurnStop() {
   fx.myturn.stopped = true;
 }
 // A quick spray of confetti from a point (an element's middle, else the screen's), in the players' colors.
-const CONF = ['var(--x)', 'var(--o)', 'var(--sky, #58a8cf)', 'var(--paper, #fff8e8)', '#4e9d3a'];
+const CONF = ['var(--cr)', 'var(--cy)', 'var(--sky, #58a8cf)', 'var(--paper, #fff8e8)', '#4e9d3a'];
 export function confetti(n = 24, from) {
   if (!FX_ON()) return;
   const count = Math.round(n * ANIM.fx);

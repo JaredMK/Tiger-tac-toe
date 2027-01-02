@@ -84,8 +84,8 @@ export function toonSvg(p, pal) {
 }
 export const toonUrl = (p, pal) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(toonSvg(p, pal));
 // The colors, from the page's style tokens (styles.css :root), with the same values as fallbacks.
-const FALLBACK = { bg: '#f4e6c8', paper: '#fff8e8', panel2: '#efe0bf', ink: '#161210', muted: '#6b5a45', x: '#e5432a', o: '#f6c21b', xs: '#f9c7b6', os: '#fbe39a', green: '#4e9d3a', sea: '#3f8fbf', sea2: '#58a8cf', stone: '#d9c7a6' };
-const TOKEN = { bg: '--bg', paper: '--paper', panel2: '--panel-2', ink: '--ink', muted: '--muted', x: '--x', o: '--o', xs: '--x-soft', os: '--o-soft', green: '--green', sea: '--sea', sea2: '--sea-2', stone: '--stone' };
+const FALLBACK = { bg: '#f4e6c8', paper: '#fff8e8', panel2: '#efe0bf', ink: '#161210', muted: '#6b5a45', x: '#e5432a', o: '#f6c21b', red: '#e5432a', yellow: '#f6c21b', xs: '#f9c7b6', os: '#fbe39a', green: '#4e9d3a', sea: '#3f8fbf', sea2: '#58a8cf', stone: '#d9c7a6' };
+const TOKEN = { bg: '--bg', paper: '--paper', panel2: '--panel-2', ink: '--ink', muted: '--muted', x: '--x', o: '--o', red: '--cr', yellow: '--cy', xs: '--x-soft', os: '--o-soft', green: '--green', sea: '--sea', sea2: '--sea-2', stone: '--stone' };
 export function palette() {
   const pal = Object.assign({}, FALLBACK);
   try {
@@ -105,10 +105,10 @@ export const LAYOUT = {
 };
 // The card's colors by its outcome: the page (two colors either side of a slant, or one), rays or none, the burst and its word.
 export function cardLook(outcome, winner, pal) {
-  if (outcome === 'win') return { top: pal.x, bottom: pal.o, rays: true, burst: pal.o, word: pal.x };
+  if (outcome === 'win') return { top: pal.red, bottom: pal.yellow, rays: true, burst: pal.yellow, word: pal.red };
   if (outcome === 'loss') return { top: pal.sea2, bottom: pal.stone, rays: false, burst: '#ffffff', word: pal.sea };
-  if (outcome === 'named') return { top: pal.x, bottom: pal.o, rays: true, burst: '#ffffff', word: winner === 'O' ? pal.o : pal.x };
-  return { top: pal.bg, bottom: pal.bg, rays: false, burst: '#ffffff', word: pal.x };
+  if (outcome === 'named') return { top: pal.red, bottom: pal.yellow, rays: true, burst: '#ffffff', word: winner === 'O' ? pal.o : pal.x };
+  return { top: pal.bg, bottom: pal.bg, rays: false, burst: '#ffffff', word: pal.red };
 }
 
 // ----- the drawing (the browser only) -----
@@ -239,7 +239,7 @@ export function paintCard(ctx, d, pal, imgs) {
   // the foot: the logo, and where to get the game
   ctx.font = font(LG, L.logoSize); const lw = ctx.measureText('TIC TAC CHAOS').width;
   ctx.font = `bold ${L.tagSize}px ${PH}`; const tw = ctx.measureText(L.tag).width + 56, all = lw + 34 + tw, x0 = cx - all / 2;
-  outlined(ctx, 'TIC TAC CHAOS', x0 + lw / 2, L.footY + L.logoSize * 0.36, L.logoSize, pal.o, pal, 12, [3, 5]);
+  outlined(ctx, 'TIC TAC CHAOS', x0 + lw / 2, L.footY + L.logoSize * 0.36, L.logoSize, pal.yellow, pal, 12, [3, 5]);
   box(ctx, x0 + lw + 34, L.footY - L.tagH / 2, tw, L.tagH, [4, 4, 4, 4], '#ffffff', pal, 6);
   ctx.font = `bold ${L.tagSize}px ${PH}`; ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(L.tag, x0 + lw + 34 + tw / 2, L.footY + 2);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

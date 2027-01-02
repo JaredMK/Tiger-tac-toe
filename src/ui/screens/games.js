@@ -13,26 +13,31 @@ import { incomingRows } from './social.js';
 import { esc, menuNote, state } from '../app.js';
 import { CHEV, CPU_ICON, toon } from '../art.js';
 import { render } from '../render.js';
+import { myColor, pairStyle, theirColor } from '../../net/colors.js';
+import { START, paint } from '../colors.js';
 import { panel } from '../comic.js';
 import { boardSnap } from '../../core/ai.js';
 
 const back = (act, label, aria) => `<button class="back" data-act="${act}" aria-label="${aria || label}">${CHEV}${label}</button>`;
 // A 3x3 of the board: who holds each square (the history snapshot's look, small), and a light tint where a side is
 // ahead in a square still open (boardSnap's 'x'/'o').
+// A row in its own match's colors, as its board will show them (ui/colors.js).
+const rowColors = (me, uid) => paint(me === 'O' ? 'O' : 'X', myColor(), uid ? theirColor(uid, render) : START);
 const snap = sq => `<span class="dgsnap" aria-hidden="true">${String(sq || '.........').split('').slice(0, 9).map(c => `<i class="${c === 'X' ? 'X' : c === 'O' ? 'O' : c === 'x' ? 'lX' : c === 'o' ? 'lO' : ''}"></i>`).join('')}</span>`;
 const RES = { win: 'You won', loss: 'You lost', draw: 'Draw' };
 const kindTag = k => k === 'daily' ? '' : `<i class="dgkind ${k}">${k === 'live' ? 'Live' : 'Computer'}</i>`;   // (every game is daily now: only Live and Computer are tagged)
 export function gameRow(g, t = now()) {
+  const pc = rowColors(g.side, g.opp), st = ` style="${pairStyle(pc)}"`;
   if (dailyUnseen(g)) {                                           // the other side's last move ended it: nothing of the result here (no words, no score, no final board): it is watched first
-    return `<div class="dgrow mine dgend"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}: they made the last move. Watch it">
-      ${snap('')}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${kindTag('daily')}</span><small><b class="dgurg">They moved · game over</b></small></span><b class="dgsc dgwatch">Watch</b></button></div>`;
+    return `<div class="dgrow mine dgend"${st}><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}: they made the last move. Watch it">
+      ${snap('')}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side, null, pc[g.side])}</i>vs ${esc(g.oppName)}${kindTag('daily')}</span><small><b class="dgurg">They moved · game over</b></small></span><b class="dgsc dgwatch">Watch</b></button></div>`;
   }
   const sub = g.over ? `${RES[g.over.res] || 'Over'}${g.over.how === 'timeout' ? ' · missed turns' : g.over.how === 'resign' ? ' · resigned' : ''}`
     : g.turn === 'me' ? `<b class="dgurg${g.dl && g.dl - t < 2 * 3600000 ? ' low' : ''}">Your turn · ${leftText(g.dl ? g.dl - t : null)}</b>`
     : `Their turn · moved ${agoText(t, g.upd)}`;
   const warn = !g.over && g.turn === 'me' && g.miss >= 1 ? '<span class="dgwarn">1 miss: miss again and you lose</span>' : '';
-  return `<div class="dgrow${g.turn === 'me' && !g.over ? ' mine' : ''}"><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}">
-      ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side)}</i>vs ${esc(g.oppName)}${g.over ? '' : kindTag('daily')}</span><small>${sub}</small>${warn}</span></button>
+  return `<div class="dgrow${g.turn === 'me' && !g.over ? ' mine' : ''}"${st}><button class="dgopen" data-act="daily-open" data-id="${esc(g.id)}" aria-label="Your daily game against ${esc(g.oppName)}">
+      ${snap(g.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${g.side}" aria-hidden="true">${toon(g.side, null, pc[g.side])}</i>vs ${esc(g.oppName)}${g.over ? '' : kindTag('daily')}</span><small>${sub}</small>${warn}</span></button>
       ${g.over && g.opp ? `<button class="pk sopill" data-act="so-rematch" data-uid="${esc(g.opp)}" data-name="${esc(g.oppName)}" aria-label="Rematch ${esc(g.oppName)}: a daily challenge">Rematch</button>` : ''}${g.over ? `<button class="dgx" data-act="daily-ack" data-id="${esc(g.id)}" aria-label="Dismiss the finished game against ${esc(g.oppName)}">×</button>` : ''}</div>`;
 }
 
@@ -57,7 +62,7 @@ function liveRead(g) {
     const opp = g.me === 'X' ? 'O' : 'X';
     const before = JSON.stringify(liveInfo[g.id]);
     liveInfo[g.id] = { at: liveInfo[g.id].at, turn: p.status !== 'playing' ? 'over' : st && st.turn ? (st.turn === g.me ? 'me' : 'them') : null,
-      opp: (p.players && p.players[opp] && p.players[opp].name) || '', sq: st && Array.isArray(st.squares) ? boardSnap(st.squares) : '' };
+      opp: (p.players && p.players[opp] && p.players[opp].name) || '', uid: (p.players && p.players[opp] && !p.players[opp].bot && p.players[opp].uid) || null, sq: st && Array.isArray(st.squares) ? boardSnap(st.squares) : '' };
     if (JSON.stringify(liveInfo[g.id]) !== before) render();
   }).catch(() => {});
 }
@@ -85,13 +90,14 @@ function liveRow(lg) {
   liveRead(lg);
   const li = liveInfo[lg.id] || {};
   const sub = li.turn === 'me' ? '<b class="dgurg">Your turn</b>' : li.turn === 'them' ? 'Their turn' : li.turn === 'over' ? 'Over' : 'In progress';
-  const busy = resumeBusy ? ' disabled' : '';
-  return `<div class="dgrow${li.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="live-open"${busy} aria-label="Your live match${li.opp ? ` against ${esc(li.opp)}` : ''}">
-      ${snap(li.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${lg.me}" aria-hidden="true">${toon(lg.me)}</i>vs ${esc(li.opp || 'your opponent')}${kindTag('live')}</span><small>${sub}</small></span></button></div>`;
+  const busy = resumeBusy ? ' disabled' : '', pc = rowColors(lg.me, li.uid);
+  return `<div class="dgrow${li.turn === 'me' ? ' mine' : ''}" style="${pairStyle(pc)}"><button class="dgopen" data-act="live-open"${busy} aria-label="Your live match${li.opp ? ` against ${esc(li.opp)}` : ''}">
+      ${snap(li.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${lg.me}" aria-hidden="true">${toon(lg.me, null, pc[lg.me])}</i>vs ${esc(li.opp || 'your opponent')}${kindTag('live')}</span><small>${sub}</small></span></button></div>`;
 }
 function cpuRow(c) {
-  return `<div class="dgrow${c.turn === 'me' ? ' mine' : ''}"><button class="dgopen" data-act="continue" aria-label="Your game against the computer">
-      ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me)}</i>vs <i class="dgcpu">${CPU_ICON}</i>Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span></button></div>`;
+  const pc = rowColors(c.me, null);
+  return `<div class="dgrow${c.turn === 'me' ? ' mine' : ''}" style="${pairStyle(pc)}"><button class="dgopen" data-act="continue" aria-label="Your game against the computer">
+      ${snap(c.sq)}<span class="dgtx"><span class="dgnm"><i class="dgme ${c.me}" aria-hidden="true">${toon(c.me, null, pc[c.me])}</i>vs <i class="dgcpu">${CPU_ICON}</i>Computer${kindTag('cpu')}</span><small>${c.turn === 'me' ? '<b class="dgurg">Your turn</b>' : "Computer's turn"}</small></span></button></div>`;
 }
 const seekRow = () => `<div class="dgrow dgseek"><span class="dgopen ro"><span class="dgsnap spin" aria-hidden="true"></span><span class="dgtx"><span class="dgnm">Random match</span><small>Looking for an opponent</small></span></span>
     <button class="pk sopill" data-act="daily-unseek" aria-label="Stop looking for a daily opponent">Cancel</button></div>`;

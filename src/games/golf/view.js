@@ -6,6 +6,7 @@ import { REDUCED, state } from '../../ui/app.js';
 import { render } from '../../ui/render.js';
 import { physResult, physTable, physThumb } from '../../ui/physics.js';
 export { physReplay as replay } from '../../ui/physics.js';
+import { COLORS } from '../../ui/colors.js';
 import { mixCol, outlined, rr, runColors } from '../../ui/runner.js';
 export { physicsSounds as sounds } from '../../ui/physics.js';
 
@@ -257,6 +258,7 @@ function ball(c, X, Y, R, p, P, m, dim) {
   c.restore();
   if (dim > 0) { c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.fillStyle = `rgba(22,18,16,${dim.toFixed(3)})`; c.fill(); }
   c.beginPath(); c.arc(X, Y, R, 0, Math.PI * 2); c.lineWidth = Math.max(2, R * 0.24); c.strokeStyle = P.ink; c.stroke();
+  if (P[p] === COLORS.green.c && !dim) { c.beginPath(); c.arc(X, Y, R * 1.18, 0, Math.PI * 2); c.lineWidth = Math.max(1.5, R * 0.16); c.strokeStyle = P.paper; c.stroke(); }   // (a green player's: a paper edge, or it is lost on the grass)
 }
 // The flag: its pole up from the cup with the pennant on its top, over its own shadow. lift (0..1): drawn out of the
 // cup and held up, see-through, so a ball at the cup is never hidden; wave: the pennant's tip thrown about.

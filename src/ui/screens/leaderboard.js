@@ -99,5 +99,5 @@ export function renderLeaderboard() {
 }
 
 // The trophy on the main menu's top row (ui/screens/menu.js menuTop).
-export const TROPHY = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill="var(--o)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 8H5c0 4 2 6 5 6M23 8h4c0 4-2 6-5 6" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M16 18v5M11 27h10l-1-4h-8z" fill="var(--o)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+export const TROPHY = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M9 5h14v6a7 7 0 0 1-14 0z" fill="var(--cy)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 8H5c0 4 2 6 5 6M23 8h4c0 4-2 6-5 6" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M16 18v5M11 27h10l-1-4h-8z" fill="var(--o)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 export const trophyButton = () => !lbVisible() ? '' : `<button class="btn lbbtn" data-act="leaderboard" aria-label="Leaderboard">${TROPHY}</button>`;

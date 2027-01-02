@@ -54,7 +54,7 @@ test('tappable panels are 44 px or more, skewed, shadowed and press in; informat
   assert.match(rule('.cc .pn:active:not(:disabled)'), /translate\(4px, 4px\)/);
   assert.match(rule('.cc .soon'), /height: 44px/);
   for (const sel of ['.cc .bub', '.cc .cap', '.cc .soon']) { const r = rule(sel); assert.ok(r, sel); assert.doesNotMatch(r, /box-shadow|skew/, `${sel}: flat`); }
-  assert.match(CSS, /\.cc \.pn\.on[^{]*\{[^}]*background: var\(--ink\); color: var\(--o\)/, 'selected: ink and yellow');
+  assert.match(CSS, /\.cc \.pn\.on[^{]*\{[^}]*background: var\(--ink\); color: var\(--cy\)/, 'selected: ink and yellow');
 });
 
 test('no display type under 16 px in the comic stylesheet', () => {
