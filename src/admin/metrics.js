@@ -10,7 +10,7 @@
 
 export const GAP = 30 * 60000;                 // a session ends after this long with nothing from the device
 export const LIVE_MS = 3 * 3600000;
-export const DAILY_LIVE_MS = 90 * 86400000;     // a daily game (3 days a move): unfinished only after 90 days with no end (as long as its row is kept)            // a match started this long ago and never ended was left unfinished
+export const DAILY_LIVE_MS = 90 * 86400000;     // a daily game (48 hours a move): unfinished only after 90 days with no end (as long as its row is kept)            // a match started this long ago and never ended was left unfinished
 export const ABANDONED = ['resign', 'timeout', 'left', 'closed'];   // (closed, December 2026: a local match whose page or app went away part way, reported when the device next opens)
 export const MODE_GROUP = { cpu: 'cpu', local: 'friend', friend: 'friend', daily: 'friend', match: 'find', bot: 'find', casual: 'find', ranked: 'find', chaos: 'other', cvc: 'other' };
 export const GROUP_LABEL = { cpu: 'vs Computer', friend: 'Friend', find: 'Find Match', other: 'Other' };

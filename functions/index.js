@@ -2863,7 +2863,7 @@ async function sendChallenge(req) {
   const [blocked, friends, outs] = await Promise.all([blockedEither(uid, to), areFriends(uid, to), db.ref(`challengesOut/${uid}`).get().then(s => s.val() || {})]);
   const may = SOC.challengeAllowed({ privacy: null, blocked, friends });
   if (!may.ok) return { ok: false, reason: may.reason, name: toName };
-  const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, 3 days a move, or a live one now)
+  const kind = req.data && req.data.kind === 'daily' ? 'daily' : 'live';   // (December 2026: a daily game, 48 hours a move, or a live one now)
   if (kind === 'daily') {
     if (E.cmpVersion(client.v, SOC.DAILY_CODE_MIN_CLIENT) < 0) return { ok: false, reason: 'update' };
     if ((await dailyRunning(uid)) >= SOC.DAILY_MAX) return { ok: false, reason: 'dmax' };

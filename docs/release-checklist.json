@@ -5313,10 +5313,10 @@
         },
         {
           "id": "daily-72-hours",
-          "title": "Daily games: 72 hours a move",
+          "title": "Daily games: 48 hours a move",
           "steps": [
-            "Start a new daily game: the clock starts at 72 hours, and the challenge and invite screens say 3 days a move.",
-            "Miss a turn: it passes to the other player, who gets a full 72 hours. Miss two in a row and you forfeit. A move in between starts the count again.",
+            "Start a new daily game: the clock starts at 48 hours, and the challenge and invite screens say 48 hours a move.",
+            "Miss a turn: it passes to the other player, who gets a full 48 hours. Miss two in a row and you forfeit. A move in between starts the count again.",
             "A daily game begun before this change keeps its 24 hours a move until it ends."
           ],
           "who": "claude",

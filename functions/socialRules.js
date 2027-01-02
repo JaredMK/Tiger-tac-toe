@@ -23,7 +23,7 @@ const SEARCH_PER_MIN = 20, SOCIAL_PER_MIN = 20, CHALLENGE_PER_MIN = 6, PREPORT_P
 const PRIVACY = ['everyone', 'friends', 'none'];
 const REPORT_WHY = { name: 'Offensive username', cheating: 'Cheating', harassment: 'Harassment or spam', other: 'Something else' };
 const NOTE_MAX = 300, TOKENS_MAX = 10;
-// Daily games (December 2026, docs/daily-games-design.md): 3 days a move (core/timer.js 'd3'), started from a daily challenge
+// Daily games (December 2026, docs/daily-games-design.md): 48 hours a move (core/timer.js 'd2'), started from a daily challenge
 // (open DAILY_CHALLENGE_MS), at most DAILY_MAX running a player; each player's list daily/{uid}/{game} (dailyEntry, the
 // server's; the owner writes only `seen`); a finished one kept DAILY_KEEP_MS; the reminder DAILY_REMIND_MS before a deadline.
 const DAILY_CHALLENGE_MS = 72 * 3600 * 1000, DAILY_MAX = 30, DAILY_KEEP_MS = 14 * 86400 * 1000, DAILY_REMIND_MS = 2 * 3600 * 1000;
@@ -37,7 +37,7 @@ function remindEntry(dl, uid, side, t, n = 0) {
   return null;
 }
 const DAILY_MIN_CLIENT = '1.42.0';                  // the first page and app with daily games: an older one is never dealt one
-const DAILY_TIMER = 'd3';
+const DAILY_TIMER = 'd2';
 const DAILY_CODE_MIN_CLIENT = '1.43.0';             // the first page and app with daily codes and Daily Random (Play Human, December 2026)
 // A player's entry for one daily game, from the match as it stands (pub: its players; st: its state): who they play, their
 // side, whose turn and its deadline, the moves made, the board (who holds each square: 'X', 'O' or '.'), the result once over.
@@ -93,10 +93,10 @@ function pushText(kind, name, x) {
   if (kind === 'turn') return { title: 'Your move', body: x && x.n > 1 ? `Your move against ${n}. ${x.n} games are waiting for you.` : `Your move against ${n}.` };
   if (kind === 'dstart') {                                      // a daily game began (a challenge accepted, a code joined, Daily Random paired): who, and whose move
     const go = x && x.mine ? 'Your move.' : `${n} moves first.`;
-    if (x && x.how === 'random') return { title: 'Daily game found', body: `You're playing ${n}: 3 days a move. ${go}` };
+    if (x && x.how === 'random') return { title: 'Daily game found', body: `You're playing ${n}: 48 hours a move. ${go}` };
     return { title: x && x.how === 'code' ? `${n} joined your daily game` : `${n} accepted your challenge`, body: `Game on. ${go}` };
   }
-  if (kind === 'dpaired') return { title: 'Daily game found', body: `You're playing ${n}: 3 days a move.` };
+  if (kind === 'dpaired') return { title: 'Daily game found', body: `You're playing ${n}: 48 hours a move.` };
   if (kind === 'remind') {                                      // x.left: the ms left (2 hours, then 10 minutes)
     const left = x && x.left > 0 ? x.left : DAILY_REMINDS[0], last = left <= DAILY_REMINDS[DAILY_REMINDS.length - 1];
     return { title: last ? 'Last call!' : 'Time is running out', body: `${remindLeft(left)} left to move against ${n}.` };

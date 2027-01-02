@@ -2913,12 +2913,12 @@ test('Drop a Pin online: the next photo is one neither player has had, in anothe
   for (const p of [g.a, g.b]) { const l = E.readWords(await get(`words/${p.uid}`)).p; assert.ok(l.slice(0, 2).includes(m.ph)); }
   await denied(me.read(`words/${me.uid}`), 'no phone reads the list');
 });
-test('a daily challenge: open 3 days, a push; accepted, the match is made at once (3 days a move, no room), on both players\' lists; an older client is refused', async () => {
+test('a daily challenge: open 3 days, a push; accepted, the match is made at once (48 hours a move, no room), on both players\' lists; an older client is refused', async () => {
   const { a, b, r, gid, pub, st } = await dailyGame('Dy_Ann', 'Dy_Bob');
   assert.ok(r.exp - Date.now() > 71 * 3600000, 'three days to answer');
   assert.ok((await pushes(b.uid, 'dchallenge')).length, 'the recipient pushed');
-  assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd3'); assert.equal(pub.room, undefined, 'no room');
-  assert.equal(st.timer.kind, 'daily'); assert.ok(st.timer.deadline - Date.now() > 71.9 * 3600000, '3 days for the first move');
+  assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd2'); assert.equal(pub.room, undefined, 'no room');
+  assert.equal(st.timer.kind, 'daily'); assert.ok(st.timer.deadline - Date.now() > 47.9 * 3600000, '48 hours for the first move');
   const da = await a.read(`daily/${a.uid}/${gid}`), db = await b.read(`daily/${b.uid}/${gid}`);
   assert.equal(da.oppName, 'Dy_Bob'); assert.equal(db.oppName, 'Dy_Ann');
   assert.deepEqual([da.turn, db.turn].sort(), ['me', 'them']); assert.equal(da.sq, '.........');
@@ -2946,7 +2946,7 @@ test('a daily game: a missed turn passes it (a new day for the other side, pushe
   const m1 = await dayPasses(gid, O);
   assert.equal(m1.ok, true, JSON.stringify(m1));
   let st = JSON.parse((await get(`games/${gid}/pub`)).state);
-  assert.equal(st.turn, 'O'); assert.equal(st.timer.streak.X, 1); assert.ok(st.timer.deadline - Date.now() > 71.9 * 3600000, 'O has a whole 3 days');
+  assert.equal(st.turn, 'O'); assert.equal(st.timer.streak.X, 1); assert.ok(st.timer.deadline - Date.now() > 47.9 * 3600000, 'O has a whole 48 hours');
   assert.equal((await get(`daily/${X.uid}/${gid}`)).miss, 1, 'X warned: one miss');
   assert.ok((await pushes(X.uid, 'missed')).length, 'the misser told'); assert.ok((await pushes(O.uid, 'turn')).length, 'the other: your move');
   assert.ok((await get(`dailyDue/${gid}`)).at > Date.now(), 'a reminder set for O\'s turn');
@@ -3053,7 +3053,7 @@ test('a daily game\'s start: the one who was not on screen is told who is in and
   const hp = await pushes(h.uid, 'dstart');
   assert.equal(hp.length, 1, 'the host, away, is told'); assert.match(hp[0].title, /Ds_Gst joined your daily game/);
 });
-test('a daily code: an account with a username; joined, a daily game for the two (3 days a move), the room pointing at it; a guest is refused', async () => {
+test('a daily code: an account with a username; joined, a daily game for the two (48 hours a move), the room pointing at it; a guest is refused', async () => {
   const h = await player('Kd_Host'), g = await player('Kd_Gst'), guest = await player('Kd_NoName', { noName: true });   // (an account with no username yet)
   assert.equal((await guest.call('openRoom', { name: 'Anon', kind: 'daily', setup: { hostPick: 'random' } })).reason, 'username');
   const o = await h.call('openRoom', { name: 'Kd_Host', side: 'X', kind: 'daily', setup: { hostPick: 'random' } });
@@ -3063,7 +3063,7 @@ test('a daily code: an account with a username; joined, a daily game for the two
   const j = await g.call('joinRoom', { code: o.code, name: 'Kd_Gst' });
   assert.deepEqual([j.ok, j.status, j.daily], [true, 'playing', true], JSON.stringify(j));
   const pub = await get(`games/${j.game}/pub`);
-  assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd3');
+  assert.equal(pub.mode, 'daily'); assert.equal(pub.clock, 'd2');
   assert.equal((await get(`rooms/${o.code}`)).game, j.game);
   assert.equal(Object.keys(await get(`users/${h.uid}/inv`)).length, 1, 'a friend who joined from the invite: an outfit challenge');
   await until(async () => (await h.read(`daily/${h.uid}/${j.game}`)) && (await g.read(`daily/${g.uid}/${j.game}`)), 10000, 'both lists');

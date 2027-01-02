@@ -20,7 +20,7 @@
  */
 const crypto = require('node:crypto');
 
-const MODES = ['local', 'cpu', 'cvc', 'friend', 'match', 'bot', 'casual', 'ranked', 'chaos', 'daily'];   // (daily: a daily game, 3 days a move)   // two people on one phone, vs the computer, computer vs computer, friend code, Find Match, Find Match against a bot (casual and ranked: before it was one queue), Super Chaos (simultaneous rounds, vs the computer)
+const MODES = ['local', 'cpu', 'cvc', 'friend', 'match', 'bot', 'casual', 'ranked', 'chaos', 'daily'];   // (daily: a daily game, 48 hours a move)   // two people on one phone, vs the computer, computer vs computer, friend code, Find Match, Find Match against a bot (casual and ranked: before it was one queue), Super Chaos (simultaneous rounds, vs the computer)
 const CLIENT_MODES = ['local', 'cpu', 'cvc', 'chaos'];                 // the ones a phone reports; the server records the online ones itself
 const MAX_MS = 3 * 3600 * 1000;                                        // a match "lasting" longer was left and picked up again: no time for it
 const ENDS = ['won', 'draw', 'open'];

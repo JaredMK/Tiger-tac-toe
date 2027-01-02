@@ -1,6 +1,6 @@
 # Daily games: design (December 2026)
 
-**Changed 1 January 2027 (Jared):** 72 hours a turn (timer `d3`), not 24; two misses in a row still lose.
+**Changed 1 January 2027 (Jared):** 48 hours a turn (timer `d2`), not 24; two misses in a row still lose.
 
 **Status:** steps 1-3 built (December 2026, on staging): see CLAUDE.md "Daily games". Decided: no total length cap; every mini-game is dealt in daily games, timed-tap and real-time ones included, with no exclusion setting (this overrides §1.4's hold and Risks 2-3 below).
 

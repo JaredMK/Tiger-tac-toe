@@ -1,19 +1,19 @@
-// Daily games' clock (core/timer.js 'd3'; 'd1' for a game begun before 2027): 3 days a turn from the moment the turn passes, a square opened gives no time
+// Daily games' clock (core/timer.js 'd2'; 'd1' for a game begun before 2027): 48 hours a turn from the moment the turn passes, a square opened gives no time
 // and holds nothing, an attempt begun with Start lapses on its own (no miss), two misses in a row lose.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const E = require('../engine.js');
 
-const day = 86400000, turn = 3 * day;
-function match(types) { const st = E.newMatch(E.makeRng('daily'), { games: types || ['ttt'] }); st.timer = E.newTimer('d3'); return st; }
-test('the code: d3 is 3 days a move; d1, a game begun before, still a day', () => {
+const day = 86400000, turn = 2 * day;
+function match(types) { const st = E.newMatch(E.makeRng('daily'), { games: types || ['ttt'] }); st.timer = E.newTimer('d2'); return st; }
+test('the code: d2 is 48 hours a move; d1, a game begun before, still a day', () => {
   assert.equal(E.timerSpec('d1'), 'd1'); assert.equal(E.timerSpec('d9'), 'off');
   assert.equal(E.timerLabel('d1'), '1 day / move');
-  assert.equal(E.timerSpec('d3'), 'd3'); assert.equal(E.timerLabel('d3'), '3 days / move'); assert.equal(E.turnLimit(E.newTimer('d1')), 86400);
-  const t = E.newTimer('d3');
-  assert.equal(t.kind, 'daily'); assert.equal(E.turnLimit(t), 259200); assert.equal(E.matchClock(t), false); assert.equal(E.isDaily(t), true);
+  assert.equal(E.timerSpec('d2'), 'd2'); assert.equal(E.timerLabel('d2'), '2 days / move'); assert.equal(E.turnLimit(E.newTimer('d1')), 86400);
+  const t = E.newTimer('d2');
+  assert.equal(t.kind, 'daily'); assert.equal(E.turnLimit(t), 172800); assert.equal(E.matchClock(t), false); assert.equal(E.isDaily(t), true);
 });
-test('the deadline: 3 days from the turn passing, never waiting on a replay; go changes nothing', () => {
+test('the deadline: 48 hours from the turn passing, never waiting on a replay; go changes nothing', () => {
   const st = match(), now = 1e12;
   E.armClock(st, [{ kind: 'move', type: 'ttt' }], now);
   assert.equal(st.timer.deadline, now + turn); assert.equal(st.timer.startBy, null);

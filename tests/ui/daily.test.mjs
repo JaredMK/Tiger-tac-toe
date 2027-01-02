@@ -61,7 +61,7 @@ test('daily only: no Live or Daily on Play Human, Challenge a friend sends a dai
   const h = V.renderHuman();
   assert.doesNotMatch(h, /so-kind|<b>Live<\/b>/);
   const f = V.renderFriend();
-  assert.doesNotMatch(f, /3 days a move|starts when your friend joins/, 'the terms are said once the challenge is sent');
+  assert.doesNotMatch(f, /48 hours a move|starts when your friend joins/, 'the terms are said once the challenge is sent');
   assert.match(f, /Games to draw from[\s\S]*>Friends<\/h3>[\s\S]*Sam[\s\S]*id="sosearch"[\s\S]*Invite someone new/, 'the games, friends, the search, then the invite');
   assert.doesNotMatch(f, /5 minutes/);
   assert.match(f, /data-act="so-ch"[^>]*>Challenge</);
@@ -74,7 +74,7 @@ test('in a daily game: the menu leaves it for Active Games (Resign apart); the l
   Object.assign(state, { screen: 'board', online: { kind: 'mm', mode: 'daily', game: 'c', me: 'X', joined: true }, winner: null });
   app.setMenuOpen(true); app.setMenuStep('main');
   const m = pauseMenu();
-  assert.doesNotMatch(m, /3 days a move/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="pmfoot">.*data-act="pause-settings".*data-act="pause-main">.*Resign/, 'Resign is under the rule, beside Settings');
+  assert.doesNotMatch(m, /48 hours a move/); assert.match(m, /data-act="pause-games">Go home/); assert.match(m, /class="pmfoot">.*data-act="pause-settings".*data-act="pause-main">.*Resign/, 'Resign is under the rule, beside Settings');
   assert.match(m, /class="pmjump" data-act="pause-jump" data-id="[^"]+">.*Your turn in 2 games.*Play ›/, 'the other games waiting on me: a button straight into one');
   assert.match(m, /data-act="pause-settings"/); assert.doesNotMatch(m, /pause-report|react-mute/, 'Report and Mute live under Settings');
   app.setMenuStep('settings');

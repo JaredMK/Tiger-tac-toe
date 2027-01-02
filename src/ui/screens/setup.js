@@ -103,7 +103,7 @@ export function renderSetup() {
   // the computer's; Random: both, taking turns), your side and the level as skewed panels, the chosen one inverted to
   // ink and yellow, the mini-games, and Start as the one big panel under it all.
   // The code room's lobby (December 2026): the code to share, who is in, and what kind of game it is. No options: a Live
-  // room plays 5 minutes each (+5 s a move) and a Daily one 3 days a move, with every released mini-game; the match starts
+  // room plays 5 minutes each (+5 s a move) and a Daily one 48 hours a move, with every released mini-game; the match starts
   // as the friend joins (functions/index.js autoStart). Start shows only if that start has not come a few seconds after.
   if (host) {
     const o = state.online, daily = o.roomKind === 'daily';
@@ -114,7 +114,7 @@ export function renderSetup() {
     <div class="setup-box" data-keep-scroll="setup">
     ${room}
     <div class="names">${field(o.me)}${field(guest)}</div>
-    <p class="hostkind"><b>${daily ? 'Daily' : 'Live'}</b> ${daily ? '3 days a move' : '5 minutes each, +5 s a move'} · starts when your friend joins${daily ? '. You can leave this screen: the code stays open for 3 days.' : ''}</p>
+    <p class="hostkind"><b>${daily ? 'Daily' : 'Live'}</b> ${daily ? '48 hours a move' : '5 minutes each, +5 s a move'} · starts when your friend joins${daily ? '. You can leave this screen: the code stays open for 3 days.' : ''}</p>
     </div>
     ${late || starting() ? `<div class="setup-foot"><button class="pn y big m-start${starting() ? ' busy' : ''}" data-act="start"${connected && !starting() ? '' : ' disabled'}${starting() ? ' aria-busy="true" aria-live="polite"' : ''}>${starting() ? '<i class="spinr" aria-hidden="true"></i>' : ''}<b>${starting() ? 'Starting…' : 'Start!'}</b></button></div>` : ''}</main>`;
   }
